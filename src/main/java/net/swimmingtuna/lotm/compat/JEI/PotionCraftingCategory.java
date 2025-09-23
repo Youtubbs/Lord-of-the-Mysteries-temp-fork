@@ -16,7 +16,8 @@ import net.swimmingtuna.lotm.init.BlockInit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PotionCraftingCategory implements IRecipeCategory<BeyonderJEIRecipe> {
     public static final ResourceLocation UID = new ResourceLocation(LOTM.MOD_ID, "potion_crafting");

@@ -17,7 +17,7 @@ import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntityR
 import net.swimmingtuna.lotm.blocks.RealVoidBlockRenderer;
 import net.swimmingtuna.lotm.entity.Model.*;
 import net.swimmingtuna.lotm.entity.Renderers.*;
-import net.swimmingtuna.lotm.entity.Renderers.PlayerMobRenderer.PlayerMobRenderer;
+import net.swimmingtuna.lotm.entity.Renderers.MobRenderers.PlayerMobRenderer.PlayerMobRenderer;
 import net.swimmingtuna.lotm.init.BlockEntityInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;

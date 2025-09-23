@@ -11,8 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
-import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import org.jetbrains.annotations.NotNull;
@@ -44,7 +42,7 @@ public class EnableOrDisableLightning extends SimpleAbilityItem {
             boolean lightning = tag.getBoolean("SailorLightning");
             tag.putBoolean("SailorLightning", !lightning);
             if (player instanceof Player pPlayer) {
-                pPlayer.displayClientMessage(Component.literal("Lightning effect turned " + (lightning ? "off" : "on")).withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.BOLD), true);
+                pPlayer.displayClientMessage(Component.literal("Lightning effect Turned " + (lightning ? "Off" : "On")).withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.BOLD), true);
             }
         }
     }

@@ -1,7 +1,5 @@
 package net.swimmingtuna.lotm.util.ClientData;
 
-import net.swimmingtuna.lotm.LOTM;
-
 public class ClientGrayscaleData {
     private static boolean isGrayscaleActive = false;
     private static int duration = 0;

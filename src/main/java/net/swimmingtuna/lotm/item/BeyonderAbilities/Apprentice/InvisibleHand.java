@@ -253,7 +253,7 @@ public class InvisibleHand extends LeftClickHandlerSkill {
     public static void invisibleHandTick(LivingEvent.LivingTickEvent event) {
         LivingEntity livingEntity = event.getEntity();
         CompoundTag tag = livingEntity.getPersistentData();
-        if (!livingEntity.level().isClientSide() && !(livingEntity.getMainHandItem().getItem() instanceof InvisibleHand)) {
+        if (!livingEntity.level().isClientSide()) {
             if (!livingEntity.level().isClientSide() && tag.contains("invisibleHandUUID")) {
                 int counter = tag.getInt("invisibleHandCounter");
                 UUID targetUUID = tag.getUUID("invisibleHandUUID");

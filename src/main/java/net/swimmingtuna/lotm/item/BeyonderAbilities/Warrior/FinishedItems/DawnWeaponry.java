@@ -23,7 +23,6 @@ import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.item.OtherItems.SpearOfDawn;
 import net.swimmingtuna.lotm.networking.packet.DawnWeaponryLeftClickC2S;
 import net.swimmingtuna.lotm.util.BeyonderUtil;

@@ -9,12 +9,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraftforge.network.NetworkEvent;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedUtils;
-import net.swimmingtuna.lotm.screen.SealsContainerMenu;
-import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickType;
-import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.screen.SealsContainerMenu;
+import net.swimmingtuna.lotm.util.BeyonderUtil;
+import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickType;
 
 import java.util.function.Supplier;
 

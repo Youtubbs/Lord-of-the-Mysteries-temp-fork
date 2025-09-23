@@ -8,9 +8,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffect;
@@ -18,7 +16,6 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +26,6 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.SpectatorAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.entity.MeteorEntity;
-import net.swimmingtuna.lotm.entity.PlayerMobEntity;
 import net.swimmingtuna.lotm.entity.StoneEntity;
 import net.swimmingtuna.lotm.entity.TornadoEntity;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
@@ -47,7 +43,6 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 import static net.swimmingtuna.lotm.util.BeyonderUtil.isLivingEntityMoving;
-import static net.swimmingtuna.lotm.util.BeyonderUtil.stopFlying;
 
 public class SpectatorClass implements BeyonderClass {
     @Override
@@ -198,7 +193,7 @@ public class SpectatorClass implements BeyonderClass {
 
     static {
         EVENT_TO_TAG.put("encounter a meteor", "spectatorProphesizedMeteor");
-        EVENT_TO_TAG.put("encounter a tornado", "spectatorProphesizedTornado");
+        EVENT_TO_TAG.put("encounter a tornado", "spectatorProphesizedTornado"); //
         EVENT_TO_TAG.put("encounter an earthquake", "spectatorProphesizedEarthquake");
         EVENT_TO_TAG.put("encounter a plague", "spectatorProphesizedPlague");
         EVENT_TO_TAG.put("have potion success", "spectatorProphesizedGuaranteedPotion");

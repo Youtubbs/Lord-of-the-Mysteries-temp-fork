@@ -100,8 +100,14 @@ public class StoneEntity extends AbstractArrow {
                 if (this.getOwner() != null && this.getOwner() instanceof LivingEntity owner) {
                     if (result.getEntity() instanceof LivingEntity entity && entity != owner) {
                         if (this.getOwner() == null) {
+                            entity.invulnerableTime = 0;
+                            entity.hurtTime = 0;
+                            entity.hurtDuration = 0;
                             entity.hurt(BeyonderUtil.genericSource(this, entity), getDamage() * scaleData.getScale());
                         } else {
+                            entity.invulnerableTime = 0;
+                            entity.hurtTime = 0;
+                            entity.hurtDuration = 0;
                             entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), getDamage() * scaleData.getScale());
                         }
                     }
@@ -209,6 +215,9 @@ public class StoneEntity extends AbstractArrow {
                 for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(getBB()))) {
                     if (entity != this.getOwner()) {
                         entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), this.getDamage());
+                        entity.invulnerableTime = 0;
+                        entity.hurtTime = 0;
+                        entity.hurtDuration = 0;
                         BeyonderUtil.destroyBlocksInSphere(entity, entity.getOnPos(), 9,0);
                         this.discard();
                     }

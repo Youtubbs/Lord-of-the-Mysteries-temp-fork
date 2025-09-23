@@ -320,10 +320,10 @@ public class MisfortuneManipulation extends LeftClickHandlerSkill {
                 tag.putInt("sailorLightningStorm2", sailorLightningStorm2 - 1);
                 LightningEntity lightningEntity = new LightningEntity(EntityInit.LIGHTNING_ENTITY.get(), livingEntity.level());
                 lightningEntity.setSpeed(7.0f);
-                lightningEntity.setDamage(8);
+                lightningEntity.setDamage(15);
                 lightningEntity.setMaxLength(30);
                 lightningEntity.setNoUp(true);
-                if (random.nextInt(15) == 1) {
+                if (random.nextInt(5) == 1) {
                     lightningEntity.teleportTo(livingEntity.getX(), lightningEntity.getY() + 50, lightningEntity.getZ());
                     lightningEntity.setTargetPos(livingEntity.getOnPos().getCenter());
                     lightningEntity.setDeltaMovement(0, -3, 0);

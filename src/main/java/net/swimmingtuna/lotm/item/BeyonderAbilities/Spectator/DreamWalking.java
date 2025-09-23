@@ -114,58 +114,62 @@ public class DreamWalking extends SimpleAbilityItem {
                 }
             }
             LivingEntity player = event.getEntity();
-            LivingEntity dreamWalkingTarget = BeyonderUtil.getLivingEntityFromUUID(player.level(), player.getPersistentData().getUUID("dreamWalkingTargetUUID"));
-            if (player.getPersistentData().getInt("dreamWalkingDeaggro") == 0 && player.getPersistentData().getInt("dreamWalkingMode") == 0) {
-                EventManager.removeFromRegularLoop(player, EFunctions.DREAM_WALKING_TICK.get());
-            }
-            if (dreamWalkingTarget != null) {
-                if (dreamWalkingTarget.level().dimension() == player.level().dimension()) {
-                    player.getPersistentData().putInt("dreamWalkingMode", 7);
-                } else {
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        player.getPersistentData().putInt("dreamWalkingMode", 0);
-                        String string = serverPlayer.getPersistentData().getString("dreamWalkingGamemode");
-                        if (string.equalsIgnoreCase("creative")) {
-                            serverPlayer.setGameMode(GameType.CREATIVE);
-                        } else if (string.equalsIgnoreCase("spectator")) {
-                            serverPlayer.setGameMode(GameType.SPECTATOR);
-                        } else {
-                            serverPlayer.setGameMode(GameType.SURVIVAL);
-                        }
-                    }
+            if (player.getPersistentData().contains("dreamWalkingTargetUUID")) {
+                LivingEntity dreamWalkingTarget = BeyonderUtil.getLivingEntityFromUUID(player.level(), player.getPersistentData().getUUID("dreamWalkingTargetUUID"));
+                if (player.getPersistentData().getInt("dreamWalkingDeaggro") == 0 && player.getPersistentData().getInt("dreamWalkingMode") == 0) {
+                    EventManager.removeFromRegularLoop(player, EFunctions.DREAM_WALKING_TICK.get());
                 }
-                if (player.distanceTo(dreamWalkingTarget) <= 5) {
-                    player.getPersistentData().remove("dreamWalkingTargetUUID");
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        player.getPersistentData().putInt("dreamWalkingMode", 0);
-                        String string = serverPlayer.getPersistentData().getString("dreamWalkingGamemode");
-                        if (string.equalsIgnoreCase("creative")) {
-                            serverPlayer.setGameMode(GameType.CREATIVE);
-                        } else if (string.equalsIgnoreCase("spectator")) {
-                            serverPlayer.setGameMode(GameType.SPECTATOR);
-                        } else {
-                            serverPlayer.setGameMode(GameType.SURVIVAL);
-                        }
-                    }
-                    player.teleportTo(dreamWalkingTarget.getX(), dreamWalkingTarget.getY(), dreamWalkingTarget.getZ());
-                }
-                player.hurtMarked = true;
-                player.setDeltaMovement(dreamWalkingTarget.getX() - player.getX(), dreamWalkingTarget.getY() - player.getY(), dreamWalkingTarget.getZ() - player.getZ());
-            }
-            if (player.getPersistentData().getInt("dreamWalkingMode") >= 1 && player instanceof ServerPlayer serverPlayer) {
-                player.getPersistentData().putInt("dreamWalkingMode", player.getPersistentData().getInt("dreamWalkingMode") - 1);
-                serverPlayer.setGameMode(GameType.SPECTATOR);
-                if (player.getPersistentData().getInt("dreamWalkingMode") == 1) {
-                    player.getPersistentData().putInt("dreamWalkingMode", 0);
-                    String string = serverPlayer.getPersistentData().getString("dreamWalkingGamemode");
-                    if (string.equalsIgnoreCase("creative")) {
-                        serverPlayer.setGameMode(GameType.CREATIVE);
-                    } else if (string.equalsIgnoreCase("spectator")) {
-                        serverPlayer.setGameMode(GameType.SPECTATOR);
+                if (dreamWalkingTarget != null) {
+                    if (dreamWalkingTarget.level().dimension() == player.level().dimension()) {
+                        player.getPersistentData().putInt("dreamWalkingMode", 7);
                     } else {
-                        serverPlayer.setGameMode(GameType.SURVIVAL);
+                        if (player instanceof ServerPlayer serverPlayer) {
+                            player.getPersistentData().putInt("dreamWalkingMode", 0);
+                            String string = serverPlayer.getPersistentData().getString("dreamWalkingGamemode");
+                            if (string.equalsIgnoreCase("creative")) {
+                                serverPlayer.setGameMode(GameType.CREATIVE);
+                            } else if (string.equalsIgnoreCase("spectator")) {
+                                serverPlayer.setGameMode(GameType.SPECTATOR);
+                            } else {
+                                serverPlayer.setGameMode(GameType.SURVIVAL);
+                            }
+                        }
+                    }
+                    if (player.distanceTo(dreamWalkingTarget) <= 5) {
+                        player.getPersistentData().remove("dreamWalkingTargetUUID");
+                        if (player instanceof ServerPlayer serverPlayer) {
+                            player.getPersistentData().putInt("dreamWalkingMode", 0);
+                            String string = serverPlayer.getPersistentData().getString("dreamWalkingGamemode");
+                            if (string.equalsIgnoreCase("creative")) {
+                                serverPlayer.setGameMode(GameType.CREATIVE);
+                            } else if (string.equalsIgnoreCase("spectator")) {
+                                serverPlayer.setGameMode(GameType.SPECTATOR);
+                            } else {
+                                serverPlayer.setGameMode(GameType.SURVIVAL);
+                            }
+                        }
+                        player.teleportTo(dreamWalkingTarget.getX(), dreamWalkingTarget.getY(), dreamWalkingTarget.getZ());
+                    }
+                    player.hurtMarked = true;
+                    player.setDeltaMovement(dreamWalkingTarget.getX() - player.getX(), dreamWalkingTarget.getY() - player.getY(), dreamWalkingTarget.getZ() - player.getZ());
+                }
+                if (player.getPersistentData().getInt("dreamWalkingMode") >= 1 && player instanceof ServerPlayer serverPlayer) {
+                    player.getPersistentData().putInt("dreamWalkingMode", player.getPersistentData().getInt("dreamWalkingMode") - 1);
+                    serverPlayer.setGameMode(GameType.SPECTATOR);
+                    if (player.getPersistentData().getInt("dreamWalkingMode") == 1) {
+                        player.getPersistentData().putInt("dreamWalkingMode", 0);
+                        String string = serverPlayer.getPersistentData().getString("dreamWalkingGamemode");
+                        if (string.equalsIgnoreCase("creative")) {
+                            serverPlayer.setGameMode(GameType.CREATIVE);
+                        } else if (string.equalsIgnoreCase("spectator")) {
+                            serverPlayer.setGameMode(GameType.SPECTATOR);
+                        } else {
+                            serverPlayer.setGameMode(GameType.SURVIVAL);
+                        }
                     }
                 }
+            } else {
+                EventManager.removeFromRegularLoop(player, EFunctions.DREAM_WALKING_TICK.get());
             }
         }
     }

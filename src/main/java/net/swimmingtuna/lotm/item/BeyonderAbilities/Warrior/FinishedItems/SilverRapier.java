@@ -13,6 +13,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.entity.MercuryPortalEntity;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
@@ -43,12 +45,12 @@ public class SilverRapier extends SimpleAbilityItem {
 
     public static void silverRapier(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
-
+            EventManager.addToRegularLoop(livingEntity, EFunctions.SILVER_RAPIER.get());
             livingEntity.getPersistentData().putInt("silverRapierSummoning", (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SILVERRAPIER.get()));
         }
     }
 
-    public static void mercuryTick(LivingEvent.LivingTickEvent event) {
+    public static void rapierTick(LivingEvent.LivingTickEvent event) {
         LivingEntity livingEntity = event.getEntity();
         CompoundTag tag = livingEntity.getPersistentData();
         int x = tag.getInt("silverRapierSummoning");
@@ -69,6 +71,9 @@ public class SilverRapier extends SimpleAbilityItem {
             mercuryPortal.teleportTo(livingEntity.getX() + offsetX, livingEntity.getY() + offsetY, livingEntity.getZ() + offsetZ);
             mercuryPortal.getPersistentData().putUUID("mercuryPortalOwner", livingEntity.getUUID());
             livingEntity.level().addFreshEntity(mercuryPortal);
+        }
+        if (!livingEntity.level().isClientSide() && x == 0) {
+            EventManager.removeFromRegularLoop(livingEntity, EFunctions.SILVER_RAPIER.get());
         }
     }
 

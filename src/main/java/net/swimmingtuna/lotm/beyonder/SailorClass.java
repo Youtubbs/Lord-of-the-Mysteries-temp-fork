@@ -30,7 +30,6 @@ import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.eventbus.api.Event;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.SailorAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
@@ -229,6 +228,8 @@ public class SailorClass implements BeyonderClass {
         items.put(2, ItemInit.VOLCANIC_ERUPTION.get());
         items.put(2, ItemInit.RAIN_EYES.get());
         items.put(2, ItemInit.EXTREME_COLDNESS.get());
+        items.put(2, ItemInit.CALAMITY_INCARNATION_TORNADO.get());
+        items.put(2, ItemInit.CALAMITY_INCARNATION_TSUNAMI.get());
 
         items.put(1, ItemInit.LIGHTNING_BALL_ABSORB.get());
         items.put(1, ItemInit.STAR_OF_LIGHTNING.get());

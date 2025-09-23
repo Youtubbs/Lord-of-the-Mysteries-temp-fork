@@ -32,16 +32,17 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.forgespi.language.ModFileScanData;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.server.ServerLifecycleHooks;
+import net.swimmingtuna.lotm.attributes.ModAttributes;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.ClientConfigs;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.entity.Renderers.*;
+import net.swimmingtuna.lotm.entity.Renderers.MobRenderers.GemWormRenderer.GemDevouringWormRenderer;
 import net.swimmingtuna.lotm.events.ClientEvents;
 import net.swimmingtuna.lotm.init.*;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.screen.ConcealedBundleScreen;
 import net.swimmingtuna.lotm.screen.PotionCauldronScreen;
-import net.swimmingtuna.lotm.attributes.ModAttributes;
 import net.swimmingtuna.lotm.util.CustomEntityDataSerializers;
 import net.swimmingtuna.lotm.util.PlayerMobs.NameManager;
 import net.swimmingtuna.lotm.util.effect.ModEffects;
@@ -493,6 +494,7 @@ public class LOTM {
     public static class ClientModEvents {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
+            EntityRenderers.register(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormRenderer::new);
             EntityRenderers.register(EntityInit.LUCK_BOTTLE_ENTITY.get(), ThrownItemRenderer::new);
             ItemBlockRenderTypes.setRenderLayer(BlockInit.VISIONARY_BARRIER_BLOCK.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(BlockInit.VOID_GLASS.get(), RenderType.translucent());

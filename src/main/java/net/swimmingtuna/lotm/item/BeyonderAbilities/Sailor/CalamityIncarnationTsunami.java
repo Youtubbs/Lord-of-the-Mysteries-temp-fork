@@ -85,7 +85,6 @@ public class CalamityIncarnationTsunami extends LeftClickHandlerSkillP {
         double minRemovalRadius = damage / 7;
         double maxRemovalRadius = damage / 6;
 
-        // Create a sphere of water around the player
         for (int sphereX = (int) -radius; sphereX <= radius; sphereX++) {
             for (int sphereY = (int) -radius; sphereY <= radius; sphereY++) {
                 for (int sphereZ = (int) -radius; sphereZ <= radius; sphereZ++) {

@@ -113,8 +113,10 @@ public class EventsCapabilityData implements IEventsCapabilityData, INBTSerializ
         for(var obj : listRToDelete){
             listR.remove(obj);
         }
+        listRToDelete.clear();
         for(var obj : listWToDelete){
             listW.remove(obj);
         }
+        listWToDelete.clear();
     }
 }

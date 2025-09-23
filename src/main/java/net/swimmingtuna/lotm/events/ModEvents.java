@@ -41,7 +41,10 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.AttributeHelper;
-import net.swimmingtuna.lotm.beyonder.*;
+import net.swimmingtuna.lotm.beyonder.ApprenticeClass;
+import net.swimmingtuna.lotm.beyonder.MonsterClass;
+import net.swimmingtuna.lotm.beyonder.SailorClass;
+import net.swimmingtuna.lotm.beyonder.WarriorClass;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
 import net.swimmingtuna.lotm.capabilities.concealed_space.ConcealedSpaceUtils;
@@ -58,14 +61,19 @@ import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsProvider;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.AllyMaker;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.*;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.*;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.Sailor.*;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.CycleOfFate;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.ProbabilityManipulationWipe;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Sailor.AqueousLightDrown;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Sailor.LightningRedirection;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.DreamWeaving;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.PsychologicalInvisibility;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.*;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.EyeOfDemonHunting;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.MercuryLiquefication;
 import net.swimmingtuna.lotm.item.BeyonderPotions.BeyonderCharacteristic;
 import net.swimmingtuna.lotm.item.OtherItems.SwordOfTwilight;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
@@ -95,9 +103,6 @@ import static net.swimmingtuna.lotm.blocks.MonsterDomainBlockEntity.domainDrops;
 import static net.swimmingtuna.lotm.entity.PlayerMobEntity.getDrop;
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.DomainOfProvidence.domainDropsExperience;
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.EnableDisableRipple.rippleOfMisfortune;
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.FalseProphecy.doubleProphecyDamageHelper;
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.MisfortuneManipulation.misfortuneLightningStorm;
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.DreamWeaving.dreamWeaving;
 import static net.swimmingtuna.lotm.world.worldgen.dimension.DimensionInit.SPIRIT_WORLD_LEVEL_KEY;
 
 @Mod.EventBusSubscriber(modid = LOTM.MOD_ID)
@@ -420,14 +425,14 @@ public class ModEvents {
             event.getEntity().getCapability(EventsProvider.EVENTS_DATA).ifPresent(cap -> {
                 List<IFunction> listW = cap.getWorldEvents();
                 for (var obj : listW) {
-                    LOTM.LOGGER.info("Calling world event: {}", obj.getClass().getSimpleName());
+                    //LOTM.LOGGER.info("Calling world event: {}", obj.getClass().getSimpleName());
                     obj.use(event);
                 }
 
                 if (tag.getInt("inTwilight") == 0 && tag.getInt("cancelTick") == 0) {
                     List<IFunction> listR = cap.getRegularEvents();
                     for (var obj : listR) {
-                        LOTM.LOGGER.info("Calling regular event: {}", obj.toString());
+                        //LOTM.LOGGER.info("Calling regular event: {}", obj.toString());
                         obj.use(event);
                     }
                 }
@@ -451,7 +456,6 @@ public class ModEvents {
 
                 //MonsterClass.luckDenial(livingEntity);
                 //MonsterCalamityIncarnation.calamityTickEvent(event);
-                //dreamWeaving(livingEntity);
                 //LightConcealment.lightConcealmentTick(event);
                 //SpectatorClass.demiseTick(event);
                 //AqueousLightDrown.aqueousLightDrownTick(event);
@@ -593,8 +597,8 @@ public class ModEvents {
         if (attacker != null) {
             if (!attacked.level().isClientSide() && !attacker.level().isClientSide()) {
                 if (attacker.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1 && attacker instanceof LivingEntity livingAttacker) {
-                    attacker.hurt(event.getSource(), event.getAmount() * 3);
-                    BeyonderUtil.applyMentalDamage(livingAttacker, attacked, 2);
+                    attacker.hurt(attacker.damageSources().generic(), event.getAmount() * 3.0f);
+                    attacked.setHealth(attacked.getHealth() - 1.5f);
                 }
                 if (attacker instanceof LivingEntity) {
                     SailorClass.sailorAttackEvent(event);
@@ -644,13 +648,13 @@ public class ModEvents {
                     attacker.getPersistentData().putInt("beneficialDamageDoubled", 5);
                     attacker.getPersistentData().putBoolean("shouldDoubleProphecyDamage", true);
                     if (attacker instanceof LivingEntity livingEntity) {
-                        EventManager.removeFromRegularLoop(livingEntity, EFunctions.FALSE_PROPHECY_DOUBLE_DAMAGE.get());
+                        EventManager.addToRegularLoop(livingEntity, EFunctions.FALSE_PROPHECY_DOUBLE_DAMAGE.get());
                     }
                     attacker.getPersistentData().putInt("beneficialFalseProphecyAttack", 0);
                 }
                 if (attacker.getPersistentData().getInt("beneficialDamageDoubled") >= 1 && attacker.getPersistentData().getBoolean("shouldDoubleProphecyDamage")) {
                     if (attacker instanceof LivingEntity livingEntity) {
-                        EventManager.removeFromRegularLoop(livingEntity, EFunctions.FALSE_PROPHECY_DOUBLE_DAMAGE.get());
+                        EventManager.addToRegularLoop(livingEntity, EFunctions.FALSE_PROPHECY_DOUBLE_DAMAGE.get());
                     }
                     attacker.getPersistentData().putInt("beneficialDamageDoubled", attacker.getPersistentData().getInt("beneficialDamageDoubled") - 1);
                     event.setCanceled(true);
@@ -734,6 +738,7 @@ public class ModEvents {
         DamageSource source = event.getSource();
         Entity entitySource = source.getEntity();
         if (!event.getEntity().level().isClientSide()) {
+            BeyonderUtil.beyonderSuppressionEvent(event);
             FactionData.factionHurtCheck(event);
             PsychologicalInvisibility.psychologicalInvisibilityAttack(event);
             Teleportation.teleportationHurtEvent(event);
@@ -1062,6 +1067,7 @@ public class ModEvents {
     public static void onLivingJoinWorld(EntityJoinLevelEvent event) {
         Entity entity = event.getEntity();
         if (!entity.level().isClientSide()) {
+            DreamWeaving.vexRemover(event);
             PlayerMobSequenceData.onEntityJoinLevel(event);
             if (!(entity instanceof Player && !(entity instanceof PlayerMobEntity)) && entity instanceof LivingEntity living) {
                 if (entity.level() instanceof ServerLevel serverLevel) {
@@ -1096,7 +1102,7 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void addAttributes(EntityAttributeCreationEvent event) {
-
+        event.put(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormEntity.setAttributes());
     }
 
 

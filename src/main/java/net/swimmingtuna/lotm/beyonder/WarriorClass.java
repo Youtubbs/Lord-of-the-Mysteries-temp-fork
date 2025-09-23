@@ -17,7 +17,6 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.WarriorAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
-import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.SpectatorPassiveEvents;
 import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.WarriorPassiveEvents;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;

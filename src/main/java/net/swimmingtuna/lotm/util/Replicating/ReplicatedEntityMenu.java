@@ -16,7 +16,6 @@ import net.minecraft.world.item.Items;
 import net.swimmingtuna.lotm.capabilities.replicated_entity.ReplicatedEntityUtils;
 import net.swimmingtuna.lotm.entity.PlayerMobEntity;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
-import net.swimmingtuna.lotm.util.ClientData.ClientSequenceData;
 
 import java.util.List;
 

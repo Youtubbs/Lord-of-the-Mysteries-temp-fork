@@ -77,7 +77,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
                         if (stoneEntity != null) {
                             stoneEntity.setDeltaMovement(lookDirection);
                             stoneEntity.setSent(true);
-                            stoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
+                            stoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 20);
                             stoneEntity.setShouldntDamage(false);
                             stoneEntity.setTickCount(440);
                         }
@@ -93,7 +93,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
                         if (netherrackEntity != null) {
                             netherrackEntity.setDeltaMovement(lookDirection);
                             netherrackEntity.setSent(true);
-                            netherrackEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
+                            netherrackEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 20);
                             netherrackEntity.setShouldDamage(true);
                             netherrackEntity.setTickCount(440);
                         }
@@ -109,7 +109,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
                         if (endStoneEntity != null) {
                             endStoneEntity.setDeltaMovement(lookDirection);
                             endStoneEntity.setSent(true);
-                            endStoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
+                            endStoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 20);
                             endStoneEntity.setShouldntDamage(false);
                             endStoneEntity.setTickCount(440);
                         }

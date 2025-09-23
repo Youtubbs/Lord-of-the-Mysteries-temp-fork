@@ -2,7 +2,6 @@ package net.swimmingtuna.lotm.entity;
 
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -18,8 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.init.ParticleInit;
@@ -45,8 +42,6 @@ public class SwordOfTwilightEntity extends AbstractHurtingProjectile implements 
         this.noCulling = true;
         this.blocksBuilding = true;
     }
-
-
 
     @Override
     protected float getInertia() {
@@ -148,14 +143,29 @@ public class SwordOfTwilightEntity extends AbstractHurtingProjectile implements 
 
 
     @Override
+    public void onAddedToWorld() {
+        if (!this.level().isClientSide()) {
+            this.setPos(this.getX(), this.getY(), this.getZ());
+            this.hasImpulse = true;
+        }
+        super.onAddedToWorld();
+    }
+
+    @Override
     protected boolean shouldBurn() {
         return false;
     }
+
 
     @Override
     public void tick() {
         super.tick();
         if (!level().isClientSide()) {
+            this.getPersistentData().putInt("ignoreShouldntRender", 10);
+            if (!this.level().isClientSide()) {
+                this.setPos(this.getX(), this.getY(), this.getZ());
+                this.hasImpulse = true;
+            }
             float scale = BeyonderUtil.getScale(this);
             Vec3 currentPos = this.position();
             if (this.tickCount >= 20) {

@@ -10,6 +10,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.ParticleInit;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.SendDustParticleS2C;
@@ -76,6 +78,7 @@ public class MercuryEntity extends AbstractHurtingProjectile {
                 }
             }
             if (x) {
+                EventManager.addToRegularLoop(livingEntity, EFunctions.MERCURY_LIQUEFICATION_TICK.get());
                 livingEntity.getPersistentData().putInt("mercuryLiqueficationTrapped", getHarmtime());
             }
         }

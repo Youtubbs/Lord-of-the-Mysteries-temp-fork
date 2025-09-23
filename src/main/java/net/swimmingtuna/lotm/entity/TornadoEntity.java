@@ -263,7 +263,7 @@ public class TornadoEntity extends AbstractHurtingProjectile {
                                 entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), (float) this.getTornadoHeight() / 4);
                             }
                         }
-                    } else if (getTornadoLightning() && getOwner() != null && getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living){
+                    } else if (getTornadoLightning() && getOwner() != null && getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living)  {
                         if (entity.getPersistentData().getInt("luckTornadoResistance") >= 1) {
                             BeyonderUtil.applyMentalDamage(owner, living, 5);
                         } else if (entity.getPersistentData().getInt("luckTornadoImmunity") >= 1) {

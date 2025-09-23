@@ -3,7 +3,6 @@ package net.swimmingtuna.lotm.attributes.PathwayAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.BaseAttributes;
 import net.swimmingtuna.lotm.attributes.ModAttributes;
 

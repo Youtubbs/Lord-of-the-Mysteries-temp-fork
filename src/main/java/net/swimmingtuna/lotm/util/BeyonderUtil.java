@@ -37,9 +37,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
@@ -79,8 +79,6 @@ import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
-import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
-import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Ability;
@@ -145,7 +143,7 @@ public class BeyonderUtil {
         float flySpeed = tag.getFloat("LOTMFlySpeed");
         if (flyTime >= 1) {
             tag.putInt("LOTMFlying", flyTime - 1);
-            if (livingEntity instanceof Player pPlayer ) {
+            if (livingEntity instanceof Player pPlayer) {
                 Abilities playerAbilities = pPlayer.getAbilities();
                 if (!pPlayer.isCreative()) {
                     playerAbilities.mayfly = true;
@@ -183,7 +181,9 @@ public class BeyonderUtil {
             }
         }
         if (entity.getPersistentData().getInt("shouldntDestroyBlocks") == 0) {
-            DestructionQueue.mark(entity.level(), pos);
+            if (!entity.level().getBlockState(pos).isAir()) {
+                DestructionQueue.mark(entity.level(), pos);
+            }
         }
     }
 
@@ -2647,11 +2647,11 @@ public class BeyonderUtil {
             } else if (sequence == 3) {
                 maxAge = 700;
             } else if (sequence == 2) {
-                maxAge = 1000;
+                maxAge = 1200;
             } else if (sequence == 1) {
-                maxAge = 1600;
+                maxAge = 300;
             } else if (sequence == 0) {
-                maxAge = 3000;
+                maxAge = 6000;
             }
             boolean tenPercent = age >= maxAge * 0.1;
             boolean twentyPercent = age >= maxAge * 0.2;
@@ -3548,6 +3548,10 @@ public class BeyonderUtil {
             if (!calledBySealedUtils) {
                 SealedUtils.removeAllSeals(livingEntity);
             }
+            tag.putInt("sailorLightningTravel", 0);
+            tag.putInt("prophecyEarthquake", 0);
+            tag.putInt("prophecyPlague", 0);
+            tag.putInt("prophecySinkhole", 0);
             tag.putBoolean("keyOfStarsGravityManipulation", false);
             tag.putInt("affectedByGravityManipulation", 0);
             tag.putInt("exileDoorTimer", 2);
@@ -4465,4 +4469,142 @@ public class BeyonderUtil {
             LOTMNetworkHandler.sendToPlayer(new ClientGrayscaleS2C(duration * 2, 1.8f), serverPlayer);
         }
     }
+
+    public static void beyonderSuppressionEvent(LivingHurtEvent event) {
+        LivingEntity attacked = event.getEntity();
+        Entity living = event.getSource().getEntity();
+        if (living != null) {
+            living = getActualSource(living);
+        }
+        if (!Configs.COMMON.beyonderSupppression.get()) {
+            return;
+        }
+        if (!attacked.level().isClientSide() && living instanceof LivingEntity attacker && !attacker.level().isClientSide()) {
+            int sequence = getSequence(attacked);
+            int attackerSequence = getSequence(attacker);
+            float damageReduction = getDamageReduction(sequence, attackerSequence);
+
+            if (damageReduction == -1.0f) {
+                event.setCanceled(true);
+                return;
+            }
+            if (damageReduction > 0.0f && damageReduction <= 0.9f) {
+                BeyonderClass attackedPathway = BeyonderUtil.getPathway(attacked);
+                BeyonderClass attackerPathway = BeyonderUtil.getPathway(attacker);
+                if (attackedPathway != null && attackerPathway != null && attackedPathway.equals(attackerPathway)) {
+                    damageReduction = Math.min(damageReduction * 1.25f, 0.9f);
+                }
+            }
+            if (damageReduction > 0.0f) {
+                event.setAmount(event.getAmount() * (1.0f - damageReduction));
+            }
+        }
+    }
+
+    private static Entity getActualSource(Entity entity) {
+        if (entity instanceof Projectile projectile && projectile.getOwner() != null) {
+            return projectile.getOwner();
+        }
+        try {
+            var getOwnerMethod = entity.getClass().getMethod("getOwner");
+            if (getOwnerMethod != null) {
+                Object owner = getOwnerMethod.invoke(entity);
+                if (owner instanceof Entity ownerEntity) {
+                    return ownerEntity;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
+        try {
+            var getCreatorMethod = entity.getClass().getMethod("getCreator");
+            if (getCreatorMethod != null) {
+                Object creator = getCreatorMethod.invoke(entity);
+                if (creator instanceof Entity creatorEntity) {
+                    return creatorEntity;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
+        try {
+            var getSummonerMethod = entity.getClass().getMethod("getSummoner");
+            if (getSummonerMethod != null) {
+                Object summoner = getSummonerMethod.invoke(entity);
+                if (summoner instanceof Entity summonerEntity) {
+                    return summonerEntity;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return entity;
+    }
+
+    private static float getDamageReduction(int attackedSequence, int attackerSequence) {
+        return switch (attackedSequence) {
+            case 4 -> getDamageReductionSequence4(attackerSequence);
+            case 3 -> getDamageReductionSequence3(attackerSequence);
+            case 2 -> getDamageReductionSequence2(attackerSequence);
+            case 1 -> getDamageReductionSequence1(attackerSequence);
+            case 0 -> getDamageReductionSequence0(attackerSequence);
+            default -> 0.0f;
+        };
+    }
+
+    private static float getDamageReductionSequence4(int attackerSequence) {
+        return switch (attackerSequence) {
+            case 10, -1 -> -1.0f;
+            case 9 -> 0.85f;
+            case 8 -> 0.70f;
+            case 7 -> 0.45f;
+            case 6 -> 0.30f;
+            case 5 -> 0.10f;
+            default -> 0.0f;
+        };
+    }
+
+    private static float getDamageReductionSequence3(int attackerSequence) {
+        return switch (attackerSequence) {
+            case 10, -1, 9 -> -1.0f;
+            case 8 -> 0.95f;
+            case 7 -> 0.90f;
+            case 6 -> 0.75f;
+            case 5 -> 0.55f;
+            case 4 -> 0.15f;
+            default -> 0.0f;
+        };
+    }
+
+    private static float getDamageReductionSequence2(int attackerSequence) {
+        return switch (attackerSequence) {
+            case 10, -1, 9, 8, 7, 6 -> -1.0f;
+            case 5 -> 0.85f;
+            case 4 -> 0.70f;
+            case 3 -> 0.30f;
+            case 2 -> 0.15f;
+            default -> 0.0f;
+        };
+    }
+
+    private static float getDamageReductionSequence1(int attackerSequence) {
+        return switch (attackerSequence) {
+            case 10, -1, 9, 8, 7, 6, 5 -> -1.0f;
+            case 4 -> 0.90f;
+            case 3 -> 0.45f;
+            case 2 -> 0.30f;
+            case 1 -> 0.10f;
+            default -> 0.0f;
+        };
+    }
+
+    private static float getDamageReductionSequence0(int attackerSequence) {
+        return switch (attackerSequence) {
+            case 10, -1, 9, 8, 7, 6, 5, 4, 3 -> -1.0f;
+            case 2 -> 0.70f;
+            case 1 -> 0.50f;
+            case 0 -> 0.30f;
+            default -> 0.0f;
+        };
+    }
+
 }

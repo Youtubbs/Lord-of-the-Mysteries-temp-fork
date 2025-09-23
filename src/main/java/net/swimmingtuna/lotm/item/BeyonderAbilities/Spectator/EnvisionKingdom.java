@@ -66,7 +66,7 @@ public class EnvisionKingdom extends LeftClickHandlerSkillP {
         if (livingEntity instanceof Player player && level instanceof ServerLevel serverLevel) {
             int mindScape = tag.getInt("inMindscape");
             if (mindScape < 1) {
-                EventManager.removeFromWorldLoop(player, EFunctions.ENVISION_KINGDOM.get());
+                EventManager.removeFromRegularLoop(player, EFunctions.ENVISION_KINGDOM.get());
                 return;
             }
             tag.putInt("inMindscape", mindScape + 1);
@@ -84,7 +84,7 @@ public class EnvisionKingdom extends LeftClickHandlerSkillP {
             if (mindscapeAbilities == 1 && !tag.getBoolean("CanFly")) {
                 livingEntity.getPersistentData().putInt("dreamIntoReality", 1);
                 BeyonderUtil.stopFlying(player);
-                EventManager.removeFromWorldLoop(player, EFunctions.ENVISION_KINGDOM.get());
+                EventManager.removeFromRegularLoop(player, EFunctions.ENVISION_KINGDOM.get());
             }
 
             int partIndex = mindScape - 2;
@@ -128,7 +128,7 @@ public class EnvisionKingdom extends LeftClickHandlerSkillP {
             compoundTag.putInt("mindscapePlayerLocationX", x - 77); //check if this works
             compoundTag.putInt("mindscapePlayerLocationY", y - 8);
             compoundTag.putInt("mindscapePlayerLocationZ", z - 207);
-            EventManager.addToWorldLoop(player, EFunctions.ENVISION_KINGDOM.get());
+            EventManager.addToRegularLoop(player, EFunctions.ENVISION_KINGDOM.get());
         }
     }
     @Override

@@ -186,7 +186,7 @@ public class Prophecy extends LeftClickHandlerSkill {
             if (x >= 1) {
                 tag.putInt("prophecyEarthquake", x - 1);
                 int sequence = BeyonderUtil.getSequence(livingEntity);
-                int radius = (int) (BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 8);
+                int radius = (int) (BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 4);
                 if (x % 20 == 0) {
                     for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate((radius)))) {
                         if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity)) {
@@ -265,9 +265,6 @@ public class Prophecy extends LeftClickHandlerSkill {
                             if (i * i + j * j <= sinkholeRadius * sinkholeRadius) {
                                 BlockPos pos = center.offset(i, 0, j);
                                 BlockPos targetPos = pos.offset(0, -currentDepth, 0);
-                                if (targetPos.getY() <= -50) {
-                                    continue;
-                                }
                                 BlockState state = livingEntity.level().getBlockState(targetPos);
                                 if (!state.isAir() && state.getBlock() != Blocks.BEDROCK && !state.is(BlockTags.WITHER_IMMUNE)) {
                                     if (livingEntity.getRandom().nextInt(5) == 0 && livingEntity.level() instanceof ServerLevel serverLevel) {

@@ -30,7 +30,6 @@ import net.swimmingtuna.lotm.networking.packet.DimensionalSightSealC2S;
 import net.swimmingtuna.lotm.util.ClientData.ClientGrayscaleData;
 import net.swimmingtuna.lotm.util.ClientData.ClientSequenceData;
 import net.swimmingtuna.lotm.util.ClientData.ClientShouldntRenderInvisibilityData;
-import net.swimmingtuna.lotm.util.ClientUtil;
 import net.swimmingtuna.lotm.util.SpiritWorld.SpiritWorldHandler;
 import net.swimmingtuna.lotm.util.effect.ModEffects;
 

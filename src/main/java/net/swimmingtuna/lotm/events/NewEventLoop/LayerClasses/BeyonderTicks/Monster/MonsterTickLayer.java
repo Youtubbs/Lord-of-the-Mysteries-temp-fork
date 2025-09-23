@@ -12,7 +12,6 @@ import net.minecraft.world.item.*;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.beyonder.MonsterClass;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
-import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import virtuoel.pehkui.api.ScaleTypes;
 

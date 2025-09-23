@@ -195,9 +195,9 @@ public class HurricaneOfLightEntity extends AbstractHurtingProjectile {
         return this.entityData.get(DATA_DANGEROUS);
     }
 
+
     public void tick() {
         super.tick();
-
         int hurricaneRadius = getHurricaneRadius();
         int hurricaneHeight = getHurricaneHeight();
         Vector3f HurricaneMov = this.getHurricaneMov();

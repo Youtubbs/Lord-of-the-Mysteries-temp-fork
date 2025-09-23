@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.entity.Renderers.PlayerMobRenderer;
+package net.swimmingtuna.lotm.entity.Renderers.MobRenderers.PlayerMobRenderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;

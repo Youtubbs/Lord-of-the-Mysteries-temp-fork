@@ -46,13 +46,9 @@ public class EnableOrDisableProtection extends SimpleAbilityItem {
             boolean protection = tag.getBoolean("warriorProtection");
             tag.putBoolean("warriorProtection", !protection);
             if (player instanceof Player pPlayer) {
-                pPlayer.displayClientMessage(Component.literal("Protection effect turned " + (protection ? "off" : "on")).withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.BOLD), true);
+                pPlayer.displayClientMessage(Component.literal("Protection Turned " + (protection ? "Off" : "On")).withStyle(ChatFormatting.YELLOW).withStyle(ChatFormatting.BOLD), true);
             }
-            if (protection) {
-                EventManager.addToRegularLoop(player, EFunctions.WARRIOR_PROTECTION_TICK.get());
-            } else {
-                EventManager.removeFromRegularLoop(player, EFunctions.WARRIOR_PROTECTION_TICK.get());
-            }
+            EventManager.addToRegularLoop(player, EFunctions.WARRIOR_PROTECTION_TICK.get());
         }
     }
 

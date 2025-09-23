@@ -76,6 +76,16 @@ public class CreativeTabInit {
                     })).build()
     );
 
+    public static final RegistryObject<CreativeModeTab> MOBS_TAB = CREATIVE_MODE_TABS.register("mobs_tab",
+            () -> CreativeModeTab.builder().icon(() -> new ItemStack(ItemInit.GEM_DEVOURING_WORM_SPAWN_EGG.get()))
+                    .title(Component.translatable("creativetab.mobs_tab"))
+                    .icon(() -> new ItemStack(ItemInit.GEM_DEVOURING_WORM_SPAWN_EGG.get()))
+                    .displayItems((parameters, event) -> {
+                        event.accept(ItemInit.GEM_DEVOURING_WORM_SPAWN_EGG.get());
+
+                    })
+                    .build());
+
 
     public static final RegistryObject<CreativeModeTab> ABILITIES_TAB = CREATIVE_MODE_TABS.register("abilities_tab",
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(ItemInit.AWE.get()))

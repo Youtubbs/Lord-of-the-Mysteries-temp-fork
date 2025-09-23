@@ -584,5 +584,8 @@
   "item.lotm.recipes.apprentice_3_recipe": "Wanderer Recipe",
   "item.lotm.recipes.apprentice_2_recipe": "Planeswalker Recipe",
   "item.lotm.recipes.apprentice_1_recipe": "Key of Stars Recipe",
-  "item.lotm.recipes.apprentice_0_recipe": "Door Recipe"
+  "item.lotm.recipes.apprentice_0_recipe": "Door Recipe",
+
+  "item.lotm.gem_devouring_worm_spawn_egg": "Gem Devouring Worm Spawn Egg",
+  "creativetab.mobs_tab": "LOTM Mobs"
 }

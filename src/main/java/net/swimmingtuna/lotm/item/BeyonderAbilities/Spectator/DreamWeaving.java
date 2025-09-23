@@ -14,14 +14,16 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.swimmingtuna.lotm.attributes.AttributeHelper;
-import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
@@ -135,6 +137,17 @@ public class DreamWeaving extends SimpleAbilityItem {
         }
     }
 
+    public static void vexRemover(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof Vex vex) {
+            for (Evoker evoker : vex.level().getEntitiesOfClass(Evoker.class, vex.getBoundingBox().inflate(10))) {
+                if (evoker.getPersistentData().getInt("dreamWeavingDeathTimer") > 0) {
+                    vex.getPersistentData().putInt("dreamWeavingDeathTimer", evoker.getPersistentData().getInt("dreamWeavingDeathTimer"));
+                    EventManager.addToRegularLoop(vex, EFunctions.DREAM_WEAVING.get());
+                }
+            }
+        }
+    }
+
     private static void spawnMobsAroundTarget(LivingEntity interactionTarget, EntityType<? extends Mob> mobEntityType, LivingEntity entity, Level level, double x, double y, double z, int numberOfMobs) {
         if (!level.isClientSide()) {
             for (int i = 0; i < numberOfMobs; i++) {
@@ -143,9 +156,9 @@ public class DreamWeaving extends SimpleAbilityItem {
                     spawnEntityInRadius(mob, level, x, y, z);
                     AttributeHelper.setHealth(entity, 551);
                     mob.getPersistentData().putUUID("dreamWeavingUUID", interactionTarget.getUUID());
-                    mob.setTarget(entity);
+                    mob.setTarget(interactionTarget);
                     mob.getPersistentData().putInt("dreamWeavingDeathTimer", 300);
-                    EventManager.addToRegularLoop(entity, EFunctions.DREAM_WEAVING.get());
+                    EventManager.addToRegularLoop(mob, EFunctions.DREAM_WEAVING.get());
                     if (isBossEntity(mob)) {
                         mob.getPersistentData().putBoolean("dreamWeavingBoss", true);
                     }

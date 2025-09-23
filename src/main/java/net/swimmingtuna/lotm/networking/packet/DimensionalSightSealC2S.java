@@ -3,7 +3,6 @@ package net.swimmingtuna.lotm.networking.packet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkEvent;
@@ -48,7 +47,6 @@ public class DimensionalSightSealC2S {
             if (heldItem.getItem() instanceof DimensionalSight || player.getPersistentData().getInt("dimensionalSightUsed") >= 1) {
                 DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(player);
                 if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.scryUniqueID != null && dimensionalSightTileEntity.getCasterUUID() != null && dimensionalSightTileEntity.getCasterUUID().equals(player.getUUID())) {
-                    LOTM.LOGGER.info("2");
                     DimensionalSightSealEntity sightSealEntity = new DimensionalSightSealEntity(EntityInit.DIMENSIONAL_SIGHT_SEAL_ENTITY.get(), player.level());
                     sightSealEntity.setSealX((float) dimensionalSightTileEntity.getScryTarget().getX());
                     sightSealEntity.setSealY((float) dimensionalSightTileEntity.getScryTarget().getY());

@@ -17,8 +17,6 @@ import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
-import virtuoel.pehkui.api.ScaleData;
-import virtuoel.pehkui.api.ScaleTypes;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -27,7 +25,7 @@ public class WarriorDangerSense extends SimpleAbilityItem {
 
 
     public WarriorDangerSense(Properties properties) {
-        super(properties, BeyonderClassInit.WARRIOR, 9, 0, 20);
+        super(properties, BeyonderClassInit.WARRIOR, 4, 0, 20);
     }
 
     @Override

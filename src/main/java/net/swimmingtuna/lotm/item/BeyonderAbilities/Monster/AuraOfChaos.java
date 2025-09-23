@@ -66,11 +66,7 @@ public class AuraOfChaos extends SimpleAbilityItem {
             if (player instanceof Player pPlayer) {
                 pPlayer.displayClientMessage(Component.literal("Aura of Chaos Turned " + (auraOfChaos ? "Off" : "On")).withStyle(ChatFormatting.BOLD, ChatFormatting.RED), true);
             }
-            if (auraOfChaos) {
-                EventManager.addToRegularLoop(player, EFunctions.AURA_OF_CHAOS.get());
-            } else {
-                EventManager.removeFromRegularLoop(player, EFunctions.AURA_OF_CHAOS.get());
-            }
+            EventManager.addToRegularLoop(player, EFunctions.AURA_OF_CHAOS.get());
         }
     }
 
@@ -83,16 +79,15 @@ public class AuraOfChaos extends SimpleAbilityItem {
         tooltipComponents.add(SimpleAbilityItem.getClassText(this.requiredSequence, this.requiredClass.get()));
         super.baseHoverText(stack, level, tooltipComponents, tooltipFlag);
     }
+
     public static void auraOfChaos(LivingEvent.LivingTickEvent event) {
-        LivingEntity entity = event.getEntity();
-        Level level = entity.level();
-        CompoundTag tag = entity.getPersistentData();
+        LivingEntity player = event.getEntity();
+        Level level = player.level();
+        CompoundTag tag = player.getPersistentData();
         if (tag.getBoolean("monsterAuraOfChaos")) {
-            if (entity instanceof Player player) {
-                BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
                 if (player.tickCount % 20 == 0) {
-                    if (holder.getSpirituality() >= 120) {
-                        holder.useSpirituality(120);
+                    if (BeyonderUtil.getSpirituality(player) >= 120) {
+                        BeyonderUtil.useSpirituality(player,120);
                     } else {
                         tag.putBoolean("monsterAuraOfChaos", false);
                         player.sendSystemMessage(Component.literal("Aura of Chaos was turned off due to not enough spirituality").withStyle(ChatFormatting.RED));
@@ -102,23 +97,23 @@ public class AuraOfChaos extends SimpleAbilityItem {
                 if (level instanceof ServerLevel serverLevel) {
                     enhancement = CalamityEnhancementData.getInstance(serverLevel).getCalamityEnhancement();
                 }
-                for (LivingEntity livingEntity : entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.AURAOFCHAOS.get())))) {
+                for (LivingEntity livingEntity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.AURAOFCHAOS.get())))) {
                     CompoundTag persistentData = livingEntity.getPersistentData();
                     Random random = new Random();
                     int randomInt = random.nextInt(350);
-                    if (livingEntity != entity && !BeyonderUtil.areAllies(player, livingEntity) && entity.tickCount % 200 == 0 && (BeyonderUtil.getSequence(livingEntity) < 8 && BeyonderUtil.getSequence(livingEntity) != -1 || BeyonderUtil.isBeyonderCapable(livingEntity))) {
+                    if (livingEntity != player && !BeyonderUtil.areAllies(player, livingEntity) && player.tickCount % 200 == 0 && (BeyonderUtil.getSequence(livingEntity) < 8 && BeyonderUtil.getSequence(livingEntity) != -1 || BeyonderUtil.isBeyonderCapable(livingEntity))) {
                         if (randomInt >= 95 && randomInt <= 100) {
                             int random1 = (int) ((Math.random() * 200) - 100);
-                            MeteorEntity.summonMeteorAtPositionWithScale(entity,  livingEntity.getX() + random1, livingEntity.getY() - 25,livingEntity.getZ() + random1, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), 6 + enhancement );
+                            MeteorEntity.summonMeteorAtPositionWithScale(player, livingEntity.getX() + random1, livingEntity.getY() - 25, livingEntity.getZ() + random1, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), 6 + enhancement);
                         } else if (randomInt >= 89 && randomInt <= 94) {
                             TornadoEntity tornadoEntity = new TornadoEntity(EntityInit.TORNADO_ENTITY.get(), level);
                             tornadoEntity.teleportTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
                             tornadoEntity.setTornadoPickup(true);
                             tornadoEntity.setTornadoLifecount(125 + (enhancement * 25));
-                            tornadoEntity.setOwner(entity);
+                            tornadoEntity.setOwner(player);
                             tornadoEntity.setTornadoRadius(25);
                             tornadoEntity.setTornadoHeight(50);
-                            entity.level().addFreshEntity(tornadoEntity);
+                            player.level().addFreshEntity(tornadoEntity);
                         } else if (randomInt >= 80 && randomInt <= 88) {
                             persistentData.putInt("luckDoubleDamage", persistentData.getInt("luckDoubleDamage") + enhancement);
                         } else if (randomInt >= 75 && randomInt <= 87) {
@@ -139,8 +134,8 @@ public class AuraOfChaos extends SimpleAbilityItem {
                             netheriteChestplate.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 5);
                             netheriteLeggings.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 5);
                             netheriteBoots.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 5);
-                            netheriteSword.enchant(Enchantments.FIRE_ASPECT,2);
-                            netheriteSword.enchant(Enchantments.SHARPNESS,2);
+                            netheriteSword.enchant(Enchantments.FIRE_ASPECT, 2);
+                            netheriteSword.enchant(Enchantments.SHARPNESS, 2);
                             zombie.setItemSlot(EquipmentSlot.HEAD, netheriteHelmet);
                             zombie.setItemSlot(EquipmentSlot.CHEST, netheriteChestplate);
                             zombie.setItemSlot(EquipmentSlot.LEGS, netheriteLeggings);
@@ -151,31 +146,31 @@ public class AuraOfChaos extends SimpleAbilityItem {
                             zombie.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100000, 3 + enhancement, false, false));
                             zombie.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100000, 2, false, false));
                             zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
-                            zombie.teleportTo(entity.getX(), entity.getY(), entity.getZ());
+                            zombie.teleportTo(player.getX(), player.getY(), player.getZ());
                             zombie.setTarget(livingEntity);
-                            entity.level().addFreshEntity(zombie);
+                            player.level().addFreshEntity(zombie);
                         } else if (randomInt >= 40 && randomInt <= 59) {
                             BeyonderUtil.applyParalysis(livingEntity, 30 + (enhancement * 10));
                         } else if (randomInt >= 20 && randomInt <= 39) {
                             LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, player.level());
                             lightningBolt.teleportTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
                             lightningBolt.setDamage(20.0f + (enhancement * 5));
-                            entity.level().addFreshEntity(lightningBolt);
+                            player.level().addFreshEntity(lightningBolt);
                         } else {
                             if (livingEntity instanceof Player ppPlayer) {
                                 ppPlayer.getPersistentData().putInt("cantUseAbility", ppPlayer.getPersistentData().getInt("cantUseAbility") + enhancement);
                             } else {
-                                livingEntity.hurt(BeyonderUtil.magicSource(entity, livingEntity), 15 + (enhancement * 5));
+                                livingEntity.hurt(BeyonderUtil.magicSource(player, livingEntity), 15 + (enhancement * 5));
                             }
                         }
                         livingEntity.getPersistentData().putDouble("misfortune", livingEntity.getPersistentData().getDouble("misfortune") + (3 * enhancement));
                     }
                 }
-            }
         } else {
-            EventManager.addToRegularLoop(entity, EFunctions.AURA_OF_CHAOS.get());
+            EventManager.removeFromRegularLoop(player, EFunctions.AURA_OF_CHAOS.get());
         }
     }
+
     @Override
     public Rarity getRarity(ItemStack pStack) {
         return Rarity.create("MONSTER_ABILITY", ChatFormatting.GRAY);

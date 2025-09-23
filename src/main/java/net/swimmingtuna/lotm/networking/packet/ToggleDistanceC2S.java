@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickType;
 
-
 import java.util.function.Supplier;
 
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.InvisibleHand.setDistanceBoolean;

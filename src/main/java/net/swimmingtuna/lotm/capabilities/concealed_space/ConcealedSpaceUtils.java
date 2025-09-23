@@ -6,9 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.swimmingtuna.lotm.capabilities.concealed_data.CONCEALMENT_TYPES;
 import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
-import net.swimmingtuna.lotm.world.worlddata.ConcealedSpaceSavedData;
 
-import java.util.HashMap;
 import java.util.Optional;
 import java.util.UUID;
 

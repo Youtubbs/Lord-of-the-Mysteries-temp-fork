@@ -8,7 +8,10 @@ import net.minecraft.world.item.Item;
 import net.minecraftforge.common.util.INBTSerializable;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.UUID;
 
 public class SealedDataCapability implements ISealedDataCapability, INBTSerializable<CompoundTag> {
     private HashMap<UUID, UUID> sealsCreators = new HashMap<>();

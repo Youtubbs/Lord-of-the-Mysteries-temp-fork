@@ -206,7 +206,7 @@ public class SailorLightning extends SimpleAbilityItem {
             lightningEntity.setMaxLength(60);
             lightningEntity.setOwner(livingEntity);
             lightningEntity.setMentalDamage(lightningEntity.getMentalDamage());
-            lightningEntity.setDamage((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SAILOR_LIGHTNING.get()));
+            lightningEntity.setDamage((int) ((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SAILOR_LIGHTNING.get()) * 0.7));
             lightningEntity.setOwner(livingEntity);
             lightningEntity.teleportTo(targetX, surfaceY + 60, targetZ);
             level.addFreshEntity(lightningEntity);

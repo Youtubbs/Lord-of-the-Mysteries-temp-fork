@@ -56,12 +56,16 @@ public class SailorLightningTravel extends SimpleAbilityItem {
         if (!level.isClientSide()) {
             Vec3 lookVec = player.getLookAngle();
             float speed = 6.0f;
+            int damage = 45;
+            if (BeyonderUtil.getSequence(player) == 1) {
+                damage = 35;
+            }
             LightningEntity lightningEntity = new LightningEntity(EntityInit.LIGHTNING_ENTITY.get(), level);
             lightningEntity.setSpeed(speed);
             lightningEntity.setDeltaMovement(lookVec.x, lookVec.y, lookVec.z);
             lightningEntity.setMaxLength((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.SAILOR_LIGHTNING_TRAVEL.get()));
             lightningEntity.setOwner(player);
-            lightningEntity.setDamage(25);
+            lightningEntity.setDamage(damage);
             lightningEntity.setOwner(player);
             lightningEntity.setMentalDamage(lightningEntity.getMentalDamage());
             player.getPersistentData().putInt("sailorLightningTravel", 5);

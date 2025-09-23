@@ -39,6 +39,7 @@ public class Configs {
         public ForgeConfigSpec.BooleanValue mobsShouldOnlyUseAbilitiesOnPlayers;
         public ForgeConfigSpec.BooleanValue shouldUseAbilitiesNearSpawn;
         public ForgeConfigSpec.BooleanValue factionsEnabled;
+        public ForgeConfigSpec.BooleanValue beyonderSupppression;
 
         //PLAYER MOB CONFIGS
         public ForgeConfigSpec.ConfigValue<List<? extends String>> mainItems;
@@ -92,6 +93,10 @@ public class Configs {
             factionsEnabled = builder
                     .comment("If enabled, you can use commands to make factions and play with them as you would with a plugin.")
                     .define("Should have factions", false);
+
+            beyonderSupppression = builder
+                    .comment("If enabled, beyonders of higher sequences will deal less damage to beyonders of lower sequences, for example, a Sequence 5 will only deal 15% of their original damage to a Sequence 3. This effect is amplified by those of the same pathway.")
+                            .define("Should have Beyonder Suppression", true);
 
 
             builder.pop()

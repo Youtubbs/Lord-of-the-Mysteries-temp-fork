@@ -39,6 +39,7 @@ import virtuoel.pehkui.api.ScaleTypes;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 
 public class GlobeOfTwilight extends LeftClickHandlerSkillP {
 
@@ -75,6 +76,7 @@ public class GlobeOfTwilight extends LeftClickHandlerSkillP {
         if (!livingEntity.level().isClientSide()) {
             for (LivingEntity living : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(100))) {
                 if (living != livingEntity && !BeyonderUtil.areAllies(livingEntity, living)) {
+                    living.getPersistentData().putUUID("globeOfTwilightUUID", livingEntity.getUUID());
                     living.getPersistentData().putInt("globeOfTwilightX", (int) living.getX());
                     living.getPersistentData().putInt("globeOfTwilightY", (int) living.getY());
                     living.getPersistentData().putInt("globeOfTwilightZ", (int) living.getZ());
@@ -89,6 +91,7 @@ public class GlobeOfTwilight extends LeftClickHandlerSkillP {
     public static void globeOfTwilightTarget(LivingEntity livingEntity, LivingEntity target) {
         if (!livingEntity.level().isClientSide()) {
             target.getPersistentData().putInt("globeOfTwilightX", (int) target.getX());
+            target.getPersistentData().putUUID("globeOfTwilightUUID", livingEntity.getUUID());
             target.getPersistentData().putInt("globeOfTwilightY", (int) target.getY());
             target.getPersistentData().putInt("globeOfTwilightZ", (int) target.getZ());
             target.getPersistentData().putInt("globeOfTwilight", 50 - (BeyonderUtil.getSequence(target) * 5));
@@ -160,6 +163,13 @@ public class GlobeOfTwilight extends LeftClickHandlerSkillP {
                 float random2 = BeyonderUtil.getRandomInRange(5);
                 GlobeOfTwilightEntity globeOfTwilight = new GlobeOfTwilightEntity(EntityInit.GLOBE_OF_TWILIGHT_ENTITY.get(), livingEntity.level());
                 ScaleTypes.BASE.getScaleData(globeOfTwilight).setTargetScale(Math.max(1,size / 5));
+                if (livingEntity.getPersistentData().contains("globeOfTwilightUUID")) {
+                    UUID uuid = livingEntity.getPersistentData().getUUID("globeOfTwilightUUID");
+                    LivingEntity livingOwner = BeyonderUtil.getLivingEntityFromUUID(livingEntity.level(), uuid);
+                    if (livingOwner != null) {
+                        globeOfTwilight.setOwner(livingOwner);
+                    }
+                }
                 globeOfTwilight.setRandomPitch(random);
                 globeOfTwilight.setRandomYaw(random2);
                 globeOfTwilight.teleportTo(x,y,z);

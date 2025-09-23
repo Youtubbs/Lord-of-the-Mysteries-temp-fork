@@ -21,7 +21,6 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
 import net.minecraftforge.event.entity.living.LivingEvent;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.PlayerMobEntity;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
@@ -72,16 +71,13 @@ public class TrickTelekenisis extends LeftClickHandlerSkillP {
     public static void trickMasterTelekenisisPassive(LivingEvent.LivingTickEvent event) {
         LivingEntity livingEntity = event.getEntity();
         CompoundTag tag = livingEntity.getPersistentData();
-        LOTM.LOGGER.info("VALUE OF TAG IS " + tag.getBoolean("trickmasterTelekenisis"));
         if (!livingEntity.level().isClientSide() && tag.getBoolean("trickmasterTelekenisis") && livingEntity.tickCount % 5 == 0) {
             if (BeyonderUtil.getSpirituality(livingEntity) >= 10) {
                 for (Entity entity : livingEntity.level().getEntitiesOfClass(Entity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKTELEKENISIS.get())))) {
                     if (entity == livingEntity) {
                         continue;
                     }
-                    LOTM.LOGGER.info("ENTITY " + entity.getName());
                     if (!BeyonderUtil.isEntityAlly(livingEntity, entity)) {
-                        LOTM.LOGGER.info("ENTITY ISN'T ALLY: " + entity.getName());
                         double x = entity.getX() - livingEntity.getX();
                         double y = entity.getY() - livingEntity.getY();
                         double z = entity.getZ() - livingEntity.getZ();
@@ -106,7 +102,7 @@ public class TrickTelekenisis extends LeftClickHandlerSkillP {
                 }
             }
         } if (!livingEntity.level().isClientSide() && !tag.getBoolean("trickmasterTelekenisis")) {
-            //EventManager.removeFromRegularLoop(livingEntity, EFunctions.TRICKMASTERTELEKENESIS.get());
+            EventManager.removeFromRegularLoop(livingEntity, EFunctions.TRICKMASTER_TELEKENESIS.get());
         }
     }
 

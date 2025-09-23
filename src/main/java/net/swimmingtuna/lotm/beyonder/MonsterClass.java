@@ -24,7 +24,6 @@ import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -37,8 +36,6 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.MonsterAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
-import net.swimmingtuna.lotm.caps.BeyonderHolder;
-import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.entity.LightningEntity;
 import net.swimmingtuna.lotm.entity.StoneEntity;
 import net.swimmingtuna.lotm.entity.TornadoEntity;
@@ -1453,9 +1450,8 @@ public class MonsterClass implements BeyonderClass {
                 explosion.explode();
                 explosion.finalizeExplosion(true);
                 tag.putInt("calamityExplosionOccurrence", 0);
-            }
-            if (x == 0) {
                 EventManager.removeFromRegularLoop(livingEntity, EFunctions.CALAMITY_EXPLOSION.get());
+
             }
         }
     }

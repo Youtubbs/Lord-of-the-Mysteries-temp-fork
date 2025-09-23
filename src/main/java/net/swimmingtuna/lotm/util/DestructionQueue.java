@@ -3,7 +3,6 @@ package net.swimmingtuna.lotm.util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.swimmingtuna.lotm.LOTM;
 
 import java.util.LinkedList;
 import java.util.Queue;

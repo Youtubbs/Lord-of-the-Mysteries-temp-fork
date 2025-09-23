@@ -99,8 +99,14 @@ public class EndStoneEntity extends AbstractArrow {
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 5.0F, 5.0F);
             if (result.getEntity() instanceof LivingEntity entity) {
                 if (this.getOwner() == null) {
+                    entity.invulnerableTime = 0;
+                    entity.hurtTime = 0;
+                    entity.hurtDuration = 0;
                     entity.hurt(BeyonderUtil.genericSource(this, entity), getDamage() * scaleData.getScale());
                 } else {
+                    entity.invulnerableTime = 0;
+                    entity.hurtTime = 0;
+                    entity.hurtDuration = 0;
                     entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), getDamage() * scaleData.getScale());
                 }
             }
@@ -205,6 +211,9 @@ public class EndStoneEntity extends AbstractArrow {
                 }
                 for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(getBB()))) {
                     if (entity != this.getOwner()) {
+                        entity.invulnerableTime = 0;
+                        entity.hurtTime = 0;
+                        entity.hurtDuration = 0;
                         entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), this.getDamage());
                         BeyonderUtil.destroyBlocksInSphere(entity, entity.getOnPos(), 9,0);
                         this.discard();

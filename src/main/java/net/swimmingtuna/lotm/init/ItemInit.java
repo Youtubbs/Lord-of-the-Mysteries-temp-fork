@@ -3,6 +3,7 @@ package net.swimmingtuna.lotm.init;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -736,6 +737,10 @@ public class ItemInit {
             () -> new UnlockRecipeItem(new Item.Properties().stacksTo(1), MONSTER_1_POTION.get().getDefaultInstance()));
     public static final RegistryObject<Item> MONSTER_0_RECIPE = ITEMS.register("recipes/monster_0_recipe",
             () -> new UnlockRecipeItem(new Item.Properties().stacksTo(1), MONSTER_0_POTION.get().getDefaultInstance()));
+
+    //SPAWN EGGS
+    public static final RegistryObject<Item> GEM_DEVOURING_WORM_SPAWN_EGG = ITEMS.register("gem_devouring_worm_spawn_egg",
+            () -> new ForgeSpawnEggItem(EntityInit.GEM_DEVOURING_WORM, 0xD57E36, 0x1D0D00, new Item.Properties()));
 
 
     public static void register(IEventBus eventBus) {

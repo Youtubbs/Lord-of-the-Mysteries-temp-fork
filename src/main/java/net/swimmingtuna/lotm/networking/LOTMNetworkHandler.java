@@ -16,7 +16,6 @@ import net.swimmingtuna.lotm.blocks.DimensionalSight.ScryingEntityPacketS2C;
 import net.swimmingtuna.lotm.networking.packet.*;
 import net.swimmingtuna.lotm.util.AllyInformation.SyncAlliesPacket;
 import net.swimmingtuna.lotm.util.CapabilitySyncer.network.SimpleEntityCapabilityStatusPacket;
-import net.swimmingtuna.lotm.util.ClientData.ClientShouldntMoveData;
 
 import java.util.List;
 import java.util.function.BiConsumer;

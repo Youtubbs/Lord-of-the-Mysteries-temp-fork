@@ -287,7 +287,8 @@ public class ServerEvents {
                                 String path = dimensionLocation.getPath();
                                 dimensionName = Arrays.stream(path.split("_")).map(word -> word.substring(0, 1).toUpperCase() + word.substring(1)).collect(Collectors.joining(" "));
                             }
-                            player.displayClientMessage(Component.literal("You can't view from the target's consciousness as they are in another dimension. Try going to the " + dimensionName + " dimension").withStyle(ChatFormatting.RED), true);                        } else {
+                            player.displayClientMessage(Component.literal("You can't view from the target's consciousness as they are in another dimension. Try going to the " + dimensionName + " dimension").withStyle(ChatFormatting.RED), true);
+                        } else {
                             player.teleportTo(onlinePlayer.getX(), onlinePlayer.getY(), onlinePlayer.getZ());
                             player.getPersistentData().putInt("consciousnessStrollActivated", 120);
                         }
@@ -439,57 +440,63 @@ public class ServerEvents {
             TravelersDoorWaypoint.setWaypointName(player, message);
         }
         ItemStack heldItem = player.getMainHandItem();
-        if (!heldItem.isEmpty() && heldItem.getItem() instanceof Prophecy && !player.getCooldowns().isOnCooldown(ItemInit.PROPHECY.get())) {
-            if (BeyonderUtil.getSpirituality(player) >= 1500) {
-                Matcher matcher = SpectatorClass.PROPHECY_PATTERN.matcher(message);
-                if (matcher.matches()) {
-                    String targetPlayerName = matcher.group(1);
-                    String eventDescription = matcher.group(2);
-                    int timeValue = Integer.parseInt(matcher.group(3));
-                    String timeUnit = matcher.group(4).toLowerCase();
-                    int ticksPerSecond = 20;
-                    int ticks;
-                    if (timeUnit.startsWith("second")) {
-                        ticks = timeValue * ticksPerSecond;
-                    } else {
-                        ticks = timeValue * 60 * ticksPerSecond;
-                    }
-                    String tagKey = null;
-                    for (Map.Entry<String, String> entry : EVENT_TO_TAG.entrySet()) {
-                        if (eventDescription.equals(entry.getKey())) {
-                            tagKey = entry.getValue();
-                            break;
+        if (!heldItem.isEmpty() && heldItem.getItem() instanceof Prophecy) {
+            event.setCanceled(true);
+            if (!player.getCooldowns().isOnCooldown(ItemInit.PROPHECY.get())) {
+                if (BeyonderUtil.getSpirituality(player) >= 1500) {
+                    Matcher matcher = SpectatorClass.PROPHECY_PATTERN.matcher(message);
+                    if (matcher.matches()) {
+                        String targetPlayerName = matcher.group(1);
+                        String eventDescription = matcher.group(2);
+                        int timeValue = Integer.parseInt(matcher.group(3));
+                        String timeUnit = matcher.group(4).toLowerCase();
+                        int ticksPerSecond = 20;
+                        int ticks;
+                        if (timeUnit.startsWith("second")) {
+                            ticks = timeValue * ticksPerSecond;
+                        } else {
+                            ticks = timeValue * 60 * ticksPerSecond;
                         }
-                    }
+                        String tagKey = null;
+                        String trimmedEvent = eventDescription.trim().toLowerCase();
+                        for (Map.Entry<String, String> entry : EVENT_TO_TAG.entrySet()) {
+                            if (trimmedEvent.equals(entry.getKey().toLowerCase())) {
+                                tagKey = entry.getValue();
+                                break;
+                            }
+                        }
 
-                    if (tagKey != null) {
-                        Optional<ServerPlayer> targetPlayer = level.getServer().getPlayerList().getPlayers().stream().filter(p -> p.getName().getString().equals(targetPlayerName)).findFirst();
-                        if (targetPlayer.isPresent()) {
-                            if (BeyonderUtil.isConcealed(targetPlayer.get())) {
-                                player.sendSystemMessage(Component.literal("The target is concealed and can't have this ability used on them.").withStyle(ChatFormatting.RED));
+                        if (tagKey != null) {
+                            Optional<ServerPlayer> targetPlayer = level.getServer().getPlayerList().getPlayers().stream().filter(p -> p.getName().getString().equals(targetPlayerName)).findFirst();
+                            if (targetPlayer.isPresent()) {
+                                if (BeyonderUtil.isConcealed(targetPlayer.get())) {
+                                    player.sendSystemMessage(Component.literal("The target is concealed and can't have this ability used on them.").withStyle(ChatFormatting.RED));
+                                } else {
+
+                                    EventManager.addToRegularLoop(targetPlayer.get(), EFunctions.SPECTATORPROPHECY.get());
+                                    player.getCooldowns().addCooldown(ItemInit.PROPHECY.get(), 1200);
+                                    CompoundTag tag = targetPlayer.get().getPersistentData();
+                                    tag.putInt(tagKey, ticks);
+                                    player.sendSystemMessage(Component.literal("Prophecy has been set for " + targetPlayerName).withStyle(ChatFormatting.GREEN));
+                                    BeyonderUtil.useSpirituality(player, 1500);
+                                }
                             } else {
-                                player.getCooldowns().addCooldown(ItemInit.PROPHECY.get(), 1200);
-                                CompoundTag tag = targetPlayer.get().getPersistentData();
-                                tag.putInt(tagKey, ticks);
-                                player.sendSystemMessage(Component.literal("Prophecy has been set for " + targetPlayerName).withStyle(ChatFormatting.GREEN));
-                                BeyonderUtil.useSpirituality(player, 1500);
+                                player.sendSystemMessage(Component.literal("Could not find player: " + targetPlayerName).withStyle(ChatFormatting.RED));
                             }
                         } else {
-                            player.sendSystemMessage(Component.literal("Could not find player: " + targetPlayerName).withStyle(ChatFormatting.RED));
+                            for (String description : EVENT_TO_TAG.keySet()) {
+                                player.sendSystemMessage(Component.literal("• " + description).withStyle(ChatFormatting.YELLOW));
+                            }
+                            player.sendSystemMessage(Component.literal("Unknown prophecy. Known prophecy types are above").withStyle(ChatFormatting.RED));
+
                         }
                     } else {
-                        for (String description : EVENT_TO_TAG.keySet()) {
-                            player.sendSystemMessage(Component.literal("• " + description).withStyle(ChatFormatting.YELLOW));
-                        }
-                        player.sendSystemMessage(Component.literal("Unknown prophecy. Known prophecy types are above").withStyle(ChatFormatting.RED));
-
+                        player.sendSystemMessage(Component.literal("Prophecy written incorrectly. Should be put in the format of (Player) will (event) in (number) (minutes/seconds).").withStyle(ChatFormatting.RED));
                     }
+                    event.setCanceled(true);
                 } else {
-                    player.sendSystemMessage(Component.literal("Prophecy written incorrectly. Should be put in the format of (Player) will (event) in (number) (minutes/seconds).").withStyle(ChatFormatting.RED));
+                    player.displayClientMessage(Component.literal("You require 1500 Spirituality").withStyle(ChatFormatting.RED), true);
                 }
-                event.setCanceled(true);
-            } else {
-                player.displayClientMessage(Component.literal("You require 1500 Spirituality").withStyle(ChatFormatting.RED), true);
             }
         }
         if (!heldItem.isEmpty() && heldItem.getItem() instanceof SeparateWormOfStar && BeyonderUtil.currentPathwayAndSequenceMatches(player, BeyonderClassInit.APPRENTICE.get(), 4)) {
@@ -512,7 +519,7 @@ public class ServerEvents {
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null && dimensionalSightTileEntity.getScryTarget() instanceof Player pPlayer) {
                 ItemStack wormStack = new ItemStack(ItemInit.WORM_OF_STAR.get(), wormOfStarSeparationAmount);
                 pPlayer.getInventory().add(wormStack);
-                player.sendSystemMessage(Component.literal("You gave " + wormOfStarSeparationAmount +  "Worm of Stars to your Dimensional Sight Target").withStyle(ChatFormatting.AQUA));
+                player.sendSystemMessage(Component.literal("You gave " + wormOfStarSeparationAmount + "Worm of Stars to your Dimensional Sight Target").withStyle(ChatFormatting.AQUA));
                 if (!wormStack.isEmpty()) {
                     player.drop(wormStack, false);
                 }
@@ -608,7 +615,7 @@ public class ServerEvents {
                 if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
                     playerMobEntity.teleportTo(dimensionalSightTileEntity.getScryTarget().getX(), dimensionalSightTileEntity.getScryTarget().getY(), dimensionalSightTileEntity.getScryTarget().getZ());
                 } else {
-                    playerMobEntity.teleportTo(x,y,z);
+                    playerMobEntity.teleportTo(x, y, z);
                 }
                 for (EquipmentSlot slot : EquipmentSlot.values()) {
                     playerMobEntity.setItemSlot(slot, player.getItemBySlot(slot).copy());
@@ -654,7 +661,7 @@ public class ServerEvents {
                 if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
                     playerMobEntity.teleportTo(dimensionalSightTileEntity.getScryTarget().getX(), dimensionalSightTileEntity.getScryTarget().getY(), dimensionalSightTileEntity.getScryTarget().getZ());
                 } else {
-                    playerMobEntity.teleportTo(x,y,z);
+                    playerMobEntity.teleportTo(x, y, z);
                 }
                 for (EquipmentSlot slot : EquipmentSlot.values()) {
                     playerMobEntity.setItemSlot(slot, player.getItemBySlot(slot).copy());
@@ -678,6 +685,7 @@ public class ServerEvents {
             event.setCanceled(true);
         }
     }
+
     private static int tickCounter = 0;
     private static final int CLEANUP_INTERVAL = 2400;
 

@@ -351,7 +351,7 @@ public class FalseProphecy extends LeftClickHandlerSkill {
             boolean x = tag.getBoolean("shouldDoubleProphecyDamage");
             int y = tag.getInt("beneficialDamageDoubled");
             if (!x && y == 0) {
-                EventManager.removeFromRegularLoop(entity, EFunctions.SPECTATORPROPHECY.get());
+                EventManager.removeFromRegularLoop(entity, EFunctions.FALSE_PROPHECY_DOUBLE_DAMAGE.get());
             }
             if (y < 1) {
                 return;

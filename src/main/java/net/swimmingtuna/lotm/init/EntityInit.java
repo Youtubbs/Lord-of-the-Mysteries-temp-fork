@@ -25,7 +25,7 @@ public class EntityInit {
                     .sized(0.5f,0.5f).clientTrackingRange(100).build(new ResourceLocation(LOTM.MOD_ID, "aqueous_light").toString()));
     public static final RegistryObject<EntityType<StarfallEntity>> STARFALL_ENTITY =
             ENTITIES.register("starfall_entity", () -> EntityType.Builder.<StarfallEntity>of(StarfallEntity::new, MobCategory.MISC)
-                    .sized(0.1f,0.1f).clientTrackingRange(300).build(new ResourceLocation(LOTM.MOD_ID, "starfall_entity").toString()));
+                    .sized(0.1f,0.1f).clientTrackingRange(500).build(new ResourceLocation(LOTM.MOD_ID, "starfall_entity").toString()));
     public static final RegistryObject<EntityType<MercuryEntity>> MERCURY_ENTITY =
             ENTITIES.register("mercury_entity", () -> EntityType.Builder.<MercuryEntity>of(MercuryEntity::new, MobCategory.MISC)
                     .sized(0.5f,0.5f).clientTrackingRange(100).build(new ResourceLocation(LOTM.MOD_ID, "mercury_entity").toString()));
@@ -164,12 +164,22 @@ public class EntityInit {
     public static final RegistryObject<EntityType<LuckBottleEntity>> LUCK_BOTTLE_ENTITY =
             ENTITIES.register("luck_bottle_entity", () -> EntityType.Builder.<LuckBottleEntity>of(LuckBottleEntity::new, MobCategory.MISC)
                     .sized(0.5f,0.5f).clientTrackingRange(100).build("luck_bottle_entity"));
+
+
+    //MOBS
     public static final RegistryObject<EntityType<PlayerMobEntity>> PLAYER_MOB_ENTITY = ENTITIES.register("player_mob", () ->
             EntityType.Builder.<PlayerMobEntity>of(PlayerMobEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.8F)
                     .clientTrackingRange(300)
                     .build(new ResourceLocation(LOTM.MOD_ID, "player_mob").toString())
     );
+    public static final RegistryObject<EntityType<GemDevouringWormEntity>> GEM_DEVOURING_WORM = ENTITIES.register("gem_devouring_worm", () ->
+            EntityType.Builder.<GemDevouringWormEntity>of(GemDevouringWormEntity::new, MobCategory.CREATURE)
+                    .sized(0.2F, 0.2F)
+                    .clientTrackingRange(60)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "gem_devouring_worm").toString())
+    );
+
     public static void registerEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(PLAYER_MOB_ENTITY.get(), PlayerMobEntity.registerAttributes().build());
     }

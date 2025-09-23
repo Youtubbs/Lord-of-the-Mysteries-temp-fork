@@ -6,7 +6,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
@@ -68,6 +66,8 @@ public class MercuryLiquefication extends SimpleAbilityItem {
 
     public static void mercuryLiquefication(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
+            EventManager.addToRegularLoop(livingEntity, EFunctions.MERCURYLIQUEFICATIONTICK.get());
+            EventManager.addToRegularLoop(livingEntity, EFunctions.MERCURY_LIQUEFICATION_TICK.get());
             boolean x = livingEntity.getPersistentData().getBoolean("mercuryLiquefication");
             livingEntity.getPersistentData().putBoolean("mercuryLiquefication", !x);
             livingEntity.getPersistentData().putInt("mercuryLiqueficationFlyTimer", 5);

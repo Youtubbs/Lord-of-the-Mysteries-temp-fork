@@ -5,8 +5,6 @@ import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.*;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Apprentice.ApprenticeSPTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Apprentice.ApprenticeTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Apprentice.WaterWalkingLayer;
-import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.MisfortuneLightningStorm;
-import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.CalamityExplosionLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Monster.MonsterTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Sailor.SailorTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Spectator.SpectatorTickLayer;
@@ -54,7 +52,7 @@ public enum EFunctions {
     WIND_MANIPULATION_SENSE(new WindManipulationSenseLayer()),
     LIGHTNINGTRAVEL(new SailorLightningTravelLayer()),
     MATTER_ACCELERATION_BLOCKS(new MatterAccelerationBlocksLayer()),
-    AQUEOUS_LIGHT_DROWN_TICK(new AqueousLightDrownTickLayer()),
+    AQUEOUS_LIGHT_DROWN_TICK(new AqueousLightDrownTickLayer()), //
     EXTREME_COLDNESS_TICK(new ExtremeColdnessTickLayer()),
     STORM_SEAL_TICK(new StormSealTickLayer()),
     TSUNAMI_SEAL_TICK(new TsunamiSealTickLayer()),
@@ -63,14 +61,13 @@ public enum EFunctions {
     ENVISION_KINGDOM(new EnvisionKingdomLayer()),
     PSYCHOLOGICAL_INVISIBILITY(new PsychologicalInvisibilityLayer()),
     SPECTATOR_TICK(new SpectatorTickLayer()),
-    PROPHECY(new ProphecyTickLayer()),
+    PROPHECY(new ProphecyTickLayer()), //fix sinkhole
     SPECTATORPROPHECY(new SpectatorClassProphecyTickLayer()),
     DREAM_INTO_REALITY(new DreamIntoRealityLayer()),
     MANIPULATE_MOVEMENT(new ManipulateMovementLayer()),
     CONSCIOUSNESS_STROLL(new ConsciousnessStrollLayer()),
     NIGHTMARE_TICK(new NightmareTickLayer()),
     DREAM_WALKING_TICK(new DreamWalkingTickLayer()),
-    PSYCHE_STORM(new PsycheStormTickLayer()),
     PROPHESISE_TICK(new ProphesizeDemiseTickLayer()),
     DREAM_WEAVING(new DreamWeavingLayer()),
 
@@ -94,8 +91,10 @@ public enum EFunctions {
     GIGANTIFICATION_DESTROY_BLOCKS(new GigantificationDestroyBlocksLayer()),
     LIGHT_OF_DAWN(new LightOfDawnLayer()),
     LIGHT_CONCEALMENT_TICK(new LightConcealmentTickLayer()),
+    SILVER_RAPIER(new SilverRapierTickLayer()),
 
     //MONSTER
+    PSYCHE_STORM(new PsycheStormTickLayer()),
     MONSTER_TICK(new MonsterTickLayer()),
     CALAMITY_UNDEAD_ARMY(new CalamityUndeadArmyLayer()),
     CALAMITY_LIGHTNING_STORM(new CalamityLightningStormLayer()),
@@ -106,14 +105,15 @@ public enum EFunctions {
     MISFORTUNEIMPLOSIONLIGHTNING(new MisfortuneImplosionLightningLayer()),
     CALAMITY_EXPLOSION(new CalamityExplosionLayer()),
     PROBABILITY_MANIPULATION_INFINITE(new ProbabilityManipulationInfiniteLayer()),
-    CYCLE_OF_FATE(new CycleOfFateTickLayer()),
+    MONSTER_CALAMITY_INCARNATION(new MonsterCalamityIncarnationLayer()),
     MISFORTUNE_MANIPULATION(new MisfortuneManipulationTickLayer()),
     FALSE_PROPHECY(new FalseProphecyTickLayer()),
+    FALSE_PROPHECY_DOUBLE_DAMAGE(new FalseProphecyDoubleDamageLayer()),
     AURA_OF_CHAOS(new AuraOfChaosLayer()),
     MISFORTUNE_LIGHTNING_STORM(new MisfortuneLightningStorm()),
-    FALSE_PROPHECY_DOUBLE_DAMAGE(new FalseProphecyDoubleDamageLayer()),
     LUCK_DENIAL(new LuckDenialLayer()),
-    MONSTER_CALAMITY_INCARNATION(new MonsterCalamityIncarnationLayer()),
+    CYCLE_OF_FATE(new CycleOfFateTickLayer()),
+
 
     //OTHER
     SEAL(new SealLayer()),

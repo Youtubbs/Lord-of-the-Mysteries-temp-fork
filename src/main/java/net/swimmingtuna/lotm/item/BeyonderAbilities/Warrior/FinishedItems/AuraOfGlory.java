@@ -56,11 +56,7 @@ public class AuraOfGlory extends LeftClickHandlerSkillP {
             if (livingEntity instanceof Player player) {
                 player.displayClientMessage(Component.literal("Aura of Twilight Turned " + (auraOfGlory ? "Off" : "On")).withStyle(ChatFormatting.BOLD, ChatFormatting.YELLOW), true);
             }
-            if (auraOfGlory) {
-                EventManager.addToRegularLoop(livingEntity, EFunctions.AURA_OF_GLORY.get());
-            } else {
-                EventManager.removeFromRegularLoop(livingEntity, EFunctions.AURA_OF_GLORY.get());
-            }
+            EventManager.addToRegularLoop(livingEntity, EFunctions.AURA_OF_GLORY.get());
         }
     }
 
@@ -202,6 +198,7 @@ public class AuraOfGlory extends LeftClickHandlerSkillP {
         }
         return 0;
     }
+
     @Override
     public <T> LeftClickType getleftClickEmpty(T item) {
         return new UpdateItemInHandC2S((Integer) item, new ItemStack(ItemInit.BEAMOFGLORY.get()));

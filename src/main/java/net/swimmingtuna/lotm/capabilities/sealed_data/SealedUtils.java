@@ -1,8 +1,6 @@
 package net.swimmingtuna.lotm.capabilities.sealed_data;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.item.Item;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.entity.SpatialCageEntity;

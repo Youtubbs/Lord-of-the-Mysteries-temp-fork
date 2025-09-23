@@ -17,7 +17,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.living.LivingEvent;
-import net.swimmingtuna.lotm.beyonder.WarriorClass;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
@@ -53,7 +52,7 @@ public class Gigantification extends LeftClickHandlerSkill {
 
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
         if (entity instanceof Player player) {
-            if (player.tickCount % 2 == 0 && !level.isClientSide()) {
+            if (player.tickCount % 15 == 0 && !level.isClientSide()) {
                 int sequence = BeyonderUtil.getSequence(player);
                 if (sequence <= 4) {
                     boolean destroyBlocks = entity.getPersistentData().getBoolean("warriorShouldDestroyBlock");

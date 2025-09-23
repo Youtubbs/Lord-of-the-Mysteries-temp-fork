@@ -23,7 +23,9 @@ public class SpectatorClassProphecyTickLayer implements IFunction {
         int luck = tag.getInt("spectatorProphesizedLuck");
         int sinkhole = tag.getInt("spectatorProphesizedSinkhole");
         int misfortune = tag.getInt("spectatorProphesizedMisfortune");
-        if (meteor == 0 && tornado == 0 && earthquake == 0 && plague == 0 && potion == 0 && weakness == 0 && healed == 0 && luck == 0 && sinkhole == 0 && misfortune == 0) {
+        int sinkholeOccurence = tag.getInt("spectatorProphecySinkholeOccurence");
+        int prophesizedEarthquake = tag.getInt("prophesizedEarthquake");
+        if (sinkholeOccurence == 0 &&  prophesizedEarthquake == 0 && meteor == 0 && tornado == 0 && earthquake == 0 && plague == 0 && potion == 0 && weakness == 0 && healed == 0 && luck == 0 && sinkhole == 0 && misfortune == 0) {
             EventManager.removeFromRegularLoop(livingEntity, EFunctions.SPECTATORPROPHECY.get());
         }
         SpectatorClass.prophecyTickEvent(event);

@@ -7,7 +7,7 @@ import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.LightO
 public class LightOfDawnLayer implements IFunction {
     @Override
     public void use(LivingEvent.LivingTickEvent event) {
-        LightOfDawn.lightOfDawn(event.getEntity());
+        LightOfDawn.lightOfDawnTick(event);
     }
 
     @Override

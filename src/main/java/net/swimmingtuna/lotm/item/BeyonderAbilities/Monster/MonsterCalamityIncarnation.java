@@ -18,6 +18,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.entity.LightningEntity;
@@ -117,6 +118,11 @@ public class MonsterCalamityIncarnation extends LeftClickHandlerSkill {
     public static void calamityLightningStorm(LivingEntity livingEntity) {
         CompoundTag tag = livingEntity.getPersistentData();
         int stormCounter = tag.getInt("calamityLightningStormSummon");
+        int meteor = tag.getInt("calamityIncarnationInMeteor");
+        int tornado = tag.getInt("calamityIncarnationTornado");
+        int lightning = tag.getInt("calamityIncarnationInLightning");
+        int plague = tag.getInt("calamityIncarnationInPlague");
+        int immunity = tag.getInt("monsterCalamityImmunity");
         if (stormCounter >= 1) {
             LightningEntity lightningEntity = new LightningEntity(EntityInit.LIGHTNING_ENTITY.get(), livingEntity.level());
             tag.putInt("calamityLightningStormSummon", stormCounter - 1);
@@ -135,11 +141,15 @@ public class MonsterCalamityIncarnation extends LeftClickHandlerSkill {
                     entity.getPersistentData().putInt("calamityLightningStormImmunity", 20);
                 }
             }
+            if (Math.random() < 0.5) {
+                lightningEntity.setTargetPos(livingEntity.getOnPos().getCenter());
+            }
             double random = (Math.random() * 60) - 30;
             lightningEntity.teleportTo(stormX + random, stormY + 60, stormZ + random);
             lightningEntity.setMaxLength(60);
             livingEntity.level().addFreshEntity(lightningEntity);
-        } else {
+        }
+        if (meteor == 0 && tornado == 0 && lightning == 0 && plague == 0 && stormCounter == 0) {
             EventManager.removeFromRegularLoop(livingEntity, EFunctions.CALAMITY_LIGHTNING_STORM.get());
         }
     }
@@ -165,16 +175,11 @@ public class MonsterCalamityIncarnation extends LeftClickHandlerSkill {
             enhancement = CalamityEnhancementData.getInstance(serverLevel).getCalamityEnhancement();
         }
         int meteor = tag.getInt("calamityIncarnationInMeteor");
-        int tornado = tag.getInt("calamityIncarnationInTornado");
+        int tornado = tag.getInt("calamityIncarnationTornado");
         int lightning = tag.getInt("calamityIncarnationInLightning");
         int plague = tag.getInt("calamityIncarnationInPlague");
         int immunity = tag.getInt("monsterCalamityImmunity");
-        if (meteor == 0 && tornado == 0 && lightning == 0 && plague == 0) {
-            EventManager.removeFromRegularLoop(entity, EFunctions.CALAMITY_LIGHTNING_STORM.get());
-            EventManager.removeFromRegularLoop(entity, EFunctions.CALAMITY_INCARNATION_TORNADO.get());
-            EventManager.addToRegularLoop(entity, EFunctions.MONSTER_CALAMITY_INCARNATION.get());
-            tag.putInt("monsterCalamityImmunity", 0);
-        }
+        int lightningSummon = tag.getInt("calamityLightningStormSummon");
         BlockPos pos = entity.getOnPos().below(1);
         if (immunity >= 1) {
             entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 4, false, false));
@@ -221,7 +226,7 @@ public class MonsterCalamityIncarnation extends LeftClickHandlerSkill {
             tag.putInt("calamityIncarnationInMeteor", meteor - 1);
         }
         if (tornado >= 1) {
-            tag.putInt("calamityIncarnationInTornado", tornado - 1);
+            tag.putInt("calamityIncarnationTornado", tornado - 1);
             if (BeyonderUtil.currentPathwayMatches(entity, BeyonderClassInit.MONSTER.get())) {
                 tag.putInt("monsterCalamityImmunity", 5);
             }
@@ -325,6 +330,14 @@ public class MonsterCalamityIncarnation extends LeftClickHandlerSkill {
                         livingEntity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 40, 1 + enhancement, false, false));
                     }
                 }
+            }
+        }
+        if (event.getEntity().tickCount % 5 == 0) {
+            if (meteor == 0 && tornado == 0 && lightning == 0 && plague == 0 && lightningSummon == 0 && immunity == 0) {
+                EventManager.removeFromRegularLoop(entity, EFunctions.CALAMITY_LIGHTNING_STORM.get());
+                EventManager.removeFromRegularLoop(entity, EFunctions.CALAMITY_INCARNATION_TORNADO.get());
+                EventManager.removeFromRegularLoop(entity, EFunctions.MONSTER_CALAMITY_INCARNATION.get());
+                tag.putInt("monsterCalamityImmunity", 0);
             }
         }
     }

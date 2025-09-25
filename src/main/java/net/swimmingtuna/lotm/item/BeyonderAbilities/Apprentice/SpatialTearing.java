@@ -47,7 +47,7 @@ public class SpatialTearing extends LeftClickHandlerSkillP {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player livingEntity && !livingEntity.isSpectator()) {
+        if (entity instanceof Player livingEntity && !livingEntity.isSpectator() && !livingEntity.level().isClientSide()) {
             if (livingEntity.isShiftKeyDown()) {
                 int tearingDistance = livingEntity.getPersistentData().getInt("wandererTearing");
                 if (livingEntity.getMainHandItem().getItem() instanceof SpatialTearing && BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.APPRENTICE.get(), 3)) {

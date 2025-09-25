@@ -1089,7 +1089,7 @@ public class ModEvents {
                 Level level = entity.level();
                 BlockPos currentPos = entity.blockPosition();
                 Long worldStartTime = worldStartTimes.get(level);
-                if (worldStartTime == null || System.currentTimeMillis() - worldStartTime < SPAWN_DELAY_MS) {
+                if (worldStartTime == null || System.currentTimeMillis() - worldStartTime < SPAWN_DELAY_MS && !entity.getPersistentData().getBoolean("SpawnedByCommand")) {
                     event.setCanceled(true);
                     return;
                 }

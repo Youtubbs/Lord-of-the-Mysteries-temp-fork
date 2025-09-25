@@ -47,7 +47,7 @@ public class SpatialSeal extends LeftClickHandlerSkillP {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player player && !player.isSpectator()) {
+        if (entity instanceof Player player && !player.isSpectator() && !player.level().isClientSide()) {
             if (player.isShiftKeyDown()) {
                 int sealSize = player.getPersistentData().getInt("keyOfStarsSealScale");
                 if (player.getMainHandItem().getItem() instanceof SpatialSeal && BeyonderUtil.currentPathwayAndSequenceMatches(player, BeyonderClassInit.APPRENTICE.get(), 1)) {

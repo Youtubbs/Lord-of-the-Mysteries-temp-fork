@@ -221,7 +221,7 @@ public class InvisibleHand extends LeftClickHandlerSkill {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player livingEntity && !livingEntity.isSpectator()) {
+        if (entity instanceof Player livingEntity && !livingEntity.isSpectator() && !livingEntity.level().isClientSide()) {
             if (livingEntity.isShiftKeyDown()) {
                 if (livingEntity.getMainHandItem().getItem() instanceof InvisibleHand && BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.APPRENTICE.get(), 5)) {
                     CompoundTag tag = livingEntity.getPersistentData();

@@ -76,7 +76,7 @@ public class LightningEntity extends AbstractHurtingProjectile {
 
     @Override
     public boolean shouldRenderAtSqrDistance(double pDistance) {
-        return pDistance < 8000000; // 128 blocks squared
+        return pDistance < 8000000;
     }
 
     @Override

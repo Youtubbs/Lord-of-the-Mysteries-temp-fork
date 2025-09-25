@@ -80,7 +80,6 @@ public class Astrolabe extends Item {
         ServerPlayer player = event.getPlayer();
         String message = event.getMessage().getString();
 
-        // Check if player is holding astrolabe OR message starts with "Position: "
         boolean holdingAstrolabe = !player.level().isClientSide() && player.getMainHandItem().getItem() == ItemInit.ASTROLABE.get();
         boolean hasPositionPrefix = message.startsWith("Position: ");
 

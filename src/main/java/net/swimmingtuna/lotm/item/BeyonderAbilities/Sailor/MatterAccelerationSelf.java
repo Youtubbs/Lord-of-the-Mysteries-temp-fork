@@ -97,16 +97,16 @@ public class MatterAccelerationSelf extends LeftClickHandlerSkillP {
                 }
             }
         }
-        // Teleport the player
         BlockHitResult blockHitResult = level.clip(new ClipContext(player.getEyePosition(), new Vec3(endPos.getX() + 0.5, endPos.getY(), endPos.getZ() + 0.5), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         BlockPos teleportLocation = blockHitResult.getBlockPos().relative(blockHitResult.getDirection());
-        player.teleportTo(teleportLocation.getX() + 0.5, teleportLocation.getY(), teleportLocation.getZ() + 0.5);
+        //player.teleportTo(teleportLocation.getX() + 0.5, teleportLocation.getY(), teleportLocation.getZ() + 0.5);
+        player.teleportTo(player.getX() + lookVector.scale(blinkDistance).x(), Math.max(-63, player.getY() + lookVector.scale(blinkDistance).y()), player.getZ() + lookVector.scale(blinkDistance).z());
     }
 
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player livingEntity && !livingEntity.isSpectator()) {
+        if (entity instanceof Player livingEntity && !livingEntity.isSpectator() && !livingEntity.level().isClientSide()) {
             if (livingEntity.isShiftKeyDown()) {
                 int matterAccelerationDistance = livingEntity.getPersistentData().getInt("tyrantSelfAcceleration");
                 if (livingEntity.getMainHandItem().getItem() instanceof MatterAccelerationSelf && BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.SAILOR.get(), 0)) {

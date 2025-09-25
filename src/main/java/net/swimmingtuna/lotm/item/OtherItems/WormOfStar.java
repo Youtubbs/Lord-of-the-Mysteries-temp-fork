@@ -38,7 +38,7 @@ public class WormOfStar extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player livingEntity && !livingEntity.isSpectator()) {
+        if (entity instanceof Player livingEntity && !livingEntity.isSpectator() && !livingEntity.level().isClientSide()) {
             if (livingEntity.isShiftKeyDown()) {
                 if (livingEntity.getMainHandItem().getItem() instanceof WormOfStar && BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.APPRENTICE.get(), 4)) {
                     if (livingEntity.getPersistentData().getInt("wormOfStarSpiritualityAmount") < BeyonderUtil.getMaxSpirituality(livingEntity)) {

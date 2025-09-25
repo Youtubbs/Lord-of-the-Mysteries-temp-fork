@@ -69,7 +69,7 @@ public class LightningStorm extends LeftClickHandlerSkill {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player livingEntity && !livingEntity.isSpectator()) {
+        if (entity instanceof Player livingEntity && !livingEntity.isSpectator() && !livingEntity.level().isClientSide()) {
             if (livingEntity.isShiftKeyDown()) {
                 if (BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.SAILOR.get(), 3) && livingEntity.getMainHandItem().getItem() instanceof LightningStorm) {
                     CompoundTag tag = livingEntity.getPersistentData();

@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
@@ -50,39 +51,36 @@ public class Blink extends LeftClickHandlerSkillP {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player livingEntity && !livingEntity.isSpectator()) {
+        if (entity instanceof Player livingEntity && !livingEntity.isSpectator() && !livingEntity.level().isClientSide()) {
             if (livingEntity.isShiftKeyDown()) {
                 int doorBlinkDistance = livingEntity.getPersistentData().getInt("trickmasterBlinkDistance");
-                if (livingEntity.isShiftKeyDown()) {
-                    if (livingEntity.getMainHandItem().getItem() instanceof Blink && BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.APPRENTICE.get(), 5)) {
-                        int maxBlinkDistance = 50;
-                        int blinkIncrement = 2;
-                        int sequence = BeyonderUtil.getSequence(livingEntity);
-                        if (sequence == 5) {
-                            maxBlinkDistance = 30;
-                        } else if (sequence == 4) {
-                            maxBlinkDistance = 100;
-                            blinkIncrement = 4;
-                        } else if (sequence == 3) {
-                            maxBlinkDistance = 200;
-                            blinkIncrement = 10;
-                        } else if (sequence == 2) {
-                            maxBlinkDistance = 450;
-                            blinkIncrement = 20;
-                        } else if (sequence == 1) {
-                            maxBlinkDistance = 900;
-                            blinkIncrement = 20;
-                        } else if (sequence == 0) {
-                            maxBlinkDistance = 2000;
-                            blinkIncrement = 30;
-                        }
-                        if (livingEntity.getPersistentData().getInt("trickmasterBlinkDistance") < maxBlinkDistance) {
-                            livingEntity.getPersistentData().putInt("trickmasterBlinkDistance", livingEntity.getPersistentData().getInt("trickMasterBlinkDistance") + blinkIncrement);
-                        } else {
-                            livingEntity.displayClientMessage(Component.literal("Blink Distance is 0").withStyle(BeyonderUtil.getStyle(livingEntity)), true);
-                            livingEntity.getPersistentData().putInt("trickmasterBlinkDistance", 0);
-                        }
-                        livingEntity.displayClientMessage(Component.literal("Blink Distance is " + doorBlinkDistance).withStyle(BeyonderUtil.getStyle(livingEntity)), true);
+                if (livingEntity.getMainHandItem().getItem() instanceof Blink && BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.APPRENTICE.get(), 5)) {
+                    int maxBlinkDistance = 50;
+                    int blinkIncrement = 2;
+                    int sequence = BeyonderUtil.getSequence(livingEntity);
+                    if (sequence == 5) {
+                        maxBlinkDistance = 30;
+                    } else if (sequence == 4) {
+                        maxBlinkDistance = 100;
+                        blinkIncrement = 4;
+                    } else if (sequence == 3) {
+                        maxBlinkDistance = 200;
+                        blinkIncrement = 10;
+                    } else if (sequence == 2) {
+                        maxBlinkDistance = 450;
+                        blinkIncrement = 20;
+                    } else if (sequence == 1) {
+                        maxBlinkDistance = 900;
+                        blinkIncrement = 20;
+                    } else if (sequence == 0) {
+                        maxBlinkDistance = 2000;
+                        blinkIncrement = 30;
+                    }
+                    livingEntity.getPersistentData().putInt("trickmasterBlinkDistance", doorBlinkDistance + blinkIncrement);
+                    livingEntity.displayClientMessage(Component.literal("Blink Distance is " + doorBlinkDistance).withStyle(BeyonderUtil.getStyle(livingEntity)), true);
+                    if (doorBlinkDistance >= maxBlinkDistance) {
+                        livingEntity.displayClientMessage(Component.literal("Blink Distance is 0").withStyle(BeyonderUtil.getStyle(livingEntity)), true);
+                        livingEntity.getPersistentData().putInt("trickmasterBlinkDistance", 0);
                     }
                 }
             }
@@ -116,7 +114,7 @@ public class Blink extends LeftClickHandlerSkillP {
                             BlockPos targetPos = playerPos.offset(x, y, z);
                             BlockPos targetPos1 = playerPos.offset(x + 1, y + 1, z + 1);
                             BlockState blockState = level.getBlockState(targetPos);
-                            if (blockState.getDestroySpeed(level, targetPos) <= 3 && blockState.getDestroySpeed(level,targetPos) >= 0 && !(blockState.getBlock() instanceof BaseEntityBlock)) {
+                            if (blockState.getDestroySpeed(level, targetPos) <= 3 && blockState.getDestroySpeed(level, targetPos) >= 0 && !(blockState.getBlock() instanceof BaseEntityBlock)) {
                                 BeyonderUtil.destroyBlock(player, targetPos);
                                 BeyonderUtil.destroyBlock(player, playerPos);
                                 BeyonderUtil.destroyBlock(player, targetPos1);
@@ -161,6 +159,7 @@ public class Blink extends LeftClickHandlerSkillP {
         }
         return 0;
     }
+
     @Override
     public <T> LeftClickType getleftClickEmpty(T item) {
         return new UpdateItemInHandC2S((Integer) item, new ItemStack(ItemInit.BLINKAFTERIMAGE.get()));

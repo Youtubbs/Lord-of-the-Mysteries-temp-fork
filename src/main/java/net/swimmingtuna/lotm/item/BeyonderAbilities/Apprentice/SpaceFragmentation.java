@@ -70,7 +70,7 @@ public class SpaceFragmentation extends LeftClickHandlerSkillP {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (entity instanceof Player livingEntity && !livingEntity.isSpectator()) {
+        if (entity instanceof Player livingEntity && !livingEntity.isSpectator() && !livingEntity.level().isClientSide()) {
             if (livingEntity.isShiftKeyDown()) {
                 int fragmentationDistance = livingEntity.getPersistentData().getInt("keyOfStarsFragmentation");
                 if (livingEntity.getMainHandItem().getItem() instanceof SpaceFragmentation && BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.APPRENTICE.get(), 1)) {

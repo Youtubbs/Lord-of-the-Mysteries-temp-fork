@@ -111,7 +111,6 @@ public class LOTM {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfigs.SPEC, String.format("%s-client.toml", LOTM.MOD_ID));
         MinecraftForge.EVENT_BUS.register(this);
 
-        // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
         MinecraftForge.EVENT_BUS.addListener(CommandInit::onCommandRegistration);
 
@@ -220,11 +219,6 @@ public class LOTM {
             event.accept(ItemInit.ENVISION_KINGDOM);
             event.accept(ItemInit.ENVISION_LOCATION);
             event.accept(ItemInit.ENVISION_HEALTH);
-            event.accept(ItemInit.HORNBEAM_ESSENTIALS_OIL);
-            event.accept(ItemInit.DEEP_SEA_MARLINS_BLOOD);
-            event.accept(ItemInit.STRING_GRASS_POWDER);
-            event.accept(ItemInit.SPIRIT_EATER_STOMACH_POUCH);
-            event.accept(ItemInit.RED_CHESTNUT_FLOWER);
             event.accept(ItemInit.LUCK_MANIPULATION);
             event.accept(ItemInit.LUCKGIFTING);
             event.accept(ItemInit.LUCKDEPRIVATION);
@@ -492,6 +486,7 @@ public class LOTM {
 
     @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents {
+        @SuppressWarnings("deprecation")
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             EntityRenderers.register(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormRenderer::new);

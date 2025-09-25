@@ -19,7 +19,7 @@ public class GemDevouringWormRenderer extends GeoEntityRenderer<GemDevouringWorm
 
     @Override
     public ResourceLocation getTextureLocation(GemDevouringWormEntity animatable) {
-        return new ResourceLocation(LOTM.MOD_ID, "texture/entity/gem_devouring_worm_texture.png");
+        return new ResourceLocation(LOTM.MOD_ID, "textures/entity/gem_devouring_worm_texture.png");
     }
 
     @Override

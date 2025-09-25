@@ -154,7 +154,13 @@ public class KeyOfStarsProtectiveSealEntity extends Entity {
                     }
                 }
                 for (Entity entity : this.level().getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate((this.getMaxSize() * 3.1) + 2))) {
-                    if (!BeyonderUtil.isEntityAlly(owner, entity) && entity != this && entity != owner && !(entity instanceof ItemEntity)) {
+                    boolean isAlly = false;
+                    if (owner != null) {
+                        if (BeyonderUtil.isEntityAlly(owner, entity)) {
+                            isAlly = true;
+                        }
+                    }
+                    if (!isAlly && entity != this && entity != owner && !(entity instanceof ItemEntity)) {
                         int sequence = 9;
                         if (entity instanceof Projectile projectile && projectile.getOwner() != null && projectile.getOwner() instanceof LivingEntity living) {
                             if (BeyonderUtil.getSequence(living) != -1 && BeyonderUtil.getSequence(living) != 10) {

@@ -67,7 +67,6 @@ public class Gigantification extends LeftClickHandlerSkill {
 
     public static void gigantification(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
-            EventManager.addToRegularLoop(livingEntity, EFunctions.GIGANTIFICATION_SCALE.get());
             EventManager.addToRegularLoop(livingEntity, EFunctions.GIGANTIFICATION_DESTROY_BLOCKS.get());
             CompoundTag tag = livingEntity.getPersistentData();
             boolean isGiant = tag.getBoolean("warriorGiant");
@@ -77,7 +76,6 @@ public class Gigantification extends LeftClickHandlerSkill {
             int sequence = BeyonderUtil.getSequence(livingEntity);
             float scaleToSet = BeyonderUtil.getDamage(livingEntity).get(ItemInit.GIGANTIFICATION.get());
             if (isGiant || isHoGGiant || isTwilightGiant) {
-                EventManager.removeFromRegularLoop(livingEntity, EFunctions.GIGANTIFICATION_SCALE.get());
                 EventManager.removeFromRegularLoop(livingEntity, EFunctions.GIGANTIFICATION_DESTROY_BLOCKS.get());
                 disableGigantification(livingEntity);
             } else if (sequence <= 6 && sequence >= 2) {
@@ -89,17 +87,17 @@ public class Gigantification extends LeftClickHandlerSkill {
                 tag.putBoolean("handOfGodGiant", true);
                 tag.putBoolean("warriorGiant", false);
                 tag.putBoolean("twilightGiant", false);
-                scaleData.setTargetScale(Math.min(18,scaleToSet * 2));
+                scaleData.setTargetScale(Math.min(18, scaleToSet * 2));
             } else if (sequence == 0) {
                 tag.putBoolean("handOfGodGiant", false);
                 tag.putBoolean("warriorGiant", false);
                 tag.putBoolean("twilightGiant", true);
-                scaleData.setTargetScale(Math.min(25,scaleToSet * 3));
+                scaleData.setTargetScale(Math.min(25, scaleToSet * 3));
             }
         }
     }
 
-    public static void disableGigantification(LivingEntity livingEntity){
+    public static void disableGigantification(LivingEntity livingEntity) {
         CompoundTag tag = livingEntity.getPersistentData();
         ScaleData scaleData = ScaleTypes.BASE.getScaleData(livingEntity);
         scaleData.setTargetScale(1.0f);
@@ -136,13 +134,14 @@ public class Gigantification extends LeftClickHandlerSkill {
                             if (pos.distSqr(playerPos) <= radius * radius) {
                                 BlockState state = level.getBlockState(pos);
                                 if (!state.isAir() && state.getBlock().getExplosionResistance() < obsidianStrength) {
-                                    BeyonderUtil.setAir(entity ,pos);
+                                    BeyonderUtil.setAir(entity, pos);
                                 }
                             }
                         }
                     }
                 }
-            } if (!isGiant && !isHoGGiant && !isTwilightGiant) {
+            }
+            if (!isGiant && !isHoGGiant && !isTwilightGiant) {
                 EventManager.removeFromRegularLoop(entity, EFunctions.GIGANTIFICATION_DESTROY_BLOCKS.get());
             }
         }
@@ -173,33 +172,29 @@ public class Gigantification extends LeftClickHandlerSkill {
             } else if (sequence == 0) {
                 scale = 2.5f;
             }
-            if (BeyonderUtil.currentPathwayMatchesNoException(livingEntity, BeyonderClassInit.WARRIOR.get())) {
-                float scaleToSet = BeyonderUtil.getDamage(livingEntity).get(ItemInit.GIGANTIFICATION.get());
-                if (!isGiant && !isHoGGiant && !isTwilightGiant) {
-                    scaleData.setTargetScale(scale);
-                } else if (isGiant && !isHoGGiant && !isTwilightGiant) {
-                    scaleData.setTargetScale(scaleToSet);
-                } else if (!isGiant && isHoGGiant && !isTwilightGiant) {
-                    scaleData.setTargetScale(scaleToSet * 2);
-                } else if (!isGiant && !isHoGGiant && isTwilightGiant) {
-                    scaleData.setTargetScale(scaleToSet * 3);
-                }
-                if (isTwilightGiant) {
-                    tag.putBoolean("handOfGodGiant", false);
-                    tag.putBoolean("warriorGiant", false);
-                } else if (isHoGGiant) {
-                    tag.putBoolean("warriorGiant", false);
-                    tag.putBoolean("twilightGiant", false);
-                } else if (isGiant) {
-                    tag.putBoolean("twilightGiant", false);
-                    tag.putBoolean("handOfGodGiant", false);
-                }
-            }
+
+            float scaleToSet = BeyonderUtil.getDamage(livingEntity).get(ItemInit.GIGANTIFICATION.get());
             if (!isGiant && !isHoGGiant && !isTwilightGiant) {
-                EventManager.removeFromRegularLoop(livingEntity, EFunctions.GIGANTIFICATION_SCALE.get());
+                scaleData.setTargetScale(scale);
+            } else if (isGiant && !isHoGGiant && !isTwilightGiant) {
+                scaleData.setTargetScale(scaleToSet);
+            } else if (!isGiant && isHoGGiant && !isTwilightGiant) {
+                scaleData.setTargetScale(scaleToSet * 2);
+            } else if (!isGiant && !isHoGGiant && isTwilightGiant) {
+                scaleData.setTargetScale(scaleToSet * 3);
+            }
+            if (isTwilightGiant) {
+                tag.putBoolean("handOfGodGiant", false);
+                tag.putBoolean("warriorGiant", false);
+            } else if (isHoGGiant) {
+                tag.putBoolean("warriorGiant", false);
+                tag.putBoolean("twilightGiant", false);
+            } else if (isGiant) {
+                tag.putBoolean("twilightGiant", false);
+                tag.putBoolean("handOfGodGiant", false);
             }
             if (isGiant || isHoGGiant || isTwilightGiant) {
-                BeyonderUtil.applyMobEffect(livingEntity, MobEffects.DAMAGE_RESISTANCE, 40,  1, true, true);
+                BeyonderUtil.applyMobEffect(livingEntity, MobEffects.DAMAGE_RESISTANCE, 40, 1, true, true);
             }
         }
     }

@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.util.EntityUtil.behaviour.task;
+package net.swimmingtuna.lotm.util.EntityUtil.Behaviour.task;
 
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;

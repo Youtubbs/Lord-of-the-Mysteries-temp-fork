@@ -167,7 +167,7 @@ public class BlackSphereEntity extends AbstractHurtingProjectile {
                     }
                 }
             } else {
-                if (this.isAlive()) {
+                if (this.isAlive() && !this.level().isClientSide()) {
                     LOTMNetworkHandler.sendToAllPlayers(new ClientShouldntRenderS2C(this.uuid, 20));
                     this.getPersistentData().putInt("ignoreShouldntRender", 10);
                 }

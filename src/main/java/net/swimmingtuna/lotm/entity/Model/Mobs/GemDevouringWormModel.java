@@ -21,7 +21,7 @@ public class GemDevouringWormModel extends GeoModel<GemDevouringWormEntity> {
     @SuppressWarnings("removal")
     @Override
     public ResourceLocation getTextureResource(GemDevouringWormEntity gemDevouringWormEntity) {
-        return new ResourceLocation(LOTM.MOD_ID, "texture/entity/gem_devouring_worm_texture.png");
+        return new ResourceLocation(LOTM.MOD_ID, "textures/entity/gem_devouring_worm_texture.png");
     }
 
     @Override

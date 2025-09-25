@@ -1474,7 +1474,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.RAGING_BLOWS.get(), applyAbilityStrengthened((15.0f - (sequence * 1.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.RAIN_EYES.get(), applyAbilityStrengthened((750.0f - (sequence * 75)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.ROAR.get(), applyAbilityStrengthened((15.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.SAILOR_LIGHTNING.get(), applyAbilityStrengthened((170.0f - (27 * sequence)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.SAILOR_LIGHTNING.get(), applyAbilityStrengthened((100.0f - (20 * sequence)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SAILOR_LIGHTNING_TRAVEL.get(), applyAbilityStrengthened((600.0f - (sequence * 225)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SAILORPROJECTILECTONROL.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SIREN_SONG_HARM.get(), applyAbilityStrengthened((150.0f - (sequence * 18)) / abilityWeakness, abilityStrengthened));
@@ -4607,4 +4607,64 @@ public class BeyonderUtil {
         };
     }
 
+    public static BlockPos findUndergroundAirBlock(Level level, int centerX, int centerZ, int maxY) {
+        int minY = Math.max(-64, level.getMinBuildHeight()); // Limit to Y -64 or world minimum
+
+        LOTM.LOGGER.info("Searching for underground position from Y " + maxY + " down to Y " + minY);
+
+        // Simple vertical search first - check straight down from spawn point
+        for (int y = maxY; y >= minY; y--) {
+            BlockPos pos = new BlockPos(centerX, y, centerZ);
+            if (isValidUndergroundPosition(level, pos)) {
+                return pos;
+            }
+        }
+
+        /*
+        // If no position found directly below, check a small area around (much more limited)
+        int searchRadius = 3; // Reduced from 16 to 3
+        for (int x = centerX - searchRadius; x <= centerX + searchRadius; x++) {
+            for (int z = centerZ - searchRadius; z <= centerZ + searchRadius; z++) {
+                // Skip the center column we already checked
+                if (x == centerX && z == centerZ) continue;
+
+                for (int y = maxY; y >= minY; y--) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    if (isValidUndergroundPosition(level, pos)) {
+                        return pos;
+                    }
+                }
+            }
+        }
+
+         */
+
+        return null;
+    }
+
+    public static boolean isValidUndergroundPosition(Level level, BlockPos pos) {
+        // Quick checks first to fail fast
+        BlockState currentState = level.getBlockState(pos);
+        BlockState aboveState = level.getBlockState(pos.above());
+        BlockState belowState = level.getBlockState(pos.below());
+
+        // Need air space (2 blocks high)
+        if (!currentState.isAir() || !aboveState.isAir()) {
+            return false;
+        }
+
+        // Need solid ground below
+        if (!belowState.isSolidRender(level, pos.below())) {
+            return false;
+        }
+
+        // Quick roof check - just check if there's ANY solid block within 5 blocks above
+        for (int i = 2; i <= 5; i++) {
+            if (level.getBlockState(pos.above(i)).isSolidRender(level, pos.above(i))) {
+                return true; // Found a roof, this is underground
+            }
+        }
+
+        return false; // No roof found
+    }
 }

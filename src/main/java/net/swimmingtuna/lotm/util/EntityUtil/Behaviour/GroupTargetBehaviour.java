@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.util.EntityUtil.behaviour;
+package net.swimmingtuna.lotm.util.EntityUtil.Behaviour;
 
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.server.level.ServerLevel;

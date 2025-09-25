@@ -280,6 +280,7 @@ public class CreativeTabInit {
                         event.accept(ItemInit.HORNBEAM_ESSENTIALS_OIL.get());
                         event.accept(ItemInit.STRING_GRASS_POWDER.get());
                         event.accept(ItemInit.RED_CHESTNUT_FLOWER.get());
+                        event.accept(ItemInit.GEM_DEVOURING_WORM.get());
                     })
                     .build());
 

@@ -22,6 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import virtuoel.pehkui.api.ScaleData;
 import virtuoel.pehkui.api.ScaleTypes;
 
+import java.util.Iterator;
 import java.util.List;
 
 public class LightningBallEntity extends AbstractHurtingProjectile {
@@ -323,10 +324,12 @@ public class LightningBallEntity extends AbstractHurtingProjectile {
             lightningPos = lightningPos.above();
             LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, this.level());
             List<LivingEntity> entities = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(adjustedRadius));
-            for (LivingEntity living : entities) {
+            Iterator<LivingEntity> iterator = entities.iterator();
+            while (iterator.hasNext()) {
+                LivingEntity living = iterator.next();
                 if (this.getOwner() != null && this.getOwner() instanceof LivingEntity owner) {
                     if (living == owner || BeyonderUtil.areAllies(living, owner)) {
-                        entities.remove(living);
+                        iterator.remove();
                     }
                 }
             }

@@ -1,9 +1,8 @@
-package net.swimmingtuna.lotm.util.EntityUtil.behaviour;
+package net.swimmingtuna.lotm.util.EntityUtil.Behaviour;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -15,11 +14,9 @@ import net.tslat.smartbrainlib.util.BrainUtils;
 
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
-import java.util.UUID;
 import java.util.function.Predicate;
 
-public class PassiveAttackBehaviour<E extends LivingEntity> extends ExtendedBehaviour<E> {
+public class PassiveAttackBehavior<E extends LivingEntity> extends ExtendedBehaviour<E> {
 
     private static final List<Pair<MemoryModuleType<?>, MemoryStatus>> MEMORY_REQUIREMENTS = List.of(
             Pair.of(
@@ -35,12 +32,12 @@ public class PassiveAttackBehaviour<E extends LivingEntity> extends ExtendedBeha
     protected Predicate<? extends LivingEntity> groupTarget = entity -> true;
     protected Predicate<E> canFightTogether = entity -> true;
 
-    public PassiveAttackBehaviour<E> targetPredicate(Predicate<? extends LivingEntity> predicate) {
+    public PassiveAttackBehavior<E> targetPredicate(Predicate<? extends LivingEntity> predicate) {
         this.groupTarget = predicate;
         return this;
     }
 
-    public PassiveAttackBehaviour<E> canTargetPredicate(Predicate<E> predicate) {
+    public PassiveAttackBehavior<E> canTargetPredicate(Predicate<E> predicate) {
         this.canFightTogether = predicate;
         return this;
     }
@@ -55,35 +52,21 @@ public class PassiveAttackBehaviour<E extends LivingEntity> extends ExtendedBeha
         return this.canFightTogether.test(entity);
     }
 
-    private E getTarget(E entity){
+    private E getTarget(E entity) {
         List<LivingEntity> nearbyEntities = BrainUtils.getMemory(entity, MemoryModuleType.NEAREST_LIVING_ENTITIES);
         PlayerAllyData allyData = entity.getCommandSenderWorld().getServer().getLevel(entity.getCommandSenderWorld().dimension()).getDataStorage().computeIfAbsent(PlayerAllyData::load, PlayerAllyData::create, "player_allies");
-        Set<UUID> alliesUUID = allyData.getAllies(entity.getUUID());
-        List<Entity> entities = nearbyEntities.stream().map(entity1 -> (Entity) entity1).toList();
-        for (UUID uuid : alliesUUID) {
-            Entity entityFromUUID = ((ServerLevel) entity.level()).getEntity(uuid);
-            if (!entities.contains(entityFromUUID)) {
-                if (entity instanceof PlayerMobEntity beyonderEntity && entityFromUUID instanceof PlayerMobEntity targetPlayerMob) {
-                    if (isSameOwner(beyonderEntity, targetPlayerMob)) {
-                        continue; // Skip this target, look for another
-                    }
-                }
-                return (E) entityFromUUID;
+        List<LivingEntity> entities = nearbyEntities.stream().map(entity1 -> (LivingEntity) entity1).toList();
+        for (LivingEntity livingEntity : entities) {
+            if (!BeyonderUtil.areAllies(livingEntity, entity)) {
+                return (E) livingEntity;
             }
         }
         return null;
     }
 
-    private boolean isSameOwner(PlayerMobEntity entity1, PlayerMobEntity entity2) {
-        LivingEntity owner1 = entity1.getCreator();
-        LivingEntity owner2 = entity2.getCreator();
-
-        return owner1 != null && owner2 != null && owner1.equals(owner2);
-    }
-
     @Override
     protected void start(E entity) {
-        if (entity instanceof PlayerMobEntity beyonderEntity){
+        if (entity instanceof PlayerMobEntity beyonderEntity && entity.tickCount % 100 == 0) {
             try {
                 E target = getTarget(entity);
                 boolean canAttack = true;
@@ -92,17 +75,39 @@ public class PassiveAttackBehaviour<E extends LivingEntity> extends ExtendedBeha
                         canAttack = false;
                     }
                 }
-                if (beyonderEntity.getAttackChance() >= new Random().nextFloat(0, 100)) {
-                    if (!BrainUtils.hasMemory(entity.getBrain(), MemoryModuleType.ATTACK_TARGET) && canAttack) { // prob gets checked often, but need to be sure memory exists
+                float random = new Random().nextFloat(0, 100);
+                if (beyonderEntity.getAttackChance() >= random) {
+                    if (!BrainUtils.hasMemory(entity.getBrain(), MemoryModuleType.ATTACK_TARGET)) {
                         BrainUtils.addMemories(entity.getBrain(), MemoryModuleType.ATTACK_TARGET);
                     }
-                    if (target != null && !BeyonderUtil.areAllies(target, beyonderEntity) && canAttack) {
+                    if (target != null && !isSameOwner(beyonderEntity, target) && canAttack) {
                         BrainUtils.setMemory(entity.getBrain(), MemoryModuleType.ATTACK_TARGET, target);
                     }
                 }
-            } catch (NullPointerException e){
-                LogUtils.getLogger().warn("LOTM Carft: Attack Chance of Entity was not present ");
+                if (beyonderEntity.getCreator() != null && beyonderEntity.getIsClone()) {
+                    LivingEntity livingEntity = beyonderEntity.getCreator();
+                    LivingEntity lastHurtMob = livingEntity.getLastHurtMob();
+
+                    if (lastHurtMob instanceof PlayerMobEntity playerMobEntity && playerMobEntity.getCreator() != null && playerMobEntity.getCreator().equals(beyonderEntity.getCreator())) {
+                        return;
+                    }
+                    if (lastHurtMob != null && !BeyonderUtil.areAllies(livingEntity, lastHurtMob)) {
+                        BrainUtils.setMemory(entity.getBrain(), MemoryModuleType.ATTACK_TARGET, lastHurtMob);
+                    }
+                }
+            } catch (NullPointerException e) {
+                LogUtils.getLogger().warn("LOTMC: Attack Chance of Entity was not present");
             }
         }
+    }
+
+    private static boolean isSameOwner(PlayerMobEntity entity1, LivingEntity entity2) {
+        if (!(entity2 instanceof PlayerMobEntity playerMob2)) {
+            return false;
+        }
+        LivingEntity owner1 = entity1.getCreator();
+        LivingEntity owner2 = playerMob2.getCreator();
+
+        return owner1 != null && owner2 != null && owner1.equals(owner2);
     }
 }

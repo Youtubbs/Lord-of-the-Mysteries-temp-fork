@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.util.EntityUtil.behaviour.task;
+package net.swimmingtuna.lotm.util.EntityUtil.Behaviour.task;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;

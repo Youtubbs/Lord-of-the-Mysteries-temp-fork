@@ -237,7 +237,8 @@ public class SailorLightning extends SimpleAbilityItem {
             Vec3 lookVec = player.getLookAngle();
             lightningEntity.setDeltaMovement(lookVec.x, lookVec.y, lookVec.z);
             lightningEntity.setMaxLength(30);
-            lightningEntity.setDamage((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.SAILOR_LIGHTNING.get()));            lightningEntity.teleportTo(player.getX(), player.getY(), player.getZ());
+            lightningEntity.setDamage((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.SAILOR_LIGHTNING.get()));
+            lightningEntity.teleportTo(player.getX(), player.getY(), player.getZ());
             lightningEntity.setTargetPos(targetEntity.position());
             lightningEntity.setOwner(player);
             lightningEntity.setOwner(player);

@@ -603,7 +603,7 @@ public class LightningEntity extends AbstractHurtingProjectile {
                 if (entity instanceof LivingEntity livingEntity) {
                     float damage = (float) Math.max((double) getDamage() / 5, (getDamage() - (entity.distanceToSqr(hitPos.getCenter()))) * 1.5);
                     if (getOwner() != null && (BeyonderUtil.areAllies(livingEntity, getOwner())) || entity == getOwner()) {
-                        damage /= 2;
+                        damage /= 4.0f;
                     }
                     if (this.getOwner() == null) {
                         if (!BeyonderUtil.isBeyonderCapable(livingEntity)) {

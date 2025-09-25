@@ -1,6 +1,7 @@
 package net.swimmingtuna.lotm.events;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -23,9 +24,9 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
@@ -61,7 +62,6 @@ import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsProvider;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
-import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.AllyMaker;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.*;
@@ -379,13 +379,13 @@ public class ModEvents {
 
 
     @SubscribeEvent
-    public static void onEntityTravelDimension(EntityTravelToDimensionEvent event){
+    public static void onEntityTravelDimension(EntityTravelToDimensionEvent event) {
         Entity entity = event.getEntity();
         ResourceKey<Level> originalDim = entity.level().dimension();
         ResourceKey<Level> targetDim = event.getDimension();
-        if(entity instanceof LivingEntity living){
-            if(ConcealedSpaceUtils.insideConcealedSpace(living)){
-                if(originalDim.equals(DimensionInit.CONCEALED_SPACE_LEVEL_KEY)){
+        if (entity instanceof LivingEntity living) {
+            if (ConcealedSpaceUtils.insideConcealedSpace(living)) {
+                if (originalDim.equals(DimensionInit.CONCEALED_SPACE_LEVEL_KEY)) {
                     ConcealedUtils.removeConcealment(living, ConcealedSpaceUtils.getSpaceUUID(living));
                 }
             }
@@ -414,7 +414,7 @@ public class ModEvents {
                 }
                 tag.putInt("gotHitByMentalAttack", tag.getInt("gotHitByMentalAttack") - 1);
             }
-            if (tag.getInt("abilityCooldown") >= 1 ) {
+            if (tag.getInt("abilityCooldown") >= 1) {
                 tag.putInt("abilityCooldown", tag.getInt("abilityCooldown") - 1);
             }
             if (livingEntity.isUnderWater()) {
@@ -905,8 +905,8 @@ public class ModEvents {
             }
         }
         if (!level.isClientSide()) {
-            if(ConcealedSpaceUtils.insideConcealedSpace(livingEntity)){
-                if(level.dimension().equals(DimensionInit.CONCEALED_SPACE_LEVEL_KEY)){
+            if (ConcealedSpaceUtils.insideConcealedSpace(livingEntity)) {
+                if (level.dimension().equals(DimensionInit.CONCEALED_SPACE_LEVEL_KEY)) {
                     ConcealedUtils.removeConcealment(livingEntity, ConcealedSpaceUtils.getSpaceUUID(livingEntity));
                 }
             }
@@ -1063,10 +1063,50 @@ public class ModEvents {
         }
     }
 
+    private static final Map<Level, Long> worldStartTimes = new HashMap<>();
+    private static final long SPAWN_DELAY_MS = 30000; //30s
+
+    @SubscribeEvent
+    public static void onWorldLoad(LevelEvent.Load event) {
+        if (event.getLevel() instanceof Level level && !level.isClientSide()) {
+            worldStartTimes.put(level, System.currentTimeMillis());
+            LOTM.LOGGER.info("World loaded, worm spawn timer started for: " + level.dimension().location());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onWorldUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof Level level) {
+            worldStartTimes.remove(level);
+        }
+    }
+
     @SubscribeEvent
     public static void onLivingJoinWorld(EntityJoinLevelEvent event) {
         Entity entity = event.getEntity();
         if (!entity.level().isClientSide()) {
+            if (entity instanceof GemDevouringWormEntity) {
+                Level level = entity.level();
+                BlockPos currentPos = entity.blockPosition();
+                Long worldStartTime = worldStartTimes.get(level);
+                if (worldStartTime == null || System.currentTimeMillis() - worldStartTime < SPAWN_DELAY_MS) {
+                    event.setCanceled(true);
+                    return;
+                }
+                if (!event.isCanceled()) {
+                    int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE, currentPos.getX(), currentPos.getZ());
+                    int maxUndergroundY = surfaceHeight - 40;
+                    if (currentPos.getY() <= maxUndergroundY && BeyonderUtil.isValidUndergroundPosition(level, currentPos)) {
+                        return;
+                    }
+                    BlockPos newPos = BeyonderUtil.findUndergroundAirBlock(level, currentPos.getX(), currentPos.getZ(), maxUndergroundY);
+                    if (newPos != null) {
+                        entity.teleportTo(newPos.getX() + 0.5, newPos.getY(), newPos.getZ() + 0.5);
+                    } else {
+                        entity.discard();
+                    }
+                }
+            }
             DreamWeaving.vexRemover(event);
             PlayerMobSequenceData.onEntityJoinLevel(event);
             if (!(entity instanceof Player && !(entity instanceof PlayerMobEntity)) && entity instanceof LivingEntity living) {
@@ -1087,7 +1127,8 @@ public class ModEvents {
                 if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
                     if (!Configs.COMMON.shouldNpcSpawn.get() && !playerMobEntity.shouldIgnoreGamerule()) {
                         event.setCanceled(true);
-                    } if (!event.isCancelable() && playerMobEntity != null) {
+                    }
+                    if (!event.isCanceled() && playerMobEntity != null) {
                         playerMobEntity.setSpirituality(playerMobEntity.getMaxSpirituality());
                     }
                 }
@@ -1098,11 +1139,6 @@ public class ModEvents {
                 // }
             }
         }
-    }
-
-    @SubscribeEvent
-    public static void addAttributes(EntityAttributeCreationEvent event) {
-        event.put(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormEntity.setAttributes());
     }
 
 

@@ -14,6 +14,7 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.Gigantification;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.effect.ModEffects;
 import virtuoel.pehkui.api.ScaleData;
@@ -28,6 +29,7 @@ public class WarriorTickLayer implements IFunction {
         int sequenceLevel = BeyonderUtil.getSequence(player);
 
         if (!player.level().isClientSide()) {
+            Gigantification.gigantificationScale(event);
             ScaleData scaleData = ScaleTypes.BASE.getScaleData(player);
             boolean isGiant = player.getPersistentData().getBoolean("warriorGiant");
             boolean isHoGGiant = player.getPersistentData().getBoolean("handOfGodGiant");

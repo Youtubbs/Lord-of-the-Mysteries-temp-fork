@@ -83,7 +83,6 @@ public enum EFunctions {
     DAWN_ARMOR_TICK(new DawnArmorTickEventLayer()),
     TWILIGHT_MANIFESTATION_TICK(new TwilightManifestationTickLayer()),
     MERCURY_LIQUEFICATION_TICK(new MercuryLiqueficationTickLayer()),
-    GIGANTIFICATION_SCALE(new GigantificationScaleLayer()),
     WARRIOR_PROTECTION_TICK(new WarriorProtectionTickLayer()),
     DECREMENT_GUARDIAN_TIMER(new DecrementGuardianTimerLayer()),
     EYE_TICK(new EyeTickLayer()),

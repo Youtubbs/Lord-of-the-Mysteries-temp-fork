@@ -535,6 +535,8 @@
   "entity.lotm.luck_bottle_entity": "Luck Bottle",
   "entity.lotm.player_mob": "Player Mob",
 
+  "item.lotm.gem_devouring_worm": "Gem Devouring Worm",
+
   "item.lotm.recipes.spectator_9_recipe": "Spectator Recipe",
   "item.lotm.recipes.spectator_8_recipe": "Telepathist Recipe",
   "item.lotm.recipes.spectator_7_recipe": "Psychiatrist Recipe",

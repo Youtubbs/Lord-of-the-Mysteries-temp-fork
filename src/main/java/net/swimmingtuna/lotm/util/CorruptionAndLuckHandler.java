@@ -153,7 +153,7 @@ public class CorruptionAndLuckHandler {
             }
             if (corruption >= 1) {
                 if (livingEntity instanceof Player player && player.tickCount % 20 == 0) {
-                    player.displayClientMessage(Component.literal("You're corrupted with a value of " + corruption + " / " + maxCorruption).withStyle(BeyonderUtil.corruptionStyle(livingEntity)), true);
+                    player.displayClientMessage(Component.literal("You're corrupted with a value of " + (int) corruption + " / " + maxCorruption).withStyle(BeyonderUtil.corruptionStyle(livingEntity)), true);
                 }
                 spawnCorruptionParticles(livingEntity, corruption, sequence);
             }

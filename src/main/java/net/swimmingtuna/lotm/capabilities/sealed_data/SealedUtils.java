@@ -215,7 +215,20 @@ public class SealedUtils {
         return allAbilities;
     }
 
+    // Add this helper method to check if sealing is allowed
+    public static boolean canSeal(LivingEntity entity, int sealerSequence) {
+        if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(entity, BeyonderClassInit.APPRENTICE.get(), 3)) {
+            int targetSequence = BeyonderUtil.getSequence(entity);
+            return sealerSequence < targetSequence;
+        }
+        return true;
+    }
+
     public static UUID seal(LivingEntity entity, UUID creator, String creatorName, int sequence, SEAL_TYPES type){
+        if (!canSeal(entity, sequence)) {
+            return null;
+        }
+
         UUID sealUUID = generateValidUUID(entity);
         setCreator(entity, sealUUID, creator);
         setCreatorName(entity, sealUUID, creatorName);
@@ -226,6 +239,10 @@ public class SealedUtils {
     }
 
     public static UUID seal(LivingEntity entity, UUID creator, String creatorName, int sequence, int timer, SEAL_TYPES type){
+        if (!canSeal(entity, sequence)) {
+            return null;
+        }
+
         UUID sealUUID = generateValidUUID(entity);
         setCreator(entity, sealUUID, creator);
         setCreatorName(entity, sealUUID, creatorName);
@@ -238,6 +255,10 @@ public class SealedUtils {
     }
 
     public static UUID seal(LivingEntity entity, UUID creator, String creatorName, int sequence, int timer, ABILITIES_SEAL_TYPES sealType, @Nullable HashSet<SimpleAbilityItem> abilities, boolean isBlacklist, @Nullable HashSet<Integer> sequences, SEAL_TYPES type){
+        if (!canSeal(entity, sequence)) {
+            return null;
+        }
+
         int wormCount = entity.getPersistentData().getInt("wormOfStar");
         UUID sealUUID = generateValidUUID(entity);
         setCreator(entity, sealUUID, creator);
@@ -258,6 +279,10 @@ public class SealedUtils {
     }
 
     public static UUID seal(LivingEntity entity, UUID creator, String creatorName, int sequence, ABILITIES_SEAL_TYPES sealType, @Nullable HashSet<SimpleAbilityItem> abilities, boolean isBlacklist, @Nullable HashSet<Integer> sequences, SEAL_TYPES type){
+        if (!canSeal(entity, sequence)) {
+            return null;
+        }
+
         UUID sealUUID = generateValidUUID(entity);
         setCreator(entity, sealUUID, creator);
         setCreatorName(entity, sealUUID, creatorName);

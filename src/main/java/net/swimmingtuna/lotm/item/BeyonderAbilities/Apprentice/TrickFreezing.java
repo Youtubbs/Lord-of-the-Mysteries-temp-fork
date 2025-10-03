@@ -59,6 +59,8 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
             return InteractionResult.FAIL;
         }
         freezeAura(livingEntity);
+        useSpirituality(livingEntity);
+        addCooldown(livingEntity);
         return InteractionResult.SUCCESS;
     }
 
@@ -107,7 +109,7 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
             }
             for (LivingEntity living : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(damage))) {
                 if (living != livingEntity && !BeyonderUtil.areAllies(livingEntity, living)) {
-                    BeyonderUtil.applyParalysis(living,(int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFREEZING.get()));
+                    BeyonderUtil.applyParalysis(living,(int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFREEZING.get()) / 3);
                 }
             }
             Level level = livingEntity.level();

@@ -77,6 +77,19 @@ public class TrickTelekenisis extends LeftClickHandlerSkillP {
                     if (entity == livingEntity) {
                         continue;
                     }
+                    int sequence = BeyonderUtil.getSequence(livingEntity);
+                    int targetSequence = 9;
+                    if (entity instanceof LivingEntity living) {
+                        targetSequence = BeyonderUtil.getSequence(living);
+                    }else if (entity instanceof Projectile projectile && projectile.getOwner() instanceof LivingEntity living) {
+                        targetSequence = BeyonderUtil.getSequence(living);
+                    }
+                    if (targetSequence == 10 || targetSequence == -1) {
+                        targetSequence = 9;
+                    }
+                    if (targetSequence - 3 >= sequence) {
+                        continue;
+                    }
                     if (!BeyonderUtil.isEntityAlly(livingEntity, entity)) {
                         double x = entity.getX() - livingEntity.getX();
                         double y = entity.getY() - livingEntity.getY();

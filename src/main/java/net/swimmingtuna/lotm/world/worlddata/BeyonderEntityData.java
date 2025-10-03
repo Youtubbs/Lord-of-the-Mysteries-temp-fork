@@ -127,13 +127,13 @@ public class BeyonderEntityData extends SavedData {
 
     public void sendPlayerMappings(Player player) {
         if (entityToStringMap.isEmpty()) {
-            player.sendSystemMessage(Component.literal("No entity-string mappings found.").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.literal("No Beyonder Entities found.").withStyle(ChatFormatting.RED));
             return;
         }
         for (Map.Entry<String, List<EntityType<?>>> entry : stringToEntitiesMap.entrySet()) {
             String value = entry.getKey();
             List<String> entityNames = entry.getValue().stream().map(entityType -> ForgeRegistries.ENTITY_TYPES.getKey(entityType).toString()).collect(Collectors.toList());
-            String message = "String '" + value + "' is associated with: " + String.join(", ", entityNames);
+            String message = value + " is associated with: " + String.join(", ", entityNames);
             player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.WHITE).withStyle(ChatFormatting.BOLD));
         }
     }

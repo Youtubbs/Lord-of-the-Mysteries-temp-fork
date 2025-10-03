@@ -242,7 +242,7 @@ public class WarriorClass implements BeyonderClass {
             boolean isSupernatural = BeyonderUtil.isSupernaturalDamage(source);
             float originalAmount = event.getAmount();
             float amount = originalAmount;
-            int sequence = -BeyonderUtil.getSequence(livingEntity);
+            int sequence = BeyonderUtil.getSequence(livingEntity);
 
             // Track damage reduction multipliers
             float physicalReduction = 0.0f;

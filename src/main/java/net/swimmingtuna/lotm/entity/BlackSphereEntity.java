@@ -156,7 +156,7 @@ public class BlackSphereEntity extends AbstractHurtingProjectile {
         }
         if (this.getOwner() != null) {
             if (this.tickCount == 35) {
-                shootDragonBreathAtTarget(30, 120, 2.5f);
+                shootDragonBreathAtTarget(100, 120, 2.5f);
             }
             if (this.tickCount >= 215) {
                 for (BlackSphereEntity blackSphereEntity : this.level().getEntitiesOfClass(BlackSphereEntity.class, this.getBoundingBox().inflate(50))) {

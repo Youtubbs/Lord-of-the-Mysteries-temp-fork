@@ -171,7 +171,6 @@ public class CreativeTabInit {
                         event.accept(ItemInit.LUCK_MANIPULATION.get());
                         event.accept(ItemInit.MONSTERDANGERSENSE.get());
                         event.accept(ItemInit.MONSTERPROJECTILECONTROL.get());
-                        event.accept(ItemInit.LUCKPERCEPTION.get());
                         event.accept(ItemInit.PSYCHESTORM.get());
                         event.accept(ItemInit.SPIRITVISION.get());
                         event.accept(ItemInit.MONSTERCALAMITYATTRACTION.get());
@@ -179,7 +178,6 @@ public class CreativeTabInit {
                         event.accept(ItemInit.DECAYDOMAIN.get());
                         event.accept(ItemInit.MONSTERDOMAINTELEPORATION.get());
                         event.accept(ItemInit.LUCKGIFTING.get());
-                        event.accept(ItemInit.LUCKDEPRIVATION.get());
                         event.accept(ItemInit.MISFORTUNEBESTOWAL.get());
                         event.accept(ItemInit.LUCKCHANNELING.get());
                         event.accept(ItemInit.MISFORTUNEMANIPULATION.get());
@@ -187,8 +185,6 @@ public class CreativeTabInit {
                         event.accept(ItemInit.ENABLEDISABLERIPPLE.get());
                         event.accept(ItemInit.AURAOFCHAOS.get());
                         event.accept(ItemInit.CHAOSWALKERCOMBAT.get());
-                        event.accept(ItemInit.LUCKDENIAL.get());
-                        event.accept(ItemInit.MISFORTUNEREDIRECTION.get());
                         event.accept(ItemInit.FORTUNEAPPROPIATION.get());
                         event.accept(ItemInit.FALSEPROPHECY.get());
                         event.accept(ItemInit.MONSTERREBOOT.get());

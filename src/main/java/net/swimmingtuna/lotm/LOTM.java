@@ -221,7 +221,6 @@ public class LOTM {
             event.accept(ItemInit.ENVISION_HEALTH);
             event.accept(ItemInit.LUCK_MANIPULATION);
             event.accept(ItemInit.LUCKGIFTING);
-            event.accept(ItemInit.LUCKDEPRIVATION);
             event.accept(ItemInit.LUCKFUTURETELLING);
             event.accept(ItemInit.MISFORTUNEIMPLOSION);
             event.accept(ItemInit.MISFORTUNEBESTOWAL);
@@ -240,7 +239,6 @@ public class LOTM {
             event.accept(ItemInit.ENABLEDISABLERIPPLE);
             event.accept(ItemInit.AURAOFCHAOS);
             event.accept(ItemInit.CHAOSWALKERCOMBAT);
-            event.accept(ItemInit.MISFORTUNEREDIRECTION);
             event.accept(ItemInit.FORTUNEAPPROPIATION);
             event.accept(ItemInit.FALSEPROPHECY);
             event.accept(ItemInit.MONSTERREBOOT);
@@ -250,7 +248,6 @@ public class LOTM {
             event.accept(ItemInit.FATEDCONNECTION);
             event.accept(ItemInit.REBOOTSELF);
             event.accept(ItemInit.WHISPEROFCORRUPTION);
-            event.accept(ItemInit.LUCKDENIAL);
             event.accept(ItemInit.PROBABILITYMISFORTUNEINCREASE);
             event.accept(ItemInit.PROBABILITYFORTUNEINCREASE);
             event.accept(ItemInit.PROBABILITYWIPE);

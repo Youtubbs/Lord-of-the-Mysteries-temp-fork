@@ -57,11 +57,10 @@ public class TrickLoudNoise extends LeftClickHandlerSkillP {
             } else {
                 area = entity.getBoundingBox().inflate(damage);
             }
-            List<Entity> players = entity.level().getEntities(entity, area, e -> e instanceof Player && e != entity);
-            for (Entity list : players) {
-                if (list instanceof Player player && !BeyonderUtil.areAllies(entity, player)) {
-                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundInit.BANG.get(), SoundSource.PLAYERS, 1f, 1f);
-                    player.addEffect(new MobEffectInstance(ModEffects.DEAFNESS.get(), duration, 0, false, false, true));
+            for (Entity entities : entity.level().getEntitiesOfClass(Player.class, entity.getBoundingBox().inflate(damage))) {
+                entities.level().playSound(null, entities.getX(), entities.getY(), entities.getZ(), SoundInit.BANG.get(), SoundSource.PLAYERS, 1f, 1f);
+                if (entities != entity && entities instanceof LivingEntity living) {
+                    living.addEffect(new MobEffectInstance(ModEffects.DEAFNESS.get(), duration, 0, false, false, true));
                 }
             }
         }

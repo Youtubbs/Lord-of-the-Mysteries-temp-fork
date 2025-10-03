@@ -13,6 +13,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -190,31 +191,63 @@ public class ModEvents {
         }
     }
 
+    private static final ThreadLocal<Boolean> PROCESSING_EFFECT = ThreadLocal.withInitial(() -> false);
+
     @SubscribeEvent
     public static void mobEffectEvent(MobEffectEvent.Added event) {
+        if (!PROCESSING_EFFECT.get()) return;
         LivingEntity entity = event.getEntity();
         if (entity.level() instanceof ServerLevel serverLevel) {
-            //
-            //if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(entity, BeyonderClassInit.APPRENTICE.get(), 3) && event.getEffectInstance().getEffect().getCategory() == MobEffectCategory.HARMFUL) {
-            //    MobEffectInstance currentEffect = event.getEffectInstance();
-            //    int originalDuration = currentEffect.getDuration();
-            //    int newDuration = (int) (originalDuration * 0.7);
-            //    MobEffectInstance reducedEffect = new MobEffectInstance(currentEffect.getEffect(), newDuration, currentEffect.getAmplifier(), currentEffect.isAmbient(), currentEffect.isVisible(), currentEffect.showIcon());
-            //    entity.removeEffect(currentEffect.getEffect());
-            //    entity.addEffect(reducedEffect);
-            //}
-            //CalamityEnhancementData data = CalamityEnhancementData.getInstance(serverLevel);
-            //int chaosLevel = data.getCalamityEnhancement();
-            //if (chaosLevel != 1) {
-            //    MobEffectInstance mobEffectInstance = event.getEffectInstance();
-            //    if (mobEffectInstance.getAmplifier() <= 5) {
-            //BeyonderUtil.applyMobEffect(entity, mobEffectInstance.getEffect(), mobEffectInstance.getDuration(), mobEffectInstance.getAmplifier() * chaosLevel, mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()));
-            //    }
-            //}
-            if (!event.getEntity().level().isClientSide() && BeyonderUtil.hasBeneficialEffectBlocker(event.getEntity())) {
+            if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(entity, BeyonderClassInit.APPRENTICE.get(), 3) && event.getEffectInstance().getEffect().getCategory() == MobEffectCategory.HARMFUL) {
+                MobEffectInstance currentEffect = event.getEffectInstance();
+                int originalDuration = currentEffect.getDuration();
+                int newDuration = (int) (originalDuration * 0.7);
+
+                PROCESSING_EFFECT.set(true);
+                try {
+                    MobEffectInstance reducedEffect = new MobEffectInstance(
+                            currentEffect.getEffect(),
+                            newDuration,
+                            currentEffect.getAmplifier(),
+                            currentEffect.isAmbient(),
+                            currentEffect.isVisible(),
+                            currentEffect.showIcon()
+                    );
+                    entity.removeEffect(currentEffect.getEffect());
+                    entity.addEffect(reducedEffect);
+                } finally {
+                    PROCESSING_EFFECT.set(false);
+                }
+            }
+            CalamityEnhancementData data = CalamityEnhancementData.getInstance(serverLevel);
+            int chaosLevel = data.getCalamityEnhancement();
+            if (chaosLevel != 1) {
+                MobEffectInstance mobEffectInstance = event.getEffectInstance();
+                if (mobEffectInstance.getAmplifier() <= 5) {
+                    PROCESSING_EFFECT.set(true);
+                    try {
+                        BeyonderUtil.applyMobEffect(
+                                entity,
+                                mobEffectInstance.getEffect(),
+                                mobEffectInstance.getDuration(),
+                                mobEffectInstance.getAmplifier() * chaosLevel,
+                                mobEffectInstance.isAmbient(),
+                                mobEffectInstance.isVisible()
+                        );
+                    } finally {
+                        PROCESSING_EFFECT.set(false);
+                    }
+                }
+            }
+            if (!entity.level().isClientSide() && BeyonderUtil.hasBeneficialEffectBlocker(entity)) {
                 MobEffect addedEffect = event.getEffectInstance().getEffect();
                 if (addedEffect.getCategory() == MobEffectCategory.BENEFICIAL) {
-                    entity.removeEffect(addedEffect);
+                    PROCESSING_EFFECT.set(true);
+                    try {
+                        entity.removeEffect(addedEffect);
+                    } finally {
+                        PROCESSING_EFFECT.set(false);
+                    }
                 }
             }
         }
@@ -445,7 +478,7 @@ public class ModEvents {
             if (tag.getInt("inTwilight") == 0 && tag.getInt("cancelTick") == 0) {
                 //mob ticks
                 //MatterAccelerationBlocks.matterAccelerationBlocksMobTick(event);
-                //BeyonderEntityData.regenerateSpirituality(event);
+                BeyonderEntityData.regenerateSpirituality(event);
 
 
                 //regular ticks
@@ -453,6 +486,7 @@ public class ModEvents {
                 BeyonderUtil.effectTick(event);
                 DimensionalSightSealEntity.dimensionalSightSealTick(livingEntity);
                 BeyonderUtil.ageHandlerTick(event);
+
 
                 //MonsterClass.luckDenial(livingEntity);
                 //MonsterCalamityIncarnation.calamityTickEvent(event);
@@ -640,7 +674,8 @@ public class ModEvents {
                     }
                 }
                 if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(attacked, BeyonderClassInit.MONSTER.get(), 5)) {
-                    if (attacker instanceof LivingEntity) {
+                    if (attacker instanceof LivingEntity living) {
+                        EventManager.addToRegularLoop(living, EFunctions.DECREMENT_MONSTER_ATTACK_EVENT.get());
                         attacker.getPersistentData().putInt("attackedMonster", 100);
                     }
                 }
@@ -771,7 +806,6 @@ public class ModEvents {
                                     event.setAmount(0);
                                 break;
                         }
-                        return;
                     }
                     TrickEscapeTrick.escapeTrickHurtEvent(event);
                     if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(living, BeyonderClassInit.SAILOR.get(), 1) && (entitySource.getName().getString().toLowerCase().contains("lightning") || entitySource.getName().getString().toLowerCase().contains("thunder") || entitySource.toString().toLowerCase().contains("lightning") || entitySource.toString().toLowerCase().contains("thunder"))) {
@@ -1094,16 +1128,18 @@ public class ModEvents {
                     return;
                 }
                 if (!event.isCanceled()) {
-                    int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE, currentPos.getX(), currentPos.getZ());
-                    int maxUndergroundY = surfaceHeight - 40;
-                    if (currentPos.getY() <= maxUndergroundY && BeyonderUtil.isValidUndergroundPosition(level, currentPos)) {
-                        return;
-                    }
-                    BlockPos newPos = BeyonderUtil.findUndergroundAirBlock(level, currentPos.getX(), currentPos.getZ(), maxUndergroundY);
-                    if (newPos != null) {
-                        entity.teleportTo(newPos.getX() + 0.5, newPos.getY(), newPos.getZ() + 0.5);
-                    } else {
-                        entity.discard();
+                    if (!entity.getPersistentData().getBoolean("SpawnedByCommand")) {
+                        int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE, currentPos.getX(), currentPos.getZ());
+                        int maxUndergroundY = surfaceHeight - 40;
+                        if (currentPos.getY() <= maxUndergroundY && BeyonderUtil.isValidUndergroundPosition(level, currentPos)) {
+                            return;
+                        }
+                        BlockPos newPos = BeyonderUtil.findUndergroundAirBlock(level, currentPos.getX(), currentPos.getZ(), maxUndergroundY);
+                        if (newPos != null) {
+                            entity.teleportTo(newPos.getX() + 0.5, newPos.getY(), newPos.getZ() + 0.5);
+                        } else {
+                            entity.discard();
+                        }
                     }
                 }
             }

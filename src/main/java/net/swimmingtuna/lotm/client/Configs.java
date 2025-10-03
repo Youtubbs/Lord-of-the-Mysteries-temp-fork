@@ -30,6 +30,7 @@ public class Configs {
 
         //LOTM CONFIGS
         public ForgeConfigSpec.IntValue damageMultiplier;
+        public ForgeConfigSpec.IntValue healthMultiplier;
         public ForgeConfigSpec.BooleanValue shouldDestroyBlocks;
         public ForgeConfigSpec.BooleanValue shouldNpcSpawn;
         public ForgeConfigSpec.BooleanValue shouldDropCharacteristic;
@@ -57,6 +58,12 @@ public class Configs {
                             "The ability can either be made to have a larger range, longer effect duration, more damage, or something else. Very case by case.",
                             "Max of 10, Min of 1.")
                     .defineInRange("Damage Multiplier", 1, 1, 10);
+
+            healthMultiplier = builder
+                    .comment("The amount of additional health provided to someone by being a beyonder, being used via multiplication.",
+                            "Let's say you set this value to four, and being a Sequence 8 gives you 25 Max HP regularly, it would be changed to 40.",
+                            "Max of 10, Min of 1.")
+                    .defineInRange("Health Multiplier", 1, 1, 10);
 
             shouldDestroyBlocks = builder
                     .comment("If disabled, most abilities that don't rely on block breaking/altering to work properly won't destroy/alter blocks")

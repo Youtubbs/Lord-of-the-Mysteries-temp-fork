@@ -2,17 +2,14 @@ package net.swimmingtuna.lotm.util.EntityUtil.Goals;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.GemDevouringWormEntity;
 
 import java.util.*;
@@ -373,7 +370,7 @@ public class DevourOreGoal extends Goal {
 
     private int getDevourTimeForOre(BlockState blockState) {
         float destroySpeed = blockState.getDestroySpeed(this.worm.level(), this.targetOre);
-        int baseTime = Math.max(40, (int)(destroySpeed * 20));
+        int baseTime = Math.max(40, (int) (destroySpeed * 20));
         return Math.min(baseTime, 120);
     }
 
@@ -383,6 +380,11 @@ public class DevourOreGoal extends Goal {
         if (!isValidOre(blockState)) {
             return;
         }
+
+        // Store the ore that was eaten before replacing it
+        Block oreBlock = blockState.getBlock();
+        this.worm.addEatenOre(oreBlock);
+
         BlockState stoneState = blockState.getBlock().toString().contains("deepslate") ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState();
         this.worm.level().setBlock(this.targetOre, stoneState, 3);
         this.worm.level().playSound(null, this.targetOre, SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 1.0f, 0.8f);

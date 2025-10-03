@@ -100,6 +100,32 @@ public class DawnArmory extends SimpleAbilityItem {
         }
     }
 
+    public static void restoreArmor(LivingEntity livingEntity) {
+        CompoundTag persistentData = livingEntity.getPersistentData();
+        EventManager.removeFromRegularLoop(livingEntity, EFunctions.DAWN_ARMOR_TICK.get());
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack currentArmor = livingEntity.getItemBySlot(slot);
+            if (!currentArmor.isEmpty() && (currentArmor.is(ItemInit.DAWN_HELMET.get()) || currentArmor.is(ItemInit.DAWN_CHESTPLATE.get()) || currentArmor.is(ItemInit.DAWN_LEGGINGS.get()) || currentArmor.is(ItemInit.DAWN_BOOTS.get()))) {
+                livingEntity.setItemSlot(slot, ItemStack.EMPTY);
+            }
+        }
+        if (persistentData.contains("dawnStoredArmorData")) {
+            CompoundTag armorData = persistentData.getCompound("dawnStoredArmorData");
+            ListTag armorItems = armorData.getList("dawnArmorItems", 10);
+            for (int i = 0; i < armorItems.size(); i++) {
+                CompoundTag slotTag = armorItems.getCompound(i);
+                int slotIndex = slotTag.getInt("dawnArmorSlot");
+                ItemStack armorStack = ItemStack.of(slotTag);
+                EquipmentSlot slot = EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, slotIndex);
+                if (slot != null) {
+                    livingEntity.setItemSlot(slot, armorStack);
+                }
+            }
+            persistentData.remove("dawnStoredArmorData");
+        }
+        persistentData.putBoolean("dawnArmorOn", false);
+    }
+
     private static void removeArmor(Player player) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.getType() == EquipmentSlot.Type.ARMOR) {
@@ -116,6 +142,9 @@ public class DawnArmory extends SimpleAbilityItem {
         if (entity.tickCount % 20 == 0 && !entity.level().isClientSide() && (BeyonderUtil.currentPathwayAndSequenceMatches(entity, BeyonderClassInit.WARRIOR.get(), 6))) {
             if (hasFullDawnArmor(entity)) {
                 BeyonderUtil.useSpirituality(entity, 40 - (BeyonderUtil.getSequence(entity) * 3));
+            } else {
+                restoreArmor(entity);
+                EventManager.removeFromRegularLoop(entity, EFunctions.DAWN_ARMOR_TICK.get());
             }
         }
         DawnWeaponry.removeDawnArmor(entity);

@@ -76,7 +76,7 @@ public class TrickFog extends LeftClickHandlerSkillP {
                         if (living instanceof ServerPlayer serverPlayer) {
                             LOTMNetworkHandler.sendToPlayer(new ClientFogDataS2C(damage * 6), serverPlayer);
                         } else if (living instanceof Mob mob && mob.getTarget() != null) {
-                            if (mob.distanceTo(mob.getTarget()) > 10) {
+                            if (mob.distanceTo(mob.getTarget()) > 6) {
                                 mob.setTarget(null);
                             }
                         }

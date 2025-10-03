@@ -3,8 +3,10 @@ package net.swimmingtuna.lotm.attributes.PathwayAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.BaseAttributes;
 import net.swimmingtuna.lotm.attributes.ModAttributes;
+import net.swimmingtuna.lotm.client.Configs;
 
 import java.util.List;
 
@@ -33,7 +35,7 @@ public class MonsterAttributes extends BaseAttributes {
     public static void applyAll(LivingEntity entity, int seq) {
         AttributeInstance healthAttr = entity.getAttribute(Attributes.MAX_HEALTH);
         if (healthAttr != null) {
-            apply(healthAttr, healthBoostID, healthList.get(seq) - 20.0, "HealthBoost");
+            apply(healthAttr, healthBoostID, (healthList.get(seq) - 20.0) * Configs.COMMON.healthMultiplier.get(), "HealthBoost");
         }
 
         AttributeInstance speedAttr = entity.getAttribute(Attributes.MOVEMENT_SPEED);

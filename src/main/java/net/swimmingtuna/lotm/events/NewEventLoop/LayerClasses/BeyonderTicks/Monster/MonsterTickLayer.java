@@ -44,6 +44,7 @@ public class MonsterTickLayer implements IFunction {
         if (sequence <= 2 && livingEntity.tickCount % 100 == 0) {
             MonsterClass.showMonsterParticles(livingEntity);
         }
+        MonsterClass.monsterPassive(event);
         if (livingEntity.tickCount % 3 == 0 && sequence <= 7) {
             int reverseChance = (int) (Math.random() * 20 - sequence);
             for (Projectile pProjectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(100))) {

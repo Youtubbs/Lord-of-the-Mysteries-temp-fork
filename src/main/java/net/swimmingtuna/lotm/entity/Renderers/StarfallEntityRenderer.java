@@ -44,6 +44,11 @@ public class StarfallEntityRenderer extends EntityRenderer<StarfallEntity> {
         List<StarfallEntity.TrailPoint> trailPoints = entity.getTrailPoints();
         if (trailPoints.size() < 2) return;
         VertexConsumer consumer = buffer.getBuffer(TRAIL_RENDER_TYPE);
+        Vec3 cameraPos = this.entityRenderDispatcher.camera.getPosition();
+        double distanceSq = entity.distanceToSqr(cameraPos.x, cameraPos.y, cameraPos.z);
+        if (distanceSq > 10000) {
+            return;
+        }
         Matrix4f matrix = poseStack.last().pose();
         Matrix3f normalMatrix = poseStack.last().normal();
         Vec3 entityPos = entity.position().add(0, entity.getBbHeight() / 2, 0);

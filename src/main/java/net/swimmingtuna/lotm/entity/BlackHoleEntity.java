@@ -229,7 +229,7 @@ public class BlackHoleEntity extends AbstractHurtingProjectile implements GeoEnt
 
                     if (distance <= 30) {
                         if (this.getOwner() != null) {
-                            living.hurt(BeyonderUtil.genericSource(this.getOwner(), living), (float) (45 - distance));
+                            living.hurt(BeyonderUtil.genericSource(this.getOwner(), living), (float) (120 - (distance * 3)));
                         }
                         BeyonderUtil.setGray(living, 60);
                     }

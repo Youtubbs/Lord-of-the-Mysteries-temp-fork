@@ -52,8 +52,6 @@ public class ItemInit {
             () -> new AuraOfChaos(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> CHAOSWALKERCOMBAT = ITEMS.register("chaoswalkercombat",
             () -> new ChaosWalkerDisableEnable(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> MISFORTUNEREDIRECTION = ITEMS.register("misfortuneredirection",
-            () -> new MisfortuneRedirection(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> FORTUNEAPPROPIATION = ITEMS.register("fortuneappropiation",
             () -> new FortuneAppropiation(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> FALSEPROPHECY = ITEMS.register("falseprophecy",
@@ -86,8 +84,6 @@ public class ItemInit {
             () -> new ProbabilityManipulationInfiniteMisfortune(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PROBABILITYINFINITEFORTUNE = ITEMS.register("probabilityinfinitefortune",
             () -> new ProbabilityManipulationInfiniteFortune(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> LUCKDENIAL = ITEMS.register("luckdenial",
-            () -> new LuckDenial(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MISFORTUNEMANIPULATION = ITEMS.register("misfortunemanipulation",
             () -> new MisfortuneManipulation(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> LUCKCHANNELING = ITEMS.register("luckchanneling",
@@ -110,8 +106,6 @@ public class ItemInit {
             () -> new LuckManipulation(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> LUCKGIFTING = ITEMS.register("luckgifting",
             () -> new LuckGifting(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> LUCKDEPRIVATION = ITEMS.register("luckdeprivation",
-            () -> new LuckDeprivation(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MISFORTUNEBESTOWAL = ITEMS.register("misfortunebestowal",
             () -> new MisfortuneBestowal(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> LUCKFUTURETELLING = ITEMS.register("luckfuturetelling",

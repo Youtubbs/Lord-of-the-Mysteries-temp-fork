@@ -247,6 +247,9 @@ public class StarfallEntity extends AbstractHurtingProjectile {
             this.discard();
         }
         if (this.getOwner() != null) {
+            if (this.tickCount >= 100 && this.distanceTo(this.getOwner()) >= 150) {
+                this.discard();
+            }
             for (Entity living : this.level().getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate(BeyonderUtil.getScale(this) * 4))) {
                 if (this.getOwner() != null && this.getOwner() instanceof LivingEntity owner && living instanceof LivingEntity livingEntity) {
                     if (!BeyonderUtil.isEntityAlly(owner, living) && living != this.getOwner()) {

@@ -188,7 +188,6 @@ public class MonsterClass implements BeyonderClass {
         items.put(6, ItemInit.PSYCHESTORM.get());
 
         items.put(5, ItemInit.LUCK_MANIPULATION.get());
-        items.put(5, ItemInit.LUCKDEPRIVATION.get());
         items.put(5, ItemInit.LUCKGIFTING.get());
         items.put(5, ItemInit.MISFORTUNEBESTOWAL.get());
         items.put(5, ItemInit.LUCKFUTURETELLING.get());
@@ -196,7 +195,6 @@ public class MonsterClass implements BeyonderClass {
         items.put(4, ItemInit.DECAYDOMAIN.get());
         items.put(4, ItemInit.PROVIDENCEDOMAIN.get());
         items.put(4, ItemInit.LUCKCHANNELING.get());
-        items.put(4, ItemInit.LUCKDENIAL.get());
         items.put(4, ItemInit.MISFORTUNEMANIPULATION.get());
         items.put(4, ItemInit.MONSTERCALAMITYATTRACTION.get());
 
@@ -366,27 +364,27 @@ public class MonsterClass implements BeyonderClass {
                             }
                         }
                         boolean canResist = BeyonderUtil.currentPathwayMatchesNoException(livingEntity, BeyonderClassInit.MONSTER.get()) && BeyonderUtil.getSequence(target) <= BeyonderUtil.getSequence(livingEntity);
-                        if (!canResist) {
+                        if (!canResist && BeyonderUtil.isCloseSequence(livingEntity, target)) {
                             int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.MONSTERREBOOT.get());
-                            if (livingEntity.getPersistentData().getInt("luckDeprivation") == 0 && (livingEntity.getPersistentData().getDouble("luck") >= 1 || beneficialEffectCount >= 1)) {
+                            if (livingEntity.getPersistentData().getInt("luckDeprivation") == 0 && (target.getPersistentData().getDouble("luck") >= 1 || beneficialEffectCount >= 1)) {
                                 depriveLuck(target, livingEntity);
                                 tag.putInt("luckDeprivation", 100);
                                 if (livingEntity instanceof Player player) {
-                                    player.sendSystemMessage(Component.literal("You deprived " + target.getName().getString() + " off all their luck and beneficial effects."));
+                                    player.sendSystemMessage(Component.literal("You deprived " + target.getName().getString() + " off all their luck and beneficial effects.").withStyle(ChatFormatting.GREEN));
                                 }
                             }
                             if (livingEntity.getPersistentData().getInt("luckDenial") == 0) {
-                                luckDenial(target);
+                                luckDenial(target, livingEntity);
                                 tag.putInt("luckDenial", 200);
                                 if (livingEntity instanceof Player player) {
-                                    player.sendSystemMessage(Component.literal("You denied " + target.getName().getString() + " from receiving luck for" + +(int) ((damage * 27) / 20) + " seconds " + "and receiving beneficial effects for " + +(int) ((damage * 27) / 4) + " seconds").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.BOLD));
+                                    player.sendSystemMessage(Component.literal("You denied " + target.getName().getString() + " from receiving luck for " + +(int) ((damage * 27) / 20) + " seconds " + "and receiving beneficial effects for " + +(int) ((damage * 27) / 4) + " seconds").withStyle(ChatFormatting.YELLOW).withStyle(ChatFormatting.BOLD));
                                 }
                             }
                             if (livingEntity.getPersistentData().getInt("misfortuneRedirection") == 0) {
                                 misfortuneRedirection(target, livingEntity);
                                 tag.putInt("misfortuneRedirection", 200);
                                 if (livingEntity instanceof Player player) {
-                                    player.sendSystemMessage(Component.literal(""));
+                                    player.sendSystemMessage(Component.literal("You directed all misfortune of you and entities around you to " + target.getName().getString()).withStyle(ChatFormatting.RED));
                                 }
                             }
                         }
@@ -421,9 +419,11 @@ public class MonsterClass implements BeyonderClass {
                 for (int i = 0; i < enhancement; i++) {
                     livingEntity.level().addFreshEntity(lightning);
                 }
+                EventManager.addToRegularLoop(livingEntity, EFunctions.MISFORTUNE_LIGHTNING.get());
                 livingEntity.getPersistentData().putInt("misfortuneRedirectionLightning", livingEntity.getPersistentData().getInt("misfortuneRedirectionLightning") - 1);
             }
             if (livingEntity.getPersistentData().getInt("misfortuneRedirectionMCLightning") >= 1) {
+                EventManager.addToRegularLoop(livingEntity, EFunctions.MISFORTUNE_LIGHTNING.get());
                 livingEntity.getPersistentData().putInt("misfortuneRedirectionMCLightning", livingEntity.getPersistentData().getInt("misfortuneRedirectionMCLightning") - 1);
                 LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, livingEntity.level());
                 lightningBolt.teleportTo(lightningBolt.getX(), lightningBolt.getY(), lightningBolt.getZ());
@@ -436,9 +436,29 @@ public class MonsterClass implements BeyonderClass {
         }
     }
 
+    private static void luckDenial(LivingEntity interactionTarget, LivingEntity player) {
+        if (!player.level().isClientSide() && !interactionTarget.level().isClientSide()) {
+            CompoundTag tag = interactionTarget.getPersistentData();
+            double luck = tag.getDouble("luck");
+            double misfortune = tag.getDouble("misfortune");
+            double beneficialEffectBlocker = BeyonderUtil.getDamage(player).get(ItemInit.MONSTER_8_POTION.get()) / 5;
+            double damage = BeyonderUtil.getDamage(player).get(ItemInit.MONSTERREBOOT.get());
+            EventManager.addToRegularLoop(interactionTarget, EFunctions.LUCK_DENIAL.get());
+            if (BeyonderUtil.getSequence(player) <= 2) {
+                tag.putDouble("luckDenialTimer", damage * 27);
+                tag.putDouble("luckDenialLuck", luck);
+                tag.putDouble("luckDenialMisfortune", misfortune);
+            } else {
+                tag.putDouble("luckDenialTimer", damage * 27);
+                tag.putDouble("luckDenialLuck", luck);
+            }
+            BeyonderUtil.applyBeneficialEffectBlocker(interactionTarget, (int) beneficialEffectBlocker);
+        }
+    }
+
     private static void misfortuneRedirection(LivingEntity interactionTarget, LivingEntity player) {
         if (!player.level().isClientSide() && !interactionTarget.level().isClientSide()) {
-            for (LivingEntity livingEntity : interactionTarget.level().getEntitiesOfClass(LivingEntity.class, interactionTarget.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEREDIRECTION.get())))) {
+            for (LivingEntity livingEntity : interactionTarget.level().getEntitiesOfClass(LivingEntity.class, interactionTarget.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.MONSTER_9_POTION.get())))) {
                 CompoundTag tag = livingEntity.getPersistentData();
                 int enhancement = 1;
                 Level level = player.level();
@@ -495,6 +515,7 @@ public class MonsterClass implements BeyonderClass {
                 }
                 if (lotmLightning >= 1) {
                     lotmLightningCount = lotmLightningCount + enhancement;
+                    EventManager.addToRegularLoop(interactionTarget, EFunctions.MISFORTUNE_LIGHTNING.get());
                     interactionTarget.getPersistentData().putInt("misfortuneRedirectionLightning", interactionTarget.getPersistentData().getInt("misfortuneRedirectionLightning") + lotmLightningCount);
                 }
                 if (paralysis >= 1) {
@@ -528,6 +549,7 @@ public class MonsterClass implements BeyonderClass {
                 }
                 if (mcLightning >= 1) {
                     mcLightningCount = mcLightningCount + enhancement;
+                    EventManager.addToRegularLoop(interactionTarget, EFunctions.MISFORTUNE_LIGHTNING.get());
                     interactionTarget.getPersistentData().putInt("misfortuneRedirectionMCLightning", mcLightningCount);
                 }
                 if (poison >= 1) {
@@ -564,6 +586,7 @@ public class MonsterClass implements BeyonderClass {
                     interactionTarget.getPersistentData().putInt("sailorStormVecZ1", (int) interactionTarget.getZ());
                 }
                 if (calamityLightningBolt >= 1) {
+                    EventManager.addToRegularLoop(interactionTarget, EFunctions.MISFORTUNE_LIGHTNING.get());
                     interactionTarget.getPersistentData().putInt("misfortuneRedirectionLightning", interactionTarget.getPersistentData().getInt("misfortuneRedirectionLightning") + lotmLightningCount);
                 }
                 if (calamityGroundTremor >= 1) {
@@ -667,6 +690,44 @@ public class MonsterClass implements BeyonderClass {
                         TornadoEntity.summonTornadoRandom(interactionTarget);
                     }
                 }
+            }
+        }
+    }
+
+    public static void misfortuneLightningTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity livingEntity = event.getEntity();
+        if (!livingEntity.level().isClientSide() && livingEntity.tickCount % 20 == 0) {
+            Level level = livingEntity.level();
+            int enhancement = 1;
+            if (level instanceof ServerLevel serverLevel) {
+                enhancement = CalamityEnhancementData.getInstance(serverLevel).getCalamityEnhancement();
+            }
+            if (livingEntity.getPersistentData().getInt("misfortuneRedirectionLightning") >= 1) {
+                LightningEntity lightning = new LightningEntity(EntityInit.LIGHTNING_ENTITY.get(), livingEntity.level());
+                lightning.setSpeed(5.0f);
+                lightning.setTargetEntity(livingEntity);
+                lightning.setMaxLength(120);
+                lightning.setDamage(10 + (enhancement * 2));
+                lightning.setNewStartPos(new Vec3(livingEntity.getX(), livingEntity.getY() + 80, livingEntity.getZ()));
+                lightning.setDeltaMovement(0, -3, 0);
+                lightning.setNoUp(true);
+                for (int i = 0; i < enhancement; i++) {
+                    livingEntity.level().addFreshEntity(lightning);
+                }
+                livingEntity.getPersistentData().putInt("misfortuneRedirectionLightning", livingEntity.getPersistentData().getInt("misfortuneRedirectionLightning") - 1);
+            }
+            if (livingEntity.getPersistentData().getInt("misfortuneRedirectionMCLightning") >= 1) {
+                livingEntity.getPersistentData().putInt("misfortuneRedirectionMCLightning", livingEntity.getPersistentData().getInt("misfortuneRedirectionMCLightning") - 1);
+                LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, livingEntity.level());
+                lightningBolt.teleportTo(lightningBolt.getX(), lightningBolt.getY(), lightningBolt.getZ());
+                lightningBolt.setDamage(12);
+                livingEntity.invulnerableTime = 2;
+                livingEntity.hurtTime = 2;
+                livingEntity.hurtDuration = 2;
+                livingEntity.level().addFreshEntity(lightningBolt);
+            }
+            if (livingEntity.getPersistentData().getInt("misfortuneRedirectionLightning") == 0 && livingEntity.getPersistentData().getInt("misfortuneRedirectionMCLightning") == 0) {
+                EventManager.removeFromWorldLoop(livingEntity, EFunctions.MISFORTUNE_LIGHTNING.get());
             }
         }
     }

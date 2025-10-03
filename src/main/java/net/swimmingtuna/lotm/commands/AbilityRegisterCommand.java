@@ -237,6 +237,179 @@ public class AbilityRegisterCommand {
         Player player = context.getSource().getPlayer();
         if (player != null) {
             int sequence = BeyonderUtil.getSequence(player);
+            if (BeyonderUtil.currentPathwayMatchesNoException(player, BeyonderClassInit.APPRENTICE.get())) {
+                if (sequence == 9) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                }
+                if (sequence == 8) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                }
+                if (sequence == 7) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                }
+                if (sequence == 6) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                }
+                if (sequence == 5) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                    excecuteAbilityCommand(context, "/abilityput OOOOO lotm:blink");
+                    excecuteAbilityCommand(context, "/abilityput XXXXO lotm:blinkautomatic");
+                    excecuteAbilityCommand(context, "/abilityput XOXXX lotm:invisiblehand");
+                }
+                if (sequence == 4) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                    excecuteAbilityCommand(context, "/abilityput OOOOO lotm:blink");
+                    excecuteAbilityCommand(context, "/abilityput XXXXO lotm:blinkautomatic");
+                    excecuteAbilityCommand(context, "/abilityput XOXXX lotm:invisiblehand");
+                    excecuteAbilityCommand(context, "/abilityput XXXXX lotm:blinkstate");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:exile");
+                    excecuteAbilityCommand(context, "/abilityput XXXOO lotm:doormirage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOO lotm:separatewormofstar");
+                }
+                if (sequence == 3) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                    excecuteAbilityCommand(context, "/abilityput OOOOO lotm:blink");
+                    excecuteAbilityCommand(context, "/abilityput XXXXO lotm:blinkautomatic");
+                    excecuteAbilityCommand(context, "/abilityput XOXXX lotm:invisiblehand");
+                    excecuteAbilityCommand(context, "/abilityput XXXXX lotm:blinkstate");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:exile");
+                    excecuteAbilityCommand(context, "/abilityput XXXOO lotm:doormirage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOO lotm:separatewormofstar");
+                    excecuteAbilityCommand(context, "/abilityput OXOXO lotm:spatialcage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOX lotm:spatialtearing");
+                }
+                if (sequence == 2) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                    excecuteAbilityCommand(context, "/abilityput OOOOO lotm:blink");
+                    excecuteAbilityCommand(context, "/abilityput XXXXO lotm:blinkautomatic");
+                    excecuteAbilityCommand(context, "/abilityput XOXXX lotm:invisiblehand");
+                    excecuteAbilityCommand(context, "/abilityput XXXXX lotm:blinkstate");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:exile");
+                    excecuteAbilityCommand(context, "/abilityput XXXOO lotm:doormirage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOO lotm:separatewormofstar");
+                    excecuteAbilityCommand(context, "/abilityput OXOXO lotm:spatialcage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOX lotm:spatialtearing");
+                    excecuteAbilityCommand(context, "/abilityput OOXOO lotm:symbolization");
+                    excecuteAbilityCommand(context, "/abilityput OXOOX lotm:replicate");
+                    excecuteAbilityCommand(context, "/abilityput OXXXX lotm:teleportation");
+                } if (sequence == 1) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                    excecuteAbilityCommand(context, "/abilityput OOOOO lotm:blink");
+                    excecuteAbilityCommand(context, "/abilityput XXXXO lotm:blinkautomatic");
+                    excecuteAbilityCommand(context, "/abilityput XOXXX lotm:invisiblehand");
+                    excecuteAbilityCommand(context, "/abilityput XXXXX lotm:blinkstate");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:exile");
+                    excecuteAbilityCommand(context, "/abilityput XXXOO lotm:doormirage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOO lotm:separatewormofstar");
+                    excecuteAbilityCommand(context, "/abilityput OXOXO lotm:spatialcage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOX lotm:spatialtearing");
+                    excecuteAbilityCommand(context, "/abilityput OOXOO lotm:symbolization");
+                    excecuteAbilityCommand(context, "/abilityput OXOOX lotm:replicate");
+                    excecuteAbilityCommand(context, "/abilityput OXXXX lotm:teleportation");
+                    excecuteAbilityCommand(context, "/abilityput XOOOO lotm:space_fragmentation");
+                    excecuteAbilityCommand(context, "/abilityput XXOOX lotm:gravitymanipulation");
+                    excecuteAbilityCommand(context, "/abilityput XOOXO lotm:starfall");
+                    excecuteAbilityCommand(context, "/abilityput OXXOX lotm:spatialseal");
+                } if (sequence == 0) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                    excecuteAbilityCommand(context, "/abilityput OOOOO lotm:blink");
+                    excecuteAbilityCommand(context, "/abilityput XXXXO lotm:blinkautomatic");
+                    excecuteAbilityCommand(context, "/abilityput XOXXX lotm:invisiblehand");
+                    excecuteAbilityCommand(context, "/abilityput XXXXX lotm:blinkstate");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:exile");
+                    excecuteAbilityCommand(context, "/abilityput XXXOO lotm:doormirage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOO lotm:separatewormofstar");
+                    excecuteAbilityCommand(context, "/abilityput OXOXO lotm:spatialcage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOX lotm:spatialtearing");
+                    excecuteAbilityCommand(context, "/abilityput OOXOO lotm:symbolization");
+                    excecuteAbilityCommand(context, "/abilityput OXOOX lotm:replicate");
+                    excecuteAbilityCommand(context, "/abilityput OXXXX lotm:teleportation");
+                    excecuteAbilityCommand(context, "/abilityput XOOOO lotm:space_fragmentation");
+                    excecuteAbilityCommand(context, "/abilityput XXOOX lotm:gravitymanipulation");
+                    excecuteAbilityCommand(context, "/abilityput XOOXO lotm:starfall");
+                    excecuteAbilityCommand(context, "/abilityput OXXOX lotm:spatialseal");
+                } if (sequence == 0) {
+                    excecuteAbilityCommand(context, "/abilityput XXOXX lotm:createdoor");
+                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:trickelectricshock");
+                    excecuteAbilityCommand(context, "/abilityput OOXXO lotm:tricktelekenisis");
+                    excecuteAbilityCommand(context, "/abilityput OOXOX lotm:trickescapetrick");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:trickwind");
+                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:trickfreezing");
+                    excecuteAbilityCommand(context, "/abilityput OOOOO lotm:blink");
+                    excecuteAbilityCommand(context, "/abilityput XXXXO lotm:blinkautomatic");
+                    excecuteAbilityCommand(context, "/abilityput XOXXX lotm:invisiblehand");
+                    excecuteAbilityCommand(context, "/abilityput XXXXX lotm:blinkstate");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:exile");
+                    excecuteAbilityCommand(context, "/abilityput XXXOO lotm:doormirage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOO lotm:separatewormofstar");
+                    excecuteAbilityCommand(context, "/abilityput OXOXO lotm:spatialcage");
+                    excecuteAbilityCommand(context, "/abilityput XOXOX lotm:spatialtearing");
+                    excecuteAbilityCommand(context, "/abilityput OOXOO lotm:symbolization");
+                    excecuteAbilityCommand(context, "/abilityput OXOOX lotm:replicate");
+                    excecuteAbilityCommand(context, "/abilityput OXXXX lotm:teleportation");
+                    excecuteAbilityCommand(context, "/abilityput XOOOO lotm:space_fragmentation");
+                    excecuteAbilityCommand(context, "/abilityput XXOOX lotm:gravitymanipulation");
+                    excecuteAbilityCommand(context, "/abilityput XOOXO lotm:starfall");
+                    excecuteAbilityCommand(context, "/abilityput OXXOX lotm:spatialseal");
+
+                    excecuteAbilityCommand(context, "/abilityput OOOOX lotm:conceptualization");
+                    excecuteAbilityCommand(context, "/abilityput OXOOO lotm:secretkeeping");
+                    excecuteAbilityCommand(context, "/abilityput XOXXO lotm:doorlayering");
+                    excecuteAbilityCommand(context, "/abilityput XOOXX lotm:doorgammarayburst");
+                    excecuteAbilityCommand(context, "/abilityput XOOOX lotm:doorconcealment");
+
+                    //door layering
+                    //door gamma ray
+                    //secret keeping
+                    //door concealment
+                    //conceptualization
+                }
+            }
             if (BeyonderUtil.currentPathwayMatchesNoException(player, BeyonderClassInit.SPECTATOR.get())) {
                 if (sequence == 9) {
                     player.sendSystemMessage(Component.literal("No abilities to register"));
@@ -299,8 +472,7 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput OOXOO lotm:dreamintoreality");
                     excecuteAbilityCommand(context, "/abilityput XXXXO lotm:discern");
                     excecuteAbilityCommand(context, "/abilityput XXOOO lotm:prophecy");
-                    excecuteAbilityCommand(context, "/abilityput OOXXX lotm:meteorshower");
-                    excecuteAbilityCommand(context, "/abilityput OXXOXO lotm:dreamweaving");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:dreamweaving");
                 } else if (sequence == 0) {
                     excecuteAbilityCommand(context, "/abilityput XOOXX lotm:mindreading");
                     excecuteAbilityCommand(context, "/abilityput XXXXX lotm:awe");
@@ -316,7 +488,7 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput OXOOO lotm:envisionhealth");
                     excecuteAbilityCommand(context, "/abilityput XXOXX lotm:envisionlocation");
                     excecuteAbilityCommand(context, "/abilityput OXXOO lotm:envisionbarrier");
-                    excecuteAbilityCommand(context, "/abilityput OXXOXO lotm:dreamweaving");
+                    excecuteAbilityCommand(context, "/abilityput OOOXX lotm:dreamweaving");
                 }
             } else if (BeyonderUtil.currentPathwayMatchesNoException(player, BeyonderClassInit.MONSTER.get())) {
                 if (sequence == 9) {

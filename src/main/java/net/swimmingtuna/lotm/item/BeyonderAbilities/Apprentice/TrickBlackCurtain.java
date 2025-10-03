@@ -27,6 +27,8 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
+import static net.swimmingtuna.lotm.util.BeyonderUtil.sendPlayerParticle;
+
 public class TrickBlackCurtain extends LeftClickHandlerSkillP {
     public TrickBlackCurtain(Properties properties) {
         super(properties, BeyonderClassInit.APPRENTICE, 8, 25, 140);
@@ -67,7 +69,23 @@ public class TrickBlackCurtain extends LeftClickHandlerSkillP {
                     basePos = dimensionalSightTileEntity.getScryTarget().blockPosition().offset((int) Math.round(look.x), 0, (int) Math.round(look.z));
                 }
                 spawnPos = Vec3.atCenterOf(basePos).add(offset);
-                level.sendParticles(ParticleInit.BLACK_CURTAIN.get(), spawnPos.x, spawnPos.y, spawnPos.z, 100, 0.3, 0.3, 0.3, 0.01);
+                for (Player player : level.players()) {
+                    if (player != entity && !BeyonderUtil.areAllies(player, entity)) {
+                        for (int i = 0; i < 100; i++) {
+                            double offsetX = (Math.random() - 0.5) * 0.6;
+                            double offsetY = (Math.random() - 0.5) * 0.6;
+                            double offsetZ = (Math.random() - 0.5) * 0.6;
+                            sendPlayerParticle(player, ParticleInit.BLACK_CURTAIN.get(), spawnPos.x + offsetX, spawnPos.y + offsetY, spawnPos.z + offsetZ, 0.01, 0.01, 0.01);
+                        }
+                    } else {
+                        for (int i = 0; i < 10; i++) {
+                            double offsetX = (Math.random() - 0.5) * 0.6;
+                            double offsetY = (Math.random() - 0.5) * 0.6;
+                            double offsetZ = (Math.random() - 0.5) * 0.6;
+                            sendPlayerParticle(player, ParticleInit.BLACK_CURTAIN.get(), spawnPos.x + offsetX, spawnPos.y + offsetY, spawnPos.z + offsetZ, 0.01, 0.01, 0.01);
+                        }
+                    }
+                }
             }
         }
     }

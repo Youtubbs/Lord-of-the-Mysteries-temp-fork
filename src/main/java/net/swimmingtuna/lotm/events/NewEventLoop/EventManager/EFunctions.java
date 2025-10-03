@@ -112,7 +112,7 @@ public enum EFunctions {
     MISFORTUNE_LIGHTNING_STORM(new MisfortuneLightningStorm()),
     LUCK_DENIAL(new LuckDenialLayer()),
     CYCLE_OF_FATE(new CycleOfFateTickLayer()),
-
+    MISFORTUNE_LIGHTNING(new MisfortuneLightningLayer()),
 
     //OTHER
     SEAL(new SealLayer()),

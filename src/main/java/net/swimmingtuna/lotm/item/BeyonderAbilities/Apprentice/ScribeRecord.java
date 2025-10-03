@@ -15,11 +15,13 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkHooks;
+import net.swimmingtuna.lotm.capabilities.scribed_abilities.ScribedUtils;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderAbilitiesItemMenu;
+import net.swimmingtuna.lotm.util.ScribeRecording.ScribeMenu;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -37,27 +39,30 @@ public class ScribeRecord extends SimpleAbilityItem {
         if (!checkAll(living)) {
             return InteractionResult.FAIL;
         }
-        openMenu(level, living);
+        openMenu(living);
         addCooldown(living);
         useSpirituality(living);
         return InteractionResult.SUCCESS;
     }
 
-    public void openMenu(Level level, LivingEntity livingEntity) {
-        if(!level.isClientSide){
-            NetworkHooks.openScreen((ServerPlayer) livingEntity, new MenuProvider() {
+    public static void openMenu(LivingEntity living) { //marked
+        if (living instanceof Player player) {
+            player.openMenu(new MenuProvider() {
                 @Override
-                public Component getDisplayName() {return Component.translatable("container.lotm.abilities");}
+                public Component getDisplayName() {
+                    int max = player.getPersistentData().getInt("maxScribedAbilities");
+                    int amount = ScribedUtils.getAbilitiesCount(player);
+                    return Component.literal(amount + "/" + max).withStyle(ChatFormatting.BOLD);
+                }
 
-                @Nullable
                 @Override
                 public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-                    BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
-                    return new BeyonderAbilitiesItemMenu(containerId, playerInventory, holder.getCurrentClass().getAbilityItemsContainer(holder.getSequence()));
+                    return new ScribeMenu(containerId, playerInventory, ScribedUtils.getScribedAbilities(player));
                 }
             });
         }
     }
+
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {

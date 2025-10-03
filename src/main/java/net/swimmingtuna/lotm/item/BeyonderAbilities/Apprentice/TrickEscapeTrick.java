@@ -83,9 +83,12 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
 
     public static void escapeTrickAttackEvent(LivingAttackEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!entity.level().isClientSide() && entity.getPersistentData().getInt("escapeTrickCount") >= 1 && BeyonderUtil.getSequence(entity) <= 4) {
+        if (!entity.level().isClientSide() && entity.getPersistentData().getInt("escapeTrickCount") >= 1) {
             int range = (int) (float) BeyonderUtil.getDamage(entity).get(ItemInit.TRICKESCAPETRICK.get()) * 10;
-            boolean teleported = tryTeleportToSafeLocation(entity, entity.level(), range);
+            double distanceMultiplier = 0.4;
+            int adjustedRange = (int) (range * distanceMultiplier);
+
+            boolean teleported = tryTeleportToSafeLocation(entity, entity.level(), adjustedRange);
             if (teleported) {
                 entity.getPersistentData().putInt("escapeTrickCount", entity.getPersistentData().getInt("escapeTrickCount") - 1);
                 event.setCanceled(true);
@@ -106,21 +109,67 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
         int worldSurface = level.getHeight();
         int distanceFromSurface = worldSurface - currentY;
 
-        // If within 10 blocks of surface, try to teleport to surface first
+        // Always try to find ground-based teleportation first
+        if (tryGroundBasedTeleportation(entity, level, range)) {
+            return true;
+        }
+
+        // If within 10 blocks of surface, try to teleport to surface
         if (distanceFromSurface <= 10 && distanceFromSurface >= 0) {
             if (tryTeleportToSurface(entity, level, range)) {
                 return true;
             }
         }
 
-        // If more than 10 blocks above surface or underground (more than 10 blocks below surface),
-        // use random air teleportation
-        if (currentY > worldSurface + 10 || currentY < worldSurface - 10) {
-            return tryRandomAirTeleportation(entity, level, range);
-        }
-
-        // Fallback to original directional teleportation for edge cases
+        // Fallback to directional teleportation for edge cases
         return tryDirectionalTeleportation(entity, level, range);
+    }
+
+    private static boolean tryGroundBasedTeleportation(LivingEntity entity, Level level, int range) {
+        Vec3 currentPos = entity.position();
+        Random random = new Random();
+        int maxAttempts = range * 3;
+
+        for (int i = 0; i < maxAttempts; i++) {
+            int xOffset = random.nextInt(range * 2) - range;
+            int zOffset = random.nextInt(range * 2) - range;
+
+            double distanceSq = xOffset*xOffset + zOffset*zOffset;
+            if (distanceSq <= range*range) {
+                int startX = (int) currentPos.x + xOffset;
+                int startZ = (int) currentPos.z + zOffset;
+
+                // Start searching from current Y level downwards, then upwards if needed
+                int startY = (int) currentPos.y;
+
+                // Search downward first (prioritize lower positions)
+                for (int y = startY; y >= Math.max(level.getMinBuildHeight(), MIN_TELEPORT_Y); y--) {
+                    BlockPos checkPos = new BlockPos(startX, y, startZ);
+                    if (!level.getBlockState(checkPos).isAir() && level.getBlockState(checkPos.above()).isAir()) {
+                        BlockPos teleportPos = checkPos.above();
+                        if (teleportPos.getY() >= MIN_TELEPORT_Y && isSafeLocation(teleportPos, level, entity)) {
+                            performTeleport(entity, new Vec3(teleportPos.getX() + 0.5, teleportPos.getY(), teleportPos.getZ() + 0.5));
+                            return true;
+                        }
+                        break;
+                    }
+                }
+
+                // If nothing found below, search upward (but only within range)
+                for (int y = startY + 1; y <= Math.min(startY + range/2, level.getHeight()); y++) {
+                    BlockPos checkPos = new BlockPos(startX, y, startZ);
+                    if (!level.getBlockState(checkPos).isAir() && level.getBlockState(checkPos.above()).isAir()) {
+                        BlockPos teleportPos = checkPos.above();
+                        if (teleportPos.getY() >= MIN_TELEPORT_Y && isSafeLocation(teleportPos, level, entity)) {
+                            performTeleport(entity, new Vec3(teleportPos.getX() + 0.5, teleportPos.getY(), teleportPos.getZ() + 0.5));
+                            return true;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean tryTeleportToSurface(LivingEntity entity, Level level, int range) {
@@ -144,37 +193,6 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
                         return true;
                     }
                     break;
-                }
-            }
-        }
-        return false;
-    }
-
-    private static boolean tryRandomAirTeleportation(LivingEntity entity, Level level, int range) {
-        Vec3 currentPos = entity.position();
-        Random random = new Random();
-        int maxAttempts = range * 3;
-
-        for (int i = 0; i < maxAttempts; i++) {
-            int xOffset = random.nextInt(range * 2) - range;
-            int yOffset = random.nextInt(range) - range/2; // Allow both up and down movement
-            int zOffset = random.nextInt(range * 2) - range;
-
-            double distanceSq = xOffset*xOffset + yOffset*yOffset + zOffset*zOffset;
-            if (distanceSq <= range*range) {
-                Vec3 targetVec = currentPos.add(xOffset, yOffset, zOffset);
-
-                // Ensure the target Y position is not below the minimum teleport level
-                if (targetVec.y < MIN_TELEPORT_Y) {
-                    targetVec = new Vec3(targetVec.x, MIN_TELEPORT_Y, targetVec.z);
-                }
-
-                BlockPos targetPos = new BlockPos((int) Math.floor(targetVec.x), (int) Math.floor(targetVec.y), (int) Math.floor(targetVec.z));
-
-                // For air teleportation, we don't need a solid ground, just clear space
-                if (isAirSafeLocation(targetPos, level, entity)) {
-                    performTeleport(entity, targetVec);
-                    return true;
                 }
             }
         }
@@ -258,7 +276,6 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
     }
 
     private static boolean isAirSafeLocation(BlockPos pos, Level level, LivingEntity entity) {
-        // Check if the position is above the minimum teleport level
         if (pos.getY() < MIN_TELEPORT_Y) {
             return false;
         }

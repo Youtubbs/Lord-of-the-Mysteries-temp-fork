@@ -437,6 +437,7 @@ public class ServerEvents {
             event.setCanceled(true);
         }
         if (!player.level().isClientSide && player.getMainHandItem().getItem() instanceof TravelersDoorWaypoint && BeyonderUtil.currentPathwayAndSequenceMatches(player, BeyonderClassInit.APPRENTICE.get(), 5)) {
+            event.setCanceled(true);
             TravelersDoorWaypoint.setWaypointName(player, message);
         }
         ItemStack heldItem = player.getMainHandItem();

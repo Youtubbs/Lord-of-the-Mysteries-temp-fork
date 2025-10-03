@@ -59,7 +59,8 @@ public class Replicate extends SimpleAbilityItem {
             }
             if (livingEntity instanceof Player) {
                 replicatePlayer(livingEntity, interactionTarget);
-            } else if (livingEntity instanceof Mob mob) {
+            }
+            /*else if (livingEntity instanceof Mob mob) {
                 if (mob.getTarget() != null) {
                     int sequence = BeyonderUtil.getSequence(livingEntity);
                     int targetSequence = BeyonderUtil.getSequence(mob.getTarget());
@@ -77,6 +78,8 @@ public class Replicate extends SimpleAbilityItem {
                     }
                 }
             }
+
+             */
         }
         return InteractionResult.SUCCESS;
 

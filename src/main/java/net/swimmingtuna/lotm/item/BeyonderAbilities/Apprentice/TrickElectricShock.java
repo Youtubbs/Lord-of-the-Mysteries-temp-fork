@@ -41,7 +41,7 @@ public class TrickElectricShock extends LeftClickHandlerSkillP {
 
 
     public TrickElectricShock(Properties properties) {
-        super(properties, BeyonderClassInit.APPRENTICE, 8, 50, 200);
+        super(properties, BeyonderClassInit.APPRENTICE, 8, 0, 20);
     }
 
     @Override
@@ -67,7 +67,7 @@ public class TrickElectricShock extends LeftClickHandlerSkillP {
                 boolean electricShock = tag.getBoolean("trickmasterElectricShock");
                 tag.putBoolean("trickmasterElectricShock", !electricShock);
                 if (player instanceof Player pPlayer) {
-                    pPlayer.displayClientMessage(Component.literal("Electric Shock Turned " + (electricShock ? "Off" : "On")).withStyle(ChatFormatting.BOLD, ChatFormatting.GRAY), true);
+                    pPlayer.displayClientMessage(Component.literal("Electric Shock Turned " + (electricShock ? "Off" : "On")).withStyle(ChatFormatting.BOLD, ChatFormatting.BLUE), true);
                 }
             }
         }

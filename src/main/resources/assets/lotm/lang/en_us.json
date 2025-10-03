@@ -68,12 +68,6 @@
   "effect.lotm.tumble": "Tumble",
 
 
-
-
-
-
-  "item.lotm.luckdeprivation": "Luck Deprivation",
-
   "item.lotm.beyonderabilityuser": "Ability User",
   "item.lotm.Alteration": "Alteration",
   "item.lotm.astrolabe": "Astrolabe",
@@ -177,7 +171,6 @@
   "block.lotm.mindscape_outside": "Mindscape Outside",
   "block.lotm.potion_cauldron": "Potion Cauldron",
 
-  "item.lotm.luckdenial": "Luck Denial",
   "item.lotm.misfortunemanipulation": "Misfortune Manipulation",
   "item.lotm.providencedomain": "Domain of Providence",
   "item.lotm.misfortunedomain": "Domain of Decay",
@@ -188,7 +181,6 @@
   "item.lotm.calamityincarnation": "Calamity Incarnation",
   "item.lotm.enabledisableripple": "Enable/Disable Ripple of Calamity",
   "item.lotm.auraofchaos": "Aura of Chaos",
-  "item.lotm.misfortuneredirection": "Misfortune Redirection",
   "item.lotm.fortuneappropiation": "Fortune Appropiation",
   "item.lotm.falseprophecy": "Prophecy Authority: False Prophecy",
   "item.lotm.monsterreboot": "Monster Reboot",
@@ -311,7 +303,7 @@
   "item.lotm.trickescapetrick": "Trick: Escape",
   "item.lotm.trickflash": "Trick: Flash",
   "item.lotm.trickfog": "Trick: Fog",
-  "item.lotm.trickloudnoise": "Trick: Loud Noise",
+  "item.lotm.trickloudnoise": "Trick: Deafening Bang",
   "item.lotm.trickblackcurtain": "Trick: Black Curtain",
   "item.lotm.trickwind": "Trick: Wind",
   "item.lotm.astrologerspiritvision": "Spirit Vision",

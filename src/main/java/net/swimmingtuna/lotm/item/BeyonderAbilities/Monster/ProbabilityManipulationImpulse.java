@@ -203,7 +203,7 @@ public class ProbabilityManipulationImpulse extends LeftClickHandlerSkillP {
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         int totalPriority = 0;
         if (target != null) {
-            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.MISFORTUNEREDIRECTION.get())))) {
+            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROBABILITYEFFECT.get())))) {
                 CompoundTag tag = entity.getPersistentData();
                 int misfortuneCount = 0;
                 if (tag.getInt("luckMeteor") > 1) misfortuneCount++;

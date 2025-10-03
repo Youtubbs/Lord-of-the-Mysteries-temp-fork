@@ -37,7 +37,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -473,6 +472,20 @@ public class BeyonderUtil {
         return target.hurt(damageSource, calculatedDamage);
     }
 
+    public static boolean isCloseSequence(LivingEntity livingEntity, Entity entity) {
+        int sequence = BeyonderUtil.getSequence(livingEntity);
+        int targetSequence = 9;
+        if (entity instanceof LivingEntity living) {
+            targetSequence = BeyonderUtil.getSequence(living);
+        } else if (entity instanceof Projectile projectile && projectile.getOwner() instanceof LivingEntity living) {
+            targetSequence = BeyonderUtil.getSequence(living);
+        }
+        if (targetSequence == 10 || targetSequence == -1) {
+            targetSequence = 9;
+        }
+        return targetSequence - 3 < sequence;
+    }
+
 
     public static StructurePlaceSettings getStructurePlaceSettings(BlockPos pos) {
         BoundingBox boundingBox = new BoundingBox(
@@ -630,7 +643,6 @@ public class BeyonderUtil {
             }
             if (sequence <= 5) {
                 abilityNames.add(ItemInit.LUCK_MANIPULATION.get());
-                abilityNames.add(ItemInit.LUCKDEPRIVATION.get());
                 abilityNames.add(ItemInit.LUCKGIFTING.get());
                 abilityNames.add(ItemInit.MISFORTUNEBESTOWAL.get());
                 abilityNames.add(ItemInit.LUCKFUTURETELLING.get());
@@ -639,7 +651,6 @@ public class BeyonderUtil {
                 abilityNames.add(ItemInit.DECAYDOMAIN.get());
                 abilityNames.add(ItemInit.PROVIDENCEDOMAIN.get());
                 abilityNames.add(ItemInit.LUCKCHANNELING.get());
-                abilityNames.add(ItemInit.LUCKDENIAL.get());
                 abilityNames.add(ItemInit.MISFORTUNEMANIPULATION.get());
                 abilityNames.add(ItemInit.MONSTERCALAMITYATTRACTION.get());
             }
@@ -1374,25 +1385,25 @@ public class BeyonderUtil {
                 return holder.getSequence();
             }
             float maxHp = living.getMaxHealth();
-            if (maxHp <= 20) {
+            if (maxHp <= 119) {
                 return 9;
-            } else if (maxHp <= 35) {
-                return 8;
-            } else if (maxHp <= 70) {
-                return 7;
             } else if (maxHp <= 120) {
-                return 6;
-            } else if (maxHp <= 190) {
-                return 5;
-            } else if (maxHp <= 300) {
-                return 4;
+                return 8;
+            } else if (maxHp <= 200) {
+                return 7;
             } else if (maxHp <= 450) {
+                return 6;
+            } else if (maxHp <= 600) {
+                return 5;
+            } else if (maxHp <= 1000) {
+                return 4;
+            } else if (maxHp <= 1800) {
                 return 3;
-            } else if (maxHp <= 700) {
+            } else if (maxHp <= 2750) {
                 return 2;
-            } else if (maxHp <= 999) {
+            } else if (maxHp <= 3500) {
                 return 1;
-            } else if (maxHp >= 1000) {
+            } else if (maxHp >= 5000) {
                 return 0;
             } else {
                 return -1;
@@ -1539,8 +1550,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.FATEREINCARNATION.get(), applyAbilityStrengthened((0.0f), abilityStrengthened));
         damageMap.put(ItemInit.FORTUNEAPPROPIATION.get(), applyAbilityStrengthened((300.0f - (sequence * 60)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCKCHANNELING.get(), applyAbilityStrengthened((150.0f - (sequence * 37.5f)) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.LUCKDENIAL.get(), applyAbilityStrengthened((2700.0f - (sequence * 225)) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.LUCKDEPRIVATION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.MONSTER_8_POTION.get(), applyAbilityStrengthened((2700.0f - (sequence * 225)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCKFUTURETELLING.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCKGIFTING.get(), applyAbilityStrengthened((151.5f - (sequence * 7.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCK_MANIPULATION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
@@ -1548,7 +1558,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.MISFORTUNEBESTOWAL.get(), applyAbilityStrengthened((90.0f - (sequence * 10.5f) + (enhancement * 15)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MISFORTUNEIMPLOSION.get(), applyAbilityStrengthened((375.0f - (sequence * 150) + (enhancement * 75)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MISFORTUNEMANIPULATION.get(), applyAbilityStrengthened((22.5f - sequence * 3) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.MISFORTUNEREDIRECTION.get(), applyAbilityStrengthened((450.0f - (sequence * 75)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.MONSTER_9_POTION.get(), applyAbilityStrengthened((450.0f - (sequence * 75)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.CALAMITYINCARNATION.get(), applyAbilityStrengthened((12.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MONSTERDANGERSENSE.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MONSTERCALAMITYATTRACTION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
@@ -1626,7 +1636,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.TRICKESCAPETRICK.get(), applyAbilityStrengthened(15.0f - (sequence + abilityWeakness), abilityStrengthened));
         damageMap.put(ItemInit.TRICKFLASH.get(), applyAbilityStrengthened(200.0f - (sequence * 20.0f * abilityWeakness), abilityStrengthened));
         damageMap.put(ItemInit.TRICKFOG.get(), applyAbilityStrengthened((30.0f - sequence * 3) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.TRICKFREEZING.get(), applyAbilityStrengthened((70.0f - (sequence * 10f)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.TRICKFREEZING.get(), applyAbilityStrengthened((70.0f - (sequence * 8.0f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.TRICKLOUDNOISE.get(), applyAbilityStrengthened((300.0f - (270.0f * (8.0f / sequence))) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.TRICKTELEKENISIS.get(), applyAbilityStrengthened((75.0f - (sequence * 9.0f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.TRICKTUMBLE.get(), applyAbilityStrengthened((120.0f - (sequence * 13.5f)) / abilityWeakness, abilityStrengthened));
@@ -1720,14 +1730,12 @@ public class BeyonderUtil {
         abilityNames.add(ItemInit.LUCKPERCEPTION.get());
         abilityNames.add(ItemInit.PSYCHESTORM.get());
         abilityNames.add(ItemInit.LUCK_MANIPULATION.get());
-        abilityNames.add(ItemInit.LUCKDEPRIVATION.get());
         abilityNames.add(ItemInit.LUCKGIFTING.get());
         abilityNames.add(ItemInit.MISFORTUNEBESTOWAL.get());
         abilityNames.add(ItemInit.LUCKFUTURETELLING.get());
         abilityNames.add(ItemInit.DECAYDOMAIN.get());
         abilityNames.add(ItemInit.PROVIDENCEDOMAIN.get());
         abilityNames.add(ItemInit.LUCKCHANNELING.get());
-        abilityNames.add(ItemInit.LUCKDENIAL.get());
         abilityNames.add(ItemInit.MISFORTUNEMANIPULATION.get());
         abilityNames.add(ItemInit.MONSTERCALAMITYATTRACTION.get());
         abilityNames.add(ItemInit.CALAMITYINCARNATION.get());
@@ -4300,7 +4308,7 @@ public class BeyonderUtil {
             int paralysis = tag.getInt("LOTMParalysis");
             int noRegeneration = tag.getInt("LOTMNoRegeneration");
             int beneficialEffectBlocker = tag.getInt("LOTMBeneficialEffectBlocker");
-            if (awe > 1) {
+            if (awe >= 1) {
                 tag.putInt("LOTMAwe", awe - 1);
                 double x = livingEntity.getX();
                 double y = livingEntity.getY();
@@ -4430,7 +4438,6 @@ public class BeyonderUtil {
                 livingEntity.setDeltaMovement(0, livingEntity.getDeltaMovement().y, 0);
                 if (livingEntity instanceof Mob mob) {
                     mob.getNavigation().stop();
-
                 }
             }
             if (livingEntity instanceof Mob mob && mob.getTarget() != null && mob.getTarget().is(livingEntity)) {
@@ -4481,6 +4488,9 @@ public class BeyonderUtil {
         }
         if (!attacked.level().isClientSide() && living instanceof LivingEntity attacker && !attacker.level().isClientSide()) {
             int sequence = getSequence(attacked);
+            if (sequence == 10 || sequence == -1) {
+                sequence = 9;
+            }
             int attackerSequence = getSequence(attacker);
             float damageReduction = getDamageReduction(sequence, attackerSequence);
 
@@ -4609,8 +4619,6 @@ public class BeyonderUtil {
 
     public static BlockPos findUndergroundAirBlock(Level level, int centerX, int centerZ, int maxY) {
         int minY = Math.max(-64, level.getMinBuildHeight()); // Limit to Y -64 or world minimum
-
-        LOTM.LOGGER.info("Searching for underground position from Y " + maxY + " down to Y " + minY);
 
         // Simple vertical search first - check straight down from spawn point
         for (int y = maxY; y >= minY; y--) {

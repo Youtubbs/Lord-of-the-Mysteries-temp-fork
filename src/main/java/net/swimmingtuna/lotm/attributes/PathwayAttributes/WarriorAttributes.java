@@ -5,6 +5,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.swimmingtuna.lotm.attributes.BaseAttributes;
 import net.swimmingtuna.lotm.attributes.ModAttributes;
+import net.swimmingtuna.lotm.client.Configs;
 
 import java.util.List;
 
@@ -27,7 +28,7 @@ public class WarriorAttributes extends BaseAttributes {
     public static void applyAll(LivingEntity entity, int seq) {
         AttributeInstance healthAttr = entity.getAttribute(Attributes.MAX_HEALTH);
         if (healthAttr != null) {
-            apply(healthAttr, healthBoostID, healthList.get(seq) - 20.0, "HealthBoost");
+            apply(healthAttr, healthBoostID, (healthList.get(seq) * Configs.COMMON.healthMultiplier.get())- 20.0, "HealthBoost");
         }
 
         AttributeInstance speedAttr = entity.getAttribute(Attributes.MOVEMENT_SPEED);

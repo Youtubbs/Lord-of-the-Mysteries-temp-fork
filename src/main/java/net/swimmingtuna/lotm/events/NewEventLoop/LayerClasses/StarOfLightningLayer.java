@@ -5,8 +5,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.Sailor.StarOfLightning;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Sailor.StarOfLightning;
 
 public class StarOfLightningLayer implements IFunction {
     @Override

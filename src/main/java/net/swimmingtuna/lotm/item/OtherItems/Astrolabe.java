@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.SpaceRiftEntity;
 import net.swimmingtuna.lotm.entity.SpatialCageEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
@@ -176,12 +177,14 @@ public class Astrolabe extends Item {
 
                 // Handle biome searching
                 if (!foundResource) {
-                    foundResource = handleBiomeSearch(player, searchQuery, maxDistance);
+                    player.sendSystemMessage(Component.literal("Structure Search under Development to fix lag issues").withStyle(ChatFormatting.RED));
+                    //foundResource = handleBiomeSearch(player, searchQuery, maxDistance);
                 }
 
                 // Handle structure searching
                 if (!foundResource && player.level() instanceof ServerLevel serverLevel) {
-                    foundResource = handleStructureSearch(player, serverLevel, resourceLocation, maxDistance);
+                    player.sendSystemMessage(Component.literal("Structure Search under Development to fix lag issues").withStyle(ChatFormatting.RED));
+                    //foundResource = handleStructureSearch(player, serverLevel, resourceLocation, maxDistance);
                 }
 
                 if (!foundResource) {

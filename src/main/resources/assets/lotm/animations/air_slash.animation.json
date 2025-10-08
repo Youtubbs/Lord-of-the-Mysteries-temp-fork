@@ -1,0 +1,19 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"horizontal": {
+			"loop": true
+		},
+		"vertical": {
+			"loop": true,
+			"bones": {
+				"slash": {
+					"rotation": {
+						"vector": [0, 0, 90]
+					}
+				}
+			}
+		}
+	},
+	"geckolib_format_version": 2
+}

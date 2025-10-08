@@ -433,9 +433,8 @@ public class ModEvents {
         Level level = livingEntity.level();
         if (level instanceof ServerLevel serverLevel) {
             if (BeyonderUtil.getSequence(livingEntity) <= 2 && BeyonderUtil.getSequence(livingEntity) != -1 && livingEntity instanceof Player player) {
-                if (player.getFoodData().getFoodLevel() <= 8) {
-                    player.getFoodData().setFoodLevel(9);
-                }
+                player.getFoodData().setFoodLevel(20);
+                player.getFoodData().setSaturation(20);
             }
             if (tag.getInt("LOTMinCombat") >= 1) {
                 tag.putInt("LOTMinCombat", tag.getInt("LOTMinCombat") - 1);
@@ -789,6 +788,15 @@ public class ModEvents {
                 if (entitySourceOwner.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1) {
                     event.setAmount(event.getAmount() * 4.0f);
                 }
+                if (entitySourceOwner instanceof LivingEntity living && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(living, BeyonderClassInit.SAILOR.get(), 8)) {
+                    float health = living.getHealth();
+                    float maxHealth = living.getMaxHealth();
+                    int percentHealth = (int) ((health / maxHealth) * 100);
+                    int missingHealthPercent = 100 - percentHealth;
+                    float damage = event.getAmount();
+                    float damageMultiplier = 1.0f + (missingHealthPercent * 0.004f);
+                    event.setAmount(damage * damageMultiplier);
+                }
                 CompoundTag sourceTag = entitySource.getPersistentData();
                 if (entity instanceof LivingEntity living) {
                     int resLevel = (int) AttributeHelper.getFireResistance(living);
@@ -965,46 +973,31 @@ public class ModEvents {
                 boolean safetyNet = Configs.COMMON.pathwaySafetyNet.get();
                 boolean dropCharacteristic = Configs.COMMON.shouldDropCharacteristic.get();
                 boolean fateReincarnation = livingEntity.getPersistentData().getInt("monsterReincarnationCounter") >= 1;
-                if (dropCharacteristic) {
-                    if (!safetyNet) {
-                        ItemStack stack = new ItemStack(ItemInit.BEYONDER_CHARACTERISTIC.get());
-                        if (fateReincarnation) {
-                            BeyonderCharacteristic.setData(stack, BeyonderClassInit.MONSTER.get(), 1, false, 1);
+
+                // Check if current sequence is in the safe list
+                List<? extends Integer> safeSequences = Configs.COMMON.safeSequences.get();
+                boolean isProtectedSequence = safeSequences.contains(sequence);
+
+                if (dropCharacteristic && (!safetyNet || !isProtectedSequence)) {
+                    ItemStack stack = new ItemStack(ItemInit.BEYONDER_CHARACTERISTIC.get());
+                    if (fateReincarnation) {
+                        BeyonderCharacteristic.setData(stack, BeyonderClassInit.MONSTER.get(), 1, false, 1);
+                    } else {
+                        BeyonderCharacteristic.setData(stack, pathway, sequence, false, 1);
+                    }
+                    ItemEntity itemEntity = new ItemEntity(level, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), stack);
+                    livingEntity.level().addFreshEntity(itemEntity);
+
+                    if (!resetSequence) {
+                        if (sequence == 9) {
+                            BeyonderUtil.resetPathway(livingEntity);
                         } else {
-                            BeyonderCharacteristic.setData(stack, pathway, sequence, false, 1);
+                            BeyonderUtil.setSequence(livingEntity, sequence + 1);
                         }
-                        ItemEntity itemEntity = new ItemEntity(level, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), stack);
-                        livingEntity.level().addFreshEntity(itemEntity);
-                        if (!resetSequence) {
-                            if (sequence == 9) {
-                                BeyonderUtil.resetPathway(livingEntity);
-                            } else {
-                                BeyonderUtil.setSequence(livingEntity, sequence + 1);
-                            }
-                        } else {
-                            BeyonderUtil.removePathway(livingEntity);
-                        }
-                    } else if (sequence != 8 && sequence != 4) {
-                        ItemStack stack = new ItemStack(ItemInit.BEYONDER_CHARACTERISTIC.get());
-                        if (fateReincarnation) {
-                            BeyonderCharacteristic.setData(stack, BeyonderClassInit.MONSTER.get(), 1, false, 1);
-                        } else {
-                            BeyonderCharacteristic.setData(stack, pathway, sequence, false, 1);
-                        }
-                        ItemEntity itemEntity = new ItemEntity(level, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), stack);
-                        livingEntity.level().addFreshEntity(itemEntity);
-                        if (!resetSequence) {
-                            if (sequence == 9) {
-                                BeyonderUtil.resetPathway(livingEntity);
-                            } else {
-                                BeyonderUtil.setSequence(livingEntity, sequence + 1);
-                            }
-                        } else {
-                            BeyonderUtil.removePathway(livingEntity);
-                        }
+                    } else {
+                        BeyonderUtil.removePathway(livingEntity);
                     }
                 }
-
             }
             CycleOfFate.cycleOfFateDeath(event);
 

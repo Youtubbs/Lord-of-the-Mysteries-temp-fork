@@ -8,7 +8,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.swimmingtuna.lotm.LOTM;
 
 public enum ModArmorMaterials implements ArmorMaterial {
-    DAWN("dawn", 26, new int[]{ 6, 13, 11, 7}, 25, SoundEvents.ARMOR_EQUIP_GOLD, 5f, 1f),
+    DAWN("dawn", 26, new int[]{ 3, 6, 8, 3}, 25, SoundEvents.ARMOR_EQUIP_GOLD, 2.0f, 1f),
     SILVER("silver", 15, new int[]{6, 12, 10, 7}, 9, SoundEvents.ARMOR_EQUIP_IRON, 4f, 0.5f);
 
 
@@ -22,6 +22,8 @@ public enum ModArmorMaterials implements ArmorMaterial {
     private final float knockbackResistance;
 
     private static final int[] BASE_DURABILITY = { 11, 15, 16, 13};
+    private static final int[] MAX_DAWN_BONUS = { 3, 7, 3, 4};
+
 
     ModArmorMaterials(String name, int durabilityMultiplier, int[] protectionAmounts, int enchantmentValue, SoundEvent equipSound, float toughness, float knockbackResistance) {
         this.name = name;
@@ -73,5 +75,21 @@ public enum ModArmorMaterials implements ArmorMaterial {
     @Override
     public float getKnockbackResistance() {
         return this.knockbackResistance;
+    }
+
+    public static int getDawnArmorBonus(ArmorItem.Type type, int sequence) {
+        if (sequence < 0 || sequence > 6) {
+            return 0;
+        }
+        int maxBonus = MAX_DAWN_BONUS[type.ordinal()];
+        return maxBonus - (sequence * maxBonus / 6);
+    }
+
+    public static float getDawnToughnessBonus(int sequence) {
+        if (sequence < 0 || sequence > 6) {
+            return 0f;
+        }
+        float maxToughnessBonus = 3.0f;
+        return maxToughnessBonus * (6 - sequence) / 6.0f;
     }
 }

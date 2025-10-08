@@ -60,9 +60,8 @@ public class Placate extends SimpleAbilityItem {
             int manipulation = tag.getInt("LOTMManipulation");
             int frenzy = tag.getInt("LOTMFrenzy");
             int stun = tag.getInt("LOTMStun");
-            int mentalPlague = tag.getInt("LOTMMentalPlague");
             int sequence = BeyonderUtil.getSequence(player);
-            if (sequence > 5) {
+            if (sequence >= 5) {
                 if (BeyonderUtil.hasAwe(interactionTarget)) {
                     interactionTarget.getPersistentData().putInt("LOTMAwe", awe / 2);
                 }

@@ -34,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.MonsterAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.entity.LightningEntity;
@@ -354,38 +355,55 @@ public class MonsterClass implements BeyonderClass {
         CompoundTag tag = livingEntity.getPersistentData();
         if (!livingEntity.level().isClientSide() && livingEntity.tickCount % 10 == 0) {
             if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(livingEntity, BeyonderClassInit.MONSTER.get(), 7)) {
+                LivingEntity bestTarget = null;
+                double bestPriority = Double.MAX_VALUE;
+
+                // Find the best target based on priority
                 for (LivingEntity target : BeyonderUtil.getNonAlliesNearby(livingEntity, 90)) {
-                    if (BeyonderUtil.isLookingAt(livingEntity, target, 5)) {
-                        int beneficialEffectCount = 0;
-                        for (MobEffectInstance effectInstance : target.getActiveEffects()) {
-                            MobEffect effect = effectInstance.getEffect();
-                            if (effect.isBeneficial()) {
-                                beneficialEffectCount++;
+                    if (BeyonderUtil.isLookingAt(livingEntity, target, 10)) {
+                        if (BeyonderUtil.isCloseSequence(livingEntity, target)) {
+                            double distance = livingEntity.distanceTo(target);
+                            int targetSequence = BeyonderUtil.getSequence(target);
+                            double priority = distance + (targetSequence * 5.0);
+
+                            if (priority < bestPriority) {
+                                bestPriority = priority;
+                                bestTarget = target;
                             }
                         }
-                        boolean canResist = BeyonderUtil.currentPathwayMatchesNoException(livingEntity, BeyonderClassInit.MONSTER.get()) && BeyonderUtil.getSequence(target) <= BeyonderUtil.getSequence(livingEntity);
-                        if (!canResist && BeyonderUtil.isCloseSequence(livingEntity, target)) {
-                            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.MONSTERREBOOT.get());
-                            if (livingEntity.getPersistentData().getInt("luckDeprivation") == 0 && (target.getPersistentData().getDouble("luck") >= 1 || beneficialEffectCount >= 1)) {
-                                depriveLuck(target, livingEntity);
-                                tag.putInt("luckDeprivation", 100);
-                                if (livingEntity instanceof Player player) {
-                                    player.sendSystemMessage(Component.literal("You deprived " + target.getName().getString() + " off all their luck and beneficial effects.").withStyle(ChatFormatting.GREEN));
-                                }
+                    }
+                }
+                if (bestTarget != null) {
+                    LivingEntity target = bestTarget;
+                    int beneficialEffectCount = 0;
+                    for (MobEffectInstance effectInstance : target.getActiveEffects()) {
+                        MobEffect effect = effectInstance.getEffect();
+                        if (effect.isBeneficial()) {
+                            beneficialEffectCount++;
+                        }
+                    }
+                    boolean canResist = BeyonderUtil.currentPathwayMatchesNoException(livingEntity, BeyonderClassInit.MONSTER.get()) && BeyonderUtil.getSequence(target) <= BeyonderUtil.getSequence(livingEntity);
+                    if (!canResist) {
+                        int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.MONSTERREBOOT.get());
+                        if (BeyonderUtil.getSequence(livingEntity) <= 5 && livingEntity.getPersistentData().getInt("luckDeprivation") == 0 && (target.getPersistentData().getDouble("luck") >= 1 || beneficialEffectCount >= 1)) {
+                            depriveLuck(target, livingEntity);
+                            tag.putInt("luckDeprivation", 100);
+                            if (livingEntity instanceof Player player) {
+                                player.sendSystemMessage(Component.literal("You deprived " + target.getName().getString() + " off all their luck and beneficial effects.").withStyle(ChatFormatting.GREEN));
                             }
-                            if (livingEntity.getPersistentData().getInt("luckDenial") == 0) {
-                                luckDenial(target, livingEntity);
-                                tag.putInt("luckDenial", 200);
-                                if (livingEntity instanceof Player player) {
-                                    player.sendSystemMessage(Component.literal("You denied " + target.getName().getString() + " from receiving luck for " + +(int) ((damage * 27) / 20) + " seconds " + "and receiving beneficial effects for " + +(int) ((damage * 27) / 4) + " seconds").withStyle(ChatFormatting.YELLOW).withStyle(ChatFormatting.BOLD));
-                                }
+                        }
+                        if (livingEntity.getPersistentData().getInt("luckDenial") == 0 && BeyonderUtil.getSequence(livingEntity) <= 4) {
+                            luckDenial(target, livingEntity);
+                            tag.putInt("luckDenial", 200);
+                            if (livingEntity instanceof Player player) {
+                                player.sendSystemMessage(Component.literal("You denied " + target.getName().getString() + " from receiving luck for " + +(int) ((damage * 27) / 20) + " seconds " + "and receiving beneficial effects for " + +(int) ((damage * 27) / 4) + " seconds").withStyle(ChatFormatting.YELLOW).withStyle(ChatFormatting.BOLD));
                             }
-                            if (livingEntity.getPersistentData().getInt("misfortuneRedirection") == 0) {
-                                misfortuneRedirection(target, livingEntity);
-                                tag.putInt("misfortuneRedirection", 200);
-                                if (livingEntity instanceof Player player) {
-                                    player.sendSystemMessage(Component.literal("You directed all misfortune of you and entities around you to " + target.getName().getString()).withStyle(ChatFormatting.RED));
-                                }
+                        }
+                        if (livingEntity.getPersistentData().getInt("misfortuneRedirection") == 0 && BeyonderUtil.getSequence(livingEntity) <= 3) {
+                            misfortuneRedirection(target, livingEntity);
+                            tag.putInt("misfortuneRedirection", 200);
+                            if (livingEntity instanceof Player player) {
+                                player.sendSystemMessage(Component.literal("You directed all misfortune of you and entities around you to " + target.getName().getString()).withStyle(ChatFormatting.RED));
                             }
                         }
                     }
@@ -880,12 +898,17 @@ public class MonsterClass implements BeyonderClass {
             double pLuck = pTag.getDouble("luck");
             tag.putDouble("luck", luck + pLuck);
             pTag.putDouble("luck", 0);
+            List<MobEffect> effectsToRemove = new ArrayList<>();
             for (MobEffectInstance effectInstance : interactionTarget.getActiveEffects()) {
                 MobEffect effect = effectInstance.getEffect();
                 if (effect.isBeneficial()) {
-                    BeyonderUtil.applyMobEffect(player, effect, effectInstance.getDuration(), effectInstance.getAmplifier(), effectInstance.isAmbient(), effectInstance.isVisible());
-                    interactionTarget.removeEffect(effect);
+                    BeyonderUtil.applyMobEffect(player, effect, effectInstance.getDuration(),
+                            effectInstance.getAmplifier(), effectInstance.isAmbient(), effectInstance.isVisible());
+                    effectsToRemove.add(effect);
                 }
+            }
+            for (MobEffect effect : effectsToRemove) {
+                interactionTarget.removeEffect(effect);
             }
         }
     }
@@ -915,301 +938,301 @@ public class MonsterClass implements BeyonderClass {
     }
 
     public static void showMonsterParticles(LivingEntity livingEntity) {
-            if (livingEntity instanceof ServerPlayer serverPlayer) {
-                    for (LivingEntity entities : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(50))) {
-                        if (entities != serverPlayer) {
-                            CompoundTag tag = entities.getPersistentData();
-                            int cantUseAbility = tag.getInt("cantUseAbility");
-                            int meteor = tag.getInt("luckMeteor");
-                            int lotmLightning = tag.getInt("luckLightningLOTM");
-                            int paralysis = tag.getInt("luckParalysis");
-                            int unequipArmor = tag.getInt("luckUnequipArmor");
-                            int wardenSpawn = tag.getInt("luckWarden");
-                            int mcLightning = tag.getInt("luckLightningMC");
-                            int poison = tag.getInt("luckPoison");
-                            int tornadoInt = tag.getInt("luckTornado");
-                            int stone = tag.getInt("luckStone");
-                            int doubleDamage = tag.getInt("luckDoubleDamage");
-                            int calamityMeteor = tag.getInt("calamityMeteor");
-                            int calamityLightningStorm = tag.getInt("calamityLightningStorm");
-                            int calamityLightningBolt = tag.getInt("calamityLightningBolt");
-                            int calamityGroundTremor = tag.getInt("calamityGroundTremor");
-                            int calamityGaze = tag.getInt("calamityGaze");
-                            int calamityUndeadArmy = tag.getInt("calamityUndeadArmy");
-                            int calamityBabyZombie = tag.getInt("calamityBabyZombie");
-                            int calamityWindArmorRemoval = tag.getInt("calamityWindArmorRemoval");
-                            int calamityBreeze = tag.getInt("calamityBreeze");
-                            int calamityWave = tag.getInt("calamityWave");
-                            int calamityExplosion = tag.getInt("calamityExplosion");
-                            int calamityTornado = tag.getInt("calamityTornado");
-                            int ignoreDamage = tag.getInt("luckIgnoreDamage");
-                            int diamonds = tag.getInt("luckDiamonds");
-                            int regeneration = tag.getInt("luckRegeneration");
-                            int moveProjectiles = tag.getInt("windMovingProjectilesCounter");
-                            int halveDamage = tag.getInt("luckHalveDamage");
-                            int ignoreMobs = tag.getInt("luckIgnoreMobs");
-                            int luckAttackerPoisoned = tag.getInt("luckAttackerPoisoned");
-                            if (cantUseAbility >= 1) {
-                                for (int i = 0; i < cantUseAbility; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.CANT_USE_ABILITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (meteor >= 1) {
-                                int particleCount = Math.max(1, (int) 20 - (meteor / 2));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.METEOR_CALAMITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (lotmLightning >= 1) {
-                                int particleCount = Math.max(1, (int) 15 - (lotmLightning));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.LOTM_LIGHTNING_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (paralysis >= 1) {
-                                int particleCount = Math.max(1, (int) 15 - (paralysis));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.TRIP_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (unequipArmor >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (unequipArmor));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.WIND_UNEQUIP_ARMOR_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (wardenSpawn >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (wardenSpawn / 1.5));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.WARDEN_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (mcLightning >= 1) {
-                                for (int i = 0; i < mcLightning; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.MC_LIGHTNING_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (poison >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (poison / 0.75));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.POISON_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (tornadoInt >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (tornadoInt * 0.75));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.TORNADO_CALAMITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (stone >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (tornadoInt / 0.5));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.FALLING_STONE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (doubleDamage >= 1) {
-                                for (int i = 0; i < doubleDamage; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.DOUBLE_DAMAGE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityMeteor >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (calamityMeteor / 3.5));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.METEOR_CALAMITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityLightningStorm >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (calamityLightningStorm / 2.5));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.LIGHTNING_STORM_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityLightningBolt >= 1) {
-                                int particleCount = Math.max(1, (int) 20 - (calamityLightningBolt * 2));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.LOTM_LIGHTNING_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityGroundTremor >= 1) {
-                                int particleCount = Math.max(1, (int) 20 - (calamityGroundTremor / 2));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.GROUND_TREMOR_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityGaze >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (calamityGaze / 2.5));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.GOO_GAZE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityUndeadArmy >= 1) {
-                                int particleCount = Math.max(1, (int) 20 - (calamityUndeadArmy));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.UNDEAD_ARMY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityBabyZombie >= 1) {
-                                int particleCount = Math.max(1, (int) 20 - (calamityBabyZombie));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.BABY_ZOMBIE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityWindArmorRemoval >= 1) {
-                                int particleCount = Math.max(1, (int) 20 - (calamityWindArmorRemoval / 2));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.WIND_UNEQUIP_ARMOR_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityBreeze >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (calamityBreeze / 1.25));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.BREEZE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityWave >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (calamityWave / 1.25));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.HEAT_WAVE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityExplosion >= 1) {
-                                int particleCount = Math.max(1, (int) 20 - (calamityExplosion / 3));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.EXPLOSION_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (calamityTornado >= 1) {
-                                int particleCount = (int) Math.max(1, (int) 20 - (calamityTornado / 3.5));
-                                for (int i = 0; i < particleCount; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.TORNADO_CALAMITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (ignoreDamage >= 1) {
-                                for (int i = 0; i < ignoreDamage; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.IGNORE_DAMAGE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (diamonds >= 1) {
-                                for (int i = 0; i < diamonds; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.DIAMOND_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (regeneration >= 1) {
-                                for (int i = 0; i < regeneration; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.REGENERATION_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (moveProjectiles >= 1) {
-                                for (int i = 0; i < moveProjectiles; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.WIND_MOVE_PROJECTILES_PARTICLES.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (halveDamage >= 1) {
-                                for (int i = 0; i < halveDamage; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.HALF_DAMAGE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (ignoreMobs >= 1) {
-                                for (int i = 0; i < ignoreMobs; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.IGNORE_MOBS_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
-                            if (luckAttackerPoisoned >= 1) {
-                                for (int i = 0; i < luckAttackerPoisoned; i++) {
-                                    double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
-                                    double offsetY = entities.getY() + Math.random();
-                                    double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
-                                    LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.ATTACKER_POISONED_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
-                                }
-                            }
+        if (livingEntity instanceof ServerPlayer serverPlayer) {
+            for (LivingEntity entities : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(50))) {
+                if (entities != serverPlayer) {
+                    CompoundTag tag = entities.getPersistentData();
+                    int cantUseAbility = tag.getInt("cantUseAbility");
+                    int meteor = tag.getInt("luckMeteor");
+                    int lotmLightning = tag.getInt("luckLightningLOTM");
+                    int paralysis = tag.getInt("luckParalysis");
+                    int unequipArmor = tag.getInt("luckUnequipArmor");
+                    int wardenSpawn = tag.getInt("luckWarden");
+                    int mcLightning = tag.getInt("luckLightningMC");
+                    int poison = tag.getInt("luckPoison");
+                    int tornadoInt = tag.getInt("luckTornado");
+                    int stone = tag.getInt("luckStone");
+                    int doubleDamage = tag.getInt("luckDoubleDamage");
+                    int calamityMeteor = tag.getInt("calamityMeteor");
+                    int calamityLightningStorm = tag.getInt("calamityLightningStorm");
+                    int calamityLightningBolt = tag.getInt("calamityLightningBolt");
+                    int calamityGroundTremor = tag.getInt("calamityGroundTremor");
+                    int calamityGaze = tag.getInt("calamityGaze");
+                    int calamityUndeadArmy = tag.getInt("calamityUndeadArmy");
+                    int calamityBabyZombie = tag.getInt("calamityBabyZombie");
+                    int calamityWindArmorRemoval = tag.getInt("calamityWindArmorRemoval");
+                    int calamityBreeze = tag.getInt("calamityBreeze");
+                    int calamityWave = tag.getInt("calamityWave");
+                    int calamityExplosion = tag.getInt("calamityExplosion");
+                    int calamityTornado = tag.getInt("calamityTornado");
+                    int ignoreDamage = tag.getInt("luckIgnoreDamage");
+                    int diamonds = tag.getInt("luckDiamonds");
+                    int regeneration = tag.getInt("luckRegeneration");
+                    int moveProjectiles = tag.getInt("windMovingProjectilesCounter");
+                    int halveDamage = tag.getInt("luckHalveDamage");
+                    int ignoreMobs = tag.getInt("luckIgnoreMobs");
+                    int luckAttackerPoisoned = tag.getInt("luckAttackerPoisoned");
+                    if (cantUseAbility >= 1) {
+                        for (int i = 0; i < cantUseAbility; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.CANT_USE_ABILITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
                     }
+                    if (meteor >= 1) {
+                        int particleCount = Math.max(1, (int) 20 - (meteor / 2));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.METEOR_CALAMITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (lotmLightning >= 1) {
+                        int particleCount = Math.max(1, (int) 15 - (lotmLightning));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.LOTM_LIGHTNING_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (paralysis >= 1) {
+                        int particleCount = Math.max(1, (int) 15 - (paralysis));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.TRIP_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (unequipArmor >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (unequipArmor));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.WIND_UNEQUIP_ARMOR_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (wardenSpawn >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (wardenSpawn / 1.5));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.WARDEN_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (mcLightning >= 1) {
+                        for (int i = 0; i < mcLightning; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.MC_LIGHTNING_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (poison >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (poison / 0.75));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.POISON_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (tornadoInt >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (tornadoInt * 0.75));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.TORNADO_CALAMITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (stone >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (tornadoInt / 0.5));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.FALLING_STONE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (doubleDamage >= 1) {
+                        for (int i = 0; i < doubleDamage; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.DOUBLE_DAMAGE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityMeteor >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (calamityMeteor / 3.5));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.METEOR_CALAMITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityLightningStorm >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (calamityLightningStorm / 2.5));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.LIGHTNING_STORM_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityLightningBolt >= 1) {
+                        int particleCount = Math.max(1, (int) 20 - (calamityLightningBolt * 2));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.LOTM_LIGHTNING_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityGroundTremor >= 1) {
+                        int particleCount = Math.max(1, (int) 20 - (calamityGroundTremor / 2));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.GROUND_TREMOR_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityGaze >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (calamityGaze / 2.5));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.GOO_GAZE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityUndeadArmy >= 1) {
+                        int particleCount = Math.max(1, (int) 20 - (calamityUndeadArmy));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.UNDEAD_ARMY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityBabyZombie >= 1) {
+                        int particleCount = Math.max(1, (int) 20 - (calamityBabyZombie));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.BABY_ZOMBIE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityWindArmorRemoval >= 1) {
+                        int particleCount = Math.max(1, (int) 20 - (calamityWindArmorRemoval / 2));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.WIND_UNEQUIP_ARMOR_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityBreeze >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (calamityBreeze / 1.25));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.BREEZE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityWave >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (calamityWave / 1.25));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.HEAT_WAVE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityExplosion >= 1) {
+                        int particleCount = Math.max(1, (int) 20 - (calamityExplosion / 3));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.EXPLOSION_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (calamityTornado >= 1) {
+                        int particleCount = (int) Math.max(1, (int) 20 - (calamityTornado / 3.5));
+                        for (int i = 0; i < particleCount; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.TORNADO_CALAMITY_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (ignoreDamage >= 1) {
+                        for (int i = 0; i < ignoreDamage; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.IGNORE_DAMAGE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (diamonds >= 1) {
+                        for (int i = 0; i < diamonds; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.DIAMOND_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (regeneration >= 1) {
+                        for (int i = 0; i < regeneration; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.REGENERATION_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (moveProjectiles >= 1) {
+                        for (int i = 0; i < moveProjectiles; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.WIND_MOVE_PROJECTILES_PARTICLES.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (halveDamage >= 1) {
+                        for (int i = 0; i < halveDamage; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.HALF_DAMAGE_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (ignoreMobs >= 1) {
+                        for (int i = 0; i < ignoreMobs; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.IGNORE_MOBS_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                    if (luckAttackerPoisoned >= 1) {
+                        for (int i = 0; i < luckAttackerPoisoned; i++) {
+                            double offsetX = entities.getX() + (Math.random() - 0.5) * 2;
+                            double offsetY = entities.getY() + Math.random();
+                            double offsetZ = entities.getZ() + (Math.random() - 0.5) * 2;
+                            LOTMNetworkHandler.sendToPlayer(new SendParticleS2C(ParticleInit.ATTACKER_POISONED_PARTICLE.get(), offsetX, offsetY, offsetZ, 0, 0, 0), serverPlayer);
+                        }
+                    }
+                }
             }
         }
     }

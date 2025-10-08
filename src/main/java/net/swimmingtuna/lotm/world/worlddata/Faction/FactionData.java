@@ -1,10 +1,12 @@
 package net.swimmingtuna.lotm.world.worlddata.Faction;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -198,6 +200,17 @@ public class FactionData extends SavedData {
         return true;
     }
 
+    public boolean setHeadquarters(String factionName, ChunkPos chunkPos, ResourceKey<Level> dimension) {
+        Faction faction = factions.get(factionName);
+        if (faction == null) {
+            return false;
+        }
+
+        faction.setHeadquarters(new HeadquartersLocation(chunkPos.x, chunkPos.z, dimension));
+        setDirty();
+        return true;
+    }
+
     public boolean disbandFaction(String name, UUID player) {
         Faction faction = factions.get(name);
         if (faction == null || !faction.getLeader().equals(player)) {
@@ -340,14 +353,50 @@ public class FactionData extends SavedData {
         }
 
         ChunkClaimKey key = new ChunkClaimKey(chunkPos.x, chunkPos.z, dimension);
-        if (claimedChunks.containsKey(key)) {
-            return false; // Chunk already claimed
+        String existingClaim = claimedChunks.get(key);
+
+        if (existingClaim != null) {
+            // Check if chunk is exposed before allowing claim
+            if (isChunkFullySurrounded(chunkPos.x, chunkPos.z, dimension, existingClaim)) {
+                return false; // Cannot claim fully surrounded chunks
+            }
+
+            // Check if this chunk is a headquarters of another faction
+            Faction targetFaction = factions.get(existingClaim);
+            if (targetFaction != null && targetFaction.getHeadquarters() != null) {
+                HeadquartersLocation hq = targetFaction.getHeadquarters();
+
+                // If claiming the headquarters chunk, transfer all claims
+                if (hq.chunkX == chunkPos.x && hq.chunkZ == chunkPos.z && hq.dimension.equals(dimension)) {
+                    transferAllClaims(existingClaim, factionName);
+                    targetFaction.setHeadquarters(null); // Remove their headquarters
+                    setDirty();
+                    return true;
+                }
+            }
+            return false; // Chunk already claimed and not a headquarters
         }
 
         claimedChunks.put(key, factionName);
         setDirty();
         return true;
     }
+
+    private int transferAllClaims(String fromFaction, String toFaction) {
+        List<ChunkClaimKey> toTransfer = new ArrayList<>();
+        for (Map.Entry<ChunkClaimKey, String> entry : claimedChunks.entrySet()) {
+            if (entry.getValue().equals(fromFaction)) {
+                toTransfer.add(entry.getKey());
+            }
+        }
+        for (ChunkClaimKey key : toTransfer) {
+            claimedChunks.put(key, toFaction);
+        }
+
+        return toTransfer.size();
+    }
+
+
 
     public boolean unclaimChunk(ChunkPos chunkPos, ResourceKey<Level> dimension, UUID player) {
         String factionName = playerFactions.get(player);
@@ -435,20 +484,33 @@ public class FactionData extends SavedData {
         }
     }
 
+
+
     public static class Faction {
         private final String name;
         private UUID leader;
         private final Map<UUID, FactionRank> members; // Includes all members with their ranks
         private int power; // Faction power
         private long lastPowerUpdate; // Timestamp of last power update
+        private HeadquartersLocation headquarters;
+
 
         public Faction(String name, UUID leader) {
+            this.headquarters = null;
             this.name = name;
             this.leader = leader;
             this.members = new HashMap<>();
             this.members.put(leader, FactionRank.LEADER);
             this.power = 0; // Start with 0 power
             this.lastPowerUpdate = System.currentTimeMillis();
+        }
+
+        public void setHeadquarters(HeadquartersLocation location) {
+            this.headquarters = location;
+        }
+
+        public HeadquartersLocation getHeadquarters() {
+            return headquarters;
         }
 
         public void addMember(UUID player, FactionRank rank) {
@@ -553,6 +615,10 @@ public class FactionData extends SavedData {
             }
             nbt.put("members", membersNbt);
 
+            if (headquarters != null) {
+                nbt.put("headquarters", headquarters.toNBT());
+            }
+
             return nbt;
         }
 
@@ -561,21 +627,57 @@ public class FactionData extends SavedData {
             UUID leader = UUID.fromString(nbt.getString("leader"));
             Faction faction = new Faction(name, leader);
 
-            // Load power data
             faction.power = nbt.getInt("power");
             faction.lastPowerUpdate = nbt.getLong("lastPowerUpdate");
 
-            // Clear the auto-added leader to rebuild from NBT
-            faction.members.clear();
-
             CompoundTag membersNbt = nbt.getCompound("members");
+            faction.members.clear();
             for (String uuidString : membersNbt.getAllKeys()) {
-                UUID member = UUID.fromString(uuidString);
+                UUID memberUuid = UUID.fromString(uuidString);
                 FactionRank rank = FactionRank.valueOf(membersNbt.getString(uuidString));
-                faction.members.put(member, rank);
+                faction.members.put(memberUuid, rank);
+            }
+
+            // Load headquarters
+            if (nbt.contains("headquarters")) {
+                faction.headquarters = HeadquartersLocation.fromNBT(nbt.getCompound("headquarters"));
             }
 
             return faction;
+        }
+    }
+
+
+
+    public static class HeadquartersLocation {
+        public final int chunkX;
+        public final int chunkZ;
+        public final ResourceKey<Level> dimension;
+
+        public HeadquartersLocation(int chunkX, int chunkZ, ResourceKey<Level> dimension) {
+            this.chunkX = chunkX;
+            this.chunkZ = chunkZ;
+            this.dimension = dimension;
+        }
+
+        public ChunkClaimKey toChunkClaimKey() {
+            return new ChunkClaimKey(chunkX, chunkZ, dimension);
+        }
+
+        public CompoundTag toNBT() {
+            CompoundTag nbt = new CompoundTag();
+            nbt.putInt("chunkX", chunkX);
+            nbt.putInt("chunkZ", chunkZ);
+            nbt.putString("dimension", dimension.location().toString());
+            return nbt;
+        }
+
+        public static HeadquartersLocation fromNBT(CompoundTag nbt) {
+            int chunkX = nbt.getInt("chunkX");
+            int chunkZ = nbt.getInt("chunkZ");
+            ResourceLocation dimLocation = new ResourceLocation(nbt.getString("dimension"));
+            ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dimLocation);
+            return new HeadquartersLocation(chunkX, chunkZ, dimension);
         }
     }
 
@@ -750,19 +852,42 @@ public class FactionData extends SavedData {
         if (playerRank == FactionRank.MEMBER) {
             return new ClaimResult(false, 0, 0, "Only officers and above can claim chunks");
         }
+
         int startX = centerChunk.x - (radius - 1);
         int endX = centerChunk.x + (radius - 1);
         int startZ = centerChunk.z - (radius - 1);
         int endZ = centerChunk.z + (radius - 1);
+
         List<ChunkClaimKey> chunksToCheck = new ArrayList<>();
         List<ChunkClaimKey> alreadyClaimed = new ArrayList<>();
+        List<String> conqueredFactions = new ArrayList<>();
+
         for (int x = startX; x <= endX; x++) {
             for (int z = startZ; z <= endZ; z++) {
                 ChunkClaimKey key = new ChunkClaimKey(x, z, dimension);
                 if (claimedChunks.containsKey(key)) {
                     String existingOwner = claimedChunks.get(key);
                     if (!existingOwner.equals(factionName)) {
-                        alreadyClaimed.add(key);
+                        // Check if this chunk is exposed (not surrounded on all sides)
+                        if (!isChunkFullySurrounded(x, z, dimension, existingOwner)) {
+                            // Check if this is a headquarters chunk
+                            Faction targetFaction = factions.get(existingOwner);
+                            if (targetFaction != null && targetFaction.getHeadquarters() != null) {
+                                HeadquartersLocation hq = targetFaction.getHeadquarters();
+
+                                // If this chunk is their headquarters, mark for conquest
+                                if (hq.chunkX == x && hq.chunkZ == z && hq.dimension.equals(dimension)) {
+                                    if (!conqueredFactions.contains(existingOwner)) {
+                                        conqueredFactions.add(existingOwner);
+                                    }
+                                    continue; // Will be handled in conquest phase
+                                }
+                            }
+                            alreadyClaimed.add(key);
+                        } else {
+                            // Chunk is fully surrounded, cannot be claimed
+                            return new ClaimResult(false, 0, 0, "Cannot claim chunks that are fully surrounded by the same faction");
+                        }
                     } else {
                         // Already claimed by same faction, skip
                         continue;
@@ -773,16 +898,34 @@ public class FactionData extends SavedData {
             }
         }
 
+        // If there are non-HQ chunks claimed by others, fail
         if (!alreadyClaimed.isEmpty()) {
             return new ClaimResult(false, 0, alreadyClaimed.size(), "Some chunks are already claimed by other factions");
         }
+
         int CLAIM_POWER_COST = 4;
         int totalChunks = chunksToCheck.size();
         int powerCost = totalChunks * CLAIM_POWER_COST;
+
         if (faction.getPower() < powerCost) {
             return new ClaimResult(false, 0, 0, "Not enough faction power");
         }
 
+        // Handle conquests first
+        int totalConquered = 0;
+        for (String conqueredFactionName : conqueredFactions) {
+            Faction conqueredFaction = factions.get(conqueredFactionName);
+            if (conqueredFaction != null) {
+                // Transfer all claims
+                int transferred = transferAllClaims(conqueredFactionName, factionName);
+                totalConquered += transferred;
+
+                // Remove their headquarters
+                conqueredFaction.setHeadquarters(null);
+            }
+        }
+
+        // Claim unclaimed chunks
         int successfulClaims = 0;
         for (ChunkClaimKey key : chunksToCheck) {
             claimedChunks.put(key, factionName);
@@ -792,7 +935,38 @@ public class FactionData extends SavedData {
         faction.spendPower(powerCost);
 
         setDirty();
-        return new ClaimResult(true, successfulClaims, 0, "Successfully claimed chunks");
+
+        // Build result message
+        String message;
+        if (totalConquered > 0 && successfulClaims > 0) {
+            message = "Successfully claimed " + successfulClaims + " chunks and conquered " +
+                    conqueredFactions.size() + " faction(s), gaining " + totalConquered + " additional chunks";
+        } else if (totalConquered > 0) {
+            message = "Conquered " + conqueredFactions.size() + " faction(s), gaining " + totalConquered + " chunks";
+        } else {
+            message = "Successfully claimed " + successfulClaims + " chunks";
+        }
+
+        return new ClaimResult(true, successfulClaims + totalConquered, 0, message);
+    }
+
+    private boolean isChunkFullySurrounded(int chunkX, int chunkZ, ResourceKey<Level> dimension, String factionName) {
+        // Check all 4 cardinal directions (N, S, E, W)
+        ChunkClaimKey north = new ChunkClaimKey(chunkX, chunkZ - 1, dimension);
+        ChunkClaimKey south = new ChunkClaimKey(chunkX, chunkZ + 1, dimension);
+        ChunkClaimKey east = new ChunkClaimKey(chunkX + 1, chunkZ, dimension);
+        ChunkClaimKey west = new ChunkClaimKey(chunkX - 1, chunkZ, dimension);
+
+        String northOwner = claimedChunks.get(north);
+        String southOwner = claimedChunks.get(south);
+        String eastOwner = claimedChunks.get(east);
+        String westOwner = claimedChunks.get(west);
+
+        // Chunk is fully surrounded if all 4 sides are owned by the same faction
+        return factionName.equals(northOwner) &&
+                factionName.equals(southOwner) &&
+                factionName.equals(eastOwner) &&
+                factionName.equals(westOwner);
     }
 
     /**

@@ -9,7 +9,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
@@ -22,10 +26,12 @@ import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
+import net.swimmingtuna.lotm.util.ModArmorMaterials;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.DawnWeaponry.hasFullDawnArmor;
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.DawnWeaponry.hasFullSilverArmor;
@@ -67,7 +73,7 @@ public class DawnArmory extends SimpleAbilityItem {
                 }
                 livingEntity.setItemSlot(EquipmentSlot.HEAD, createEnchantedArmor(ItemInit.DAWN_HELMET.get().getDefaultInstance()));
                 livingEntity.setItemSlot(EquipmentSlot.CHEST, createEnchantedArmor(ItemInit.DAWN_CHESTPLATE.get().getDefaultInstance()));
-                livingEntity.setItemSlot(EquipmentSlot.LEGS,  createEnchantedArmor(ItemInit.DAWN_LEGGINGS.get().getDefaultInstance()));
+                livingEntity.setItemSlot(EquipmentSlot.LEGS, createEnchantedArmor(ItemInit.DAWN_LEGGINGS.get().getDefaultInstance()));
                 livingEntity.setItemSlot(EquipmentSlot.FEET, createEnchantedArmor(ItemInit.DAWN_BOOTS.get().getDefaultInstance()));
                 armorData.put("dawnArmorItems", armorItems);
                 persistentData.put("dawnStoredArmorData", armorData);
@@ -137,13 +143,112 @@ public class DawnArmory extends SimpleAbilityItem {
         }
     }
 
+    private static final UUID HELMET_ARMOR_UUID = UUID.fromString("8e6032c1-8efc-4b95-a8ce-7f1a8fa20330");
+    private static final UUID CHESTPLATE_ARMOR_UUID = UUID.fromString("57804ffb-9936-4bd4-9e6b-005f597c61b2");
+    private static final UUID LEGGINGS_ARMOR_UUID = UUID.fromString("a1b8630b-b280-4ce5-bea8-823098d8319e");
+    private static final UUID BOOTS_ARMOR_UUID = UUID.fromString("c677548f-915e-4103-a8dc-893590bcb46d");
+
+    private static final UUID HELMET_TOUGHNESS_UUID = UUID.fromString("e5f6a7b8-c9d0-1234-ef12-345678901234");
+    private static final UUID CHESTPLATE_TOUGHNESS_UUID = UUID.fromString("f6a7b8c9-d0e1-2345-f123-456789012345");
+    private static final UUID LEGGINGS_TOUGHNESS_UUID = UUID.fromString("a7b8c9d0-e1f2-3456-1234-567890123456");
+    private static final UUID BOOTS_TOUGHNESS_UUID = UUID.fromString("b8c9d0e1-f2a3-4567-2345-678901234567");
+
+    private static void updateDawnArmorAttributes(LivingEntity entity) {
+        int sequence = BeyonderUtil.getSequence(entity);
+
+        // Remove old modifiers
+        removeDawnArmorAttributes(entity);
+
+        // Apply new modifiers based on current sequence
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() == EquipmentSlot.Type.ARMOR) {
+                ItemStack armorPiece = entity.getItemBySlot(slot);
+                if (armorPiece.getItem() instanceof ArmorItem armorItem) {
+                    if (armorItem.getMaterial() == ModArmorMaterials.DAWN) {
+                        // Apply armor bonus
+                        int armorBonus = ModArmorMaterials.getDawnArmorBonus(armorItem.getType(), sequence);
+                        if (armorBonus > 0) {
+                            UUID armorModifierUUID = getArmorUUIDForSlot(slot);
+                            AttributeModifier armorModifier = new AttributeModifier(
+                                    armorModifierUUID,
+                                    "Dawn Armor Bonus",
+                                    armorBonus,
+                                    AttributeModifier.Operation.ADDITION
+                            );
+                            AttributeInstance armorAttribute = entity.getAttribute(Attributes.ARMOR);
+                            if (armorAttribute != null) {
+                                armorAttribute.addTransientModifier(armorModifier);
+                            }
+                        }
+
+                        // Apply toughness bonus
+                        float toughnessBonus = ModArmorMaterials.getDawnToughnessBonus(sequence);
+                        if (toughnessBonus > 0) {
+                            UUID toughnessModifierUUID = getToughnessUUIDForSlot(slot);
+                            AttributeModifier toughnessModifier = new AttributeModifier(
+                                    toughnessModifierUUID,
+                                    "Dawn Toughness Bonus",
+                                    toughnessBonus,
+                                    AttributeModifier.Operation.ADDITION
+                            );
+                            AttributeInstance toughnessAttribute = entity.getAttribute(Attributes.ARMOR_TOUGHNESS);
+                            if (toughnessAttribute != null) {
+                                toughnessAttribute.addTransientModifier(toughnessModifier);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public static void removeDawnArmorAttributes(LivingEntity entity) {
+        AttributeInstance armorAttribute = entity.getAttribute(Attributes.ARMOR);
+        if (armorAttribute != null) {
+            armorAttribute.removeModifier(HELMET_ARMOR_UUID);
+            armorAttribute.removeModifier(CHESTPLATE_ARMOR_UUID);
+            armorAttribute.removeModifier(LEGGINGS_ARMOR_UUID);
+            armorAttribute.removeModifier(BOOTS_ARMOR_UUID);
+        }
+        AttributeInstance toughnessAttribute = entity.getAttribute(Attributes.ARMOR_TOUGHNESS);
+        if (toughnessAttribute != null) {
+            toughnessAttribute.removeModifier(HELMET_TOUGHNESS_UUID);
+            toughnessAttribute.removeModifier(CHESTPLATE_TOUGHNESS_UUID);
+            toughnessAttribute.removeModifier(LEGGINGS_TOUGHNESS_UUID);
+            toughnessAttribute.removeModifier(BOOTS_TOUGHNESS_UUID);
+        }
+    }
+
+    private static UUID getArmorUUIDForSlot(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> HELMET_ARMOR_UUID;
+            case CHEST -> CHESTPLATE_ARMOR_UUID;
+            case LEGS -> LEGGINGS_ARMOR_UUID;
+            case FEET -> BOOTS_ARMOR_UUID;
+            default -> throw new IllegalArgumentException("Invalid armor slot: " + slot);
+        };
+    }
+
+    private static UUID getToughnessUUIDForSlot(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> HELMET_TOUGHNESS_UUID;
+            case CHEST -> CHESTPLATE_TOUGHNESS_UUID;
+            case LEGS -> LEGGINGS_TOUGHNESS_UUID;
+            case FEET -> BOOTS_TOUGHNESS_UUID;
+            default -> throw new IllegalArgumentException("Invalid armor slot: " + slot);
+        };
+    }
+
     public static void dawnArmorTickEvent(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.tickCount % 20 == 0 && !entity.level().isClientSide() && (BeyonderUtil.currentPathwayAndSequenceMatches(entity, BeyonderClassInit.WARRIOR.get(), 6))) {
+        if (entity.tickCount % 20 == 0 && !entity.level().isClientSide() &&
+                (BeyonderUtil.currentPathwayAndSequenceMatches(entity, BeyonderClassInit.WARRIOR.get(), 6))) {
             if (hasFullDawnArmor(entity)) {
                 BeyonderUtil.useSpirituality(entity, 40 - (BeyonderUtil.getSequence(entity) * 3));
+                updateDawnArmorAttributes(entity);
             } else {
                 restoreArmor(entity);
+                removeDawnArmorAttributes(entity);
                 EventManager.removeFromRegularLoop(entity, EFunctions.DAWN_ARMOR_TICK.get());
             }
         }
@@ -176,8 +281,7 @@ public class DawnArmory extends SimpleAbilityItem {
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         if (livingEntity.getPersistentData().getBoolean("dawnArmorOn") && BeyonderUtil.getSpirituality(livingEntity) <= 200) {
             return 90;
-        }
-        else if (!livingEntity.getPersistentData().getBoolean("dawnArmorOn") && target != null) {
+        } else if (!livingEntity.getPersistentData().getBoolean("dawnArmorOn") && target != null) {
             return 100;
         }
         if (hasFullSilverArmor(livingEntity)) {

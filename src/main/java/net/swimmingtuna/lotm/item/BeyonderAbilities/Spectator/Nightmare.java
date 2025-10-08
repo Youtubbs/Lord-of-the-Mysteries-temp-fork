@@ -130,7 +130,7 @@ public class Nightmare extends SimpleAbilityItem {
                     } else {
                         style = ChatFormatting.DARK_RED;
                     }
-                    if (sequence + 2 <= entitySequence) {
+                    if (BeyonderUtil.isCloseSequence(livingEntity, living)) {
                         livingEntity.sendSystemMessage(Component.literal(name + "'s nightmare value is " + tag.getInt("NightmareTimer") + " / 300").withStyle(style));
                     }
                 } else {

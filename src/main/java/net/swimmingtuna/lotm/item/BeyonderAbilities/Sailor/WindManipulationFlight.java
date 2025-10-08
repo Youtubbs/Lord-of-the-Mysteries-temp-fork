@@ -66,7 +66,7 @@ public class WindManipulationFlight extends LeftClickHandlerSkillP {
         if (!player.level().isClientSide() && player instanceof Player) {
             EventManager.addToRegularLoop(player, EFunctions.WIND_MANIPULATION_FLIGHT.get());
             player.getPersistentData().putBoolean("sailorFlight1", true);
-            BeyonderUtil.startFlying(player, 0.1f, 20);
+            BeyonderUtil.startFlying(player, 0.2f, 20);
         }
     }
     public static void toggleFlying(LivingEntity player) {
@@ -113,7 +113,7 @@ public class WindManipulationFlight extends LeftClickHandlerSkillP {
             if (livingEntity instanceof Player player && player.getAbilities().flying) {
                 BeyonderUtil.useSpirituality(player, 2);
             }
-            BeyonderUtil.startFlying(livingEntity, 0.1f, 10);
+            BeyonderUtil.startFlying(livingEntity, 0.2f, 10);
         }
         int flightCancel = tag.getInt("sailorFlightDamageCancel");
         if (flightCancel >= 1) {

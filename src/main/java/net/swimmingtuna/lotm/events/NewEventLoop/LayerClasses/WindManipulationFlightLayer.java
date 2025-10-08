@@ -24,7 +24,7 @@ public class WindManipulationFlightLayer implements IFunction {
             if (livingEntity instanceof Player player && player.getAbilities().flying) {
                 BeyonderUtil.useSpirituality(player, 2);
             }
-            BeyonderUtil.startFlying(livingEntity, 0.1f, 10);
+            BeyonderUtil.startFlying(livingEntity, 0.2f, 10);
         }
         if (flight >= 1) {
             tag.putInt("sailorFlight", flight + 1);

@@ -37,6 +37,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -88,12 +90,15 @@ import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.MisfortuneManipulati
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.ProbabilityManipulationWipe;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.DreamIntoReality;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.DawnArmory;
 import net.swimmingtuna.lotm.item.SealedArtifacts.DeathKnell;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.*;
 import net.swimmingtuna.lotm.util.AllyInformation.PlayerAllyData;
+import net.swimmingtuna.lotm.util.ClientData.ClientAngerData;
 import net.swimmingtuna.lotm.util.ClientData.ClientLeftclickCooldownData;
 import net.swimmingtuna.lotm.util.ClientData.ClientShouldntRenderHandData;
+import net.swimmingtuna.lotm.util.ClientData.ClientWormOfStarData;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickHandlerSkill;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickHandlerSkillP;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickHandlerSword;
@@ -112,6 +117,7 @@ import java.util.*;
 import java.util.function.Predicate;
 
 import static net.swimmingtuna.lotm.commands.BeyonderRecipeCommand.executeRecipeCommand;
+import static net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Sailor.SailorTickLayer.SPEED_UUID;
 import static net.swimmingtuna.lotm.init.DamageTypeInit.MENTAL_DAMAGE;
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.CycleOfFate.removeCycleEffect;
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.MentalPlague.applyEffectsAndDamage;
@@ -1485,7 +1491,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.RAGING_BLOWS.get(), applyAbilityStrengthened((15.0f - (sequence * 1.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.RAIN_EYES.get(), applyAbilityStrengthened((750.0f - (sequence * 75)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.ROAR.get(), applyAbilityStrengthened((15.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.SAILOR_LIGHTNING.get(), applyAbilityStrengthened((100.0f - (20 * sequence)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.SAILOR_LIGHTNING.get(), applyAbilityStrengthened((100.0f - (15 * sequence)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SAILOR_LIGHTNING_TRAVEL.get(), applyAbilityStrengthened((600.0f - (sequence * 225)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SAILORPROJECTILECTONROL.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SIREN_SONG_HARM.get(), applyAbilityStrengthened((150.0f - (sequence * 18)) / abilityWeakness, abilityStrengthened));
@@ -1944,32 +1950,32 @@ public class BeyonderUtil {
         executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_9_potion ingredients 2 mowziesmobs:sol_visage legendary_monsters:nature_crystal minecraft:gunpowder alexscaves:charred_remnant bosses_of_mass_destruction:soul_star");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_8_potion ingredients 2 legendary_monsters:crystal_of_sandstorm legendary_monsters:frozen_rune alexscaves:sweet_tooth minecraft:netherite_scrap mutantmonsters:mutant_skeleton_skull");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_7_potion ingredients 2 alexscaves:pure_darkness legendary_monsters:anchor_handle arphex:giant_spinneret macabre:mortis_essence faded_conquest_2:key_of_death");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_6_potion ingredients 2 cataclysm:monstrous_horn illageandspillage:spellbound_book minecraft:nether_star bosses_of_mass_destruction:void_thorn illageandspillage:bag_of_horrors");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_5_potion ingredients 2 soulsweapons:chaos_crown cataclysm:witherite_ingot arphex:crusher_claw arphex:void_geode_shard soulsweapons:darkin_blade");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_6_potion ingredients 2 illageandspillage:spellbound_book awakened_bosses:herobrine_nugget minecraft:nether_star bosses_of_mass_destruction:void_thorn illageandspillage:bag_of_horrors");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_5_potion ingredients 2 soulsweapons:chaos_crown cataclysm:monstrous_horn cataclysm:gauntlet_of_guard arphex:crusher_claw soulsweapons:darkin_blade");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_4_potion ingredients 2 macabre:gargamaw_heart cataclysm:ignitium_ingot legendary_monsters:air_rune alexscaves:immortal_embryo cataclysm:remnant_skull");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_3_potion ingredients 1 terramity:pocket_universe cataclysm:cursium_ingot arphex:void_geode");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_2_potion ingredients 1 terramity:music_sheet_of_the_legendary_super_sniffer soulsweapons:lord_soul_day_stalker minecraft:iron_ingot");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_2_potion ingredients 1 terramity:music_sheet_of_the_legendary_super_sniffer soulsweapons:lord_soul_night_prowler minecraft:iron_ingot");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:netherite_block");
 
         // Sailor Potions
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_9_potion ingredients 2 cataclysm:kobolediator_skull mowziesmobs:sol_visage aquamirae:fin arphex:roach_nymph arphex:fly_appendage");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_8_potion ingredients 2 faded_conquest_2:summon_blocknight alexsmobs:warped_muscle alexscaves:sweet_tooth minecraft:prismarine_shard mutantmonsters:endersoul_hand");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_7_potion ingredients 2 eeeabsmobs:heart_of_pagan mowziesmobs:ice_crystal aquamirae:abyssal_amethyst arphex:abyssal_shard faded_conquest_2:keyof_pestilence");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_6_potion ingredients 2 cataclysm:monstrous_horn illageandspillage:spellbound_book arphex:oversized_stinger illageandspillage:totem_of_banishment bosses_of_mass_destruction:void_thorn");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_5_potion ingredients 2 soulsweapons:essence_of_eventide aquamirae:frozen_key soulsweapons:darkin_blade arphex:void_geode_shard cataclysm:gauntlet_of_guard");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_4_potion ingredients 2 macabre:baal_heart alexscaves:tectonic_shard cataclysm:abyssal_egg alexscaves:immortal_embryo terramity:music_sheet_of_the_gnome_king");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_3_potion ingredients 1 soulsweapons:essence_of_luminescence arphex:void_geode cataclysm:essence_of_the_storm");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_2_potion ingredients 1 terramity:music_sheet_of_the_legendary_super_sniffer soulsweapons:lord_soul_night_prowler minecraft:lightning_rod");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_6_potion ingredients 2 legendary_monsters:chorus_crystal illageandspillage:spellbound_book arphex:oversized_stinger illageandspillage:totem_of_banishment bosses_of_mass_destruction:void_thorn");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_5_potion ingredients 2 soulsweapons:lord_soul_rose aquamirae:frozen_key soulsweapons:darkin_blade arphex:void_geode_shard cataclysm:monstrous_horn");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_4_potion ingredients 2 macabre:morphegor_heart alexscaves:tectonic_shard cataclysm:abyssal_egg alexscaves:immortal_embryo sleepy_hollows:lootbag");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_3_potion ingredients 1 born_in_chaos_v1:soulbane arphex:void_geode cataclysm:essence_of_the_storm");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_2_potion ingredients 1 terramity:music_sheet_of_the_legendary_super_sniffer soulsweapons:lord_soul_day_stalker minecraft:lightning_rod");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:diamond_block");
 
         // Spectator Potions
         executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_9_potion ingredients 2 cataclysm:kobolediator_skull legendary_monsters:dinosaur_bone born_in_chaos_v1:nightmare_claw macabre:eye arphex:venomous_appendage");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_8_potion ingredients 2 faded_conquest_2:stormclasher_katana alexscaves:heavy_bone born_in_chaos_v1:seedof_chaos born_in_chaos_v1:spider_mandible mutantmonsters:endersoul_hand");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_7_potion ingredients 2 deeperdarker:soul_crystal animatedmobsmod:ender_spectre bosses_of_mass_destruction:ancient_anima arphex:mangled_spider_flesh legendary_monsters:withered_bone");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_7_potion ingredients 2 legendary_monsters:anchor_handle animatedmobsmod:ender_spectre bosses_of_mass_destruction:ancient_anima arphex:mangled_spider_flesh legendary_monsters:withered_bone");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_6_potion ingredients 2 awakened_bosses:herobrine_nugget faded_conquest_2:war_claymore born_in_chaos_v1:lifestealer_bone minecraft:nether_star legendary_monsters:lava_eaters_skin");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_5_potion ingredients 2 soulsweapons:essence_of_eventide soulsweapons:lord_soul_rose aquamirae:frozen_key cataclysm:witherite_ingot arphex:void_geode_shard");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_4_potion ingredients 2 macabre:gomoria_heart cataclysm:ignitium_ingot arphex:fire_opal_shard sleepy_hollows:lootbag cataclysm:remnant_skull");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_3_potion ingredients 1 born_in_chaos_v1:soulbane arphex:fire_opal cataclysm:cursium_ingot");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_5_potion ingredients 2 soulsweapons:essence_of_eventide macabre:rootofinfestation aquamirae:frozen_key arphex:crusher_claw arphex:void_geode_shard");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_4_potion ingredients 2 macabre:gomoria_heart cataclysm:ignitium_ingot arphex:entropy_matrix_shard eeeabsmobs:guardian_core cataclysm:remnant_skull");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_3_potion ingredients 1 soulsweapons:essence_of_luminescence arphex:fire_opal cataclysm:cursium_ingot");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_2_potion ingredients 1 terramity:fortunes_favor soulsweapons:lord_soul_night_prowler minecraft:spyglass");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:emerald_block");
 
@@ -1977,12 +1983,23 @@ public class BeyonderUtil {
         executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_9_potion ingredients 2 mowziesmobs:sol_visage zoniex:deathly_onyx mowziesmobs:wrought_axe macabre:rattails born_in_chaos_v1:fangofthe_hound_leader");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_8_potion ingredients 2 aether:silver_dungeon_key alexscaves:heavy_bone terramity:spiteful_soul mutantmonsters:hulk_hammer macabre:blindbaloon_item");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_7_potion ingredients 2 aether:gold_dungeon_key bosses_of_mass_destruction:blazing_eye macabre:mortis_essence arphex:scarab_seal bosses_of_mass_destruction:obsidian_heart");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_6_potion ingredients 2 awakened_bosses:herobrine_nugget macabre:rootofinfestation legendary_monsters:lava_eaters_skin born_in_chaos_v1:soul_cutlass illageandspillage:totem_of_banishment");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_5_potion ingredients 2 soulsweapons:chaos_crown soulsweapons:lord_soul_rose arphex:void_geode_shard cataclysm:witherite_ingot cataclysm:gauntlet_of_guard");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_4_potion ingredients 2 alexscaves:tectonic_shard macabre:valamon_heart eeeabsmobs:guardian_core sleepy_hollows:lootbag terramity:music_sheet_of_the_gnome_king");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_6_potion ingredients 2 awakened_bosses:herobrine_nugget faded_conquest_2:war_claymore legendary_monsters:lava_eaters_skin born_in_chaos_v1:soul_cutlass illageandspillage:totem_of_banishment");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_5_potion ingredients 2 cataclysm:witherite_ingot macabre:rootofinfestation deeperdarker:soul_crystal arphex:time_prism_shard arphex:mantis_machete");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_4_potion ingredients 2 alexscaves:tectonic_shard macabre:valamon_heart arphex:entropy_matrix_shard arphex:fire_opal_shard terramity:music_sheet_of_the_gnome_king");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_3_potion ingredients 1 terramity:perish_staff arphex:fire_opal cataclysm:essence_of_the_storm");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_2_potion ingredients 1 terramity:fortunes_favor soulsweapons:lord_soul_day_stalker minecraft:clock");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_2_potion ingredients 1 terramity:fortunes_favor soulsweapons:lord_soul_day_night_prowler minecraft:clock");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:gold_block");
+
+        // Apprentice Potions
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_9_potion ingredients 2 legendary_monsters:warped_mushroom_cap_part born_in_chaos_v1:sea_terror_stomach lotm:gem_devouring_worm macabre:drenched_door minecraft:ender_eye");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_8_potion ingredients 2 legendary_monsters:large_shulker_shell aether:silver_dungeon_key born_in_chaos_v1:spider_mandible terramity:conjuror_helmet mutantmonsters:endersoul_hand");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_7_potion ingredients 2 bosses_of_mass_destruction:blazing_eye mowziesmobs:ice_crystal bosses_of_mass_destruction:ancient_anima arphex:spider_supplement bosses_of_mass_destruction:obsidian_heart");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_6_potion ingredients 2 legendary_monsters:chorus_crystal illageandspillage:spellbound_book bosses_of_mass_destruction:void_thorn born_in_chaos_v1:soul_cutlass illageandspillage:bag_of_horrors");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_5_potion ingredients 2 legendary_monsters:corrupted_soul macabre:rootofinfestation deeperdarker:soul_crystal arphex:time_prism_shard arphex:mantis_machete");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_4_potion ingredients 2 cataclysm:ignitium_ingot macabre:baal_heart sleepy_hollows:lootbag alexsmobs:void_worm_eye terramity:music_sheet_of_the_gnome_king");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_3_potion ingredients 1 terramity:perish_staff arphex:void_geode cataclysm:cursium_ingot");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_2_potion ingredients 1 terramity:fortunes_favor soulsweapons:lord_soul_night_prowler minecraft:warped_door");
+        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:iron_block");
     }
 
     public static void registerAbilities(Player player, MinecraftServer server) {
@@ -3553,6 +3570,11 @@ public class BeyonderUtil {
                     break;
                 }
             }
+            AttributeInstance walkSpeed = livingEntity.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (walkSpeed != null) {
+                walkSpeed.removeModifier(SPEED_UUID);
+            }
+            DawnArmory.removeDawnArmorAttributes(livingEntity);
             if (!calledBySealedUtils) {
                 SealedUtils.removeAllSeals(livingEntity);
             }
@@ -3687,7 +3709,10 @@ public class BeyonderUtil {
             tag.putBoolean("doorSecretKeeping", false);
             if (livingEntity instanceof ServerPlayer serverPlayer) {
                 LOTMNetworkHandler.sendToPlayer(new ClientWormOfStarDataS2C(0), serverPlayer);
+                LOTMNetworkHandler.sendToPlayer(new ClientAngerDataS2C(0), serverPlayer);
             }
+            ClientAngerData.setAnger(0);
+            ClientWormOfStarData.setWormCount(0);
             tag.putBoolean("shouldntRenderSecretsSorcererHand", false);
             tag.putBoolean("wormOfStarChoice", false);
             tag.putBoolean("doorBlinkState", false);
@@ -3883,22 +3908,34 @@ public class BeyonderUtil {
     }
 
     public static void startFlying(LivingEntity livingEntity, float flySpeed) {
-        if (livingEntity instanceof Player pPlayer) {
-            Abilities playerAbilities = pPlayer.getAbilities();
-            if (!pPlayer.isCreative() || !pPlayer.isSpectator()) {
-                playerAbilities.mayfly = true;
-                playerAbilities.flying = true;
-                playerAbilities.setFlyingSpeed(flySpeed);
+        if (!livingEntity.level().isClientSide()) {
+            float boostedFlySpeed = flySpeed;
+            if (currentPathwayAndSequenceMatchesNoException(livingEntity, BeyonderClassInit.SAILOR.get(), 8)) {
+                float health = livingEntity.getHealth();
+                float maxHealth = livingEntity.getMaxHealth();
+                int percentHealth = (int) ((health / maxHealth) * 100);
+                int missingHealthPercent = 100 - percentHealth;
+                float speedBoost = (missingHealthPercent / 10.0f) * 0.02f;
+                boostedFlySpeed = flySpeed + speedBoost;
+
             }
-            pPlayer.onUpdateAbilities();
-            if (livingEntity instanceof ServerPlayer serverPlayer) {
-                serverPlayer.connection.send(new ClientboundPlayerAbilitiesPacket(playerAbilities));
+            if (livingEntity instanceof Player pPlayer) {
+                Abilities playerAbilities = pPlayer.getAbilities();
+                if (!pPlayer.isCreative() || !pPlayer.isSpectator()) {
+                    playerAbilities.mayfly = true;
+                    playerAbilities.flying = true;
+                    playerAbilities.setFlyingSpeed(boostedFlySpeed);
+                }
+                pPlayer.onUpdateAbilities();
+                if (livingEntity instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.connection.send(new ClientboundPlayerAbilitiesPacket(playerAbilities));
+                }
+            } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
+                playerMobEntity.setIsFlying(true);
+                playerMobEntity.setFlySpeed(boostedFlySpeed);
+            } else if (!(livingEntity instanceof Player player) || !player.isSpectator()) {
+                stopFlying(livingEntity);
             }
-        } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
-            playerMobEntity.setIsFlying(true);
-            playerMobEntity.setFlySpeed(flySpeed);
-        } else if (!(livingEntity instanceof Player player) || !player.isSpectator()) {
-            stopFlying(livingEntity);
         }
     }
 
@@ -3923,23 +3960,34 @@ public class BeyonderUtil {
 
 
     public static void startFlying(LivingEntity livingEntity, float flySpeed, int flyTime) {
-        if (livingEntity instanceof Player pPlayer) {
-            Abilities playerAbilities = pPlayer.getAbilities();
-            if (!pPlayer.isCreative()) {
-                playerAbilities.mayfly = true;
-                playerAbilities.flying = true;
-                playerAbilities.setFlyingSpeed(flySpeed);
+        if (!livingEntity.level().isClientSide()) {
+            float boostedFlySpeed = flySpeed;
+            if (currentPathwayAndSequenceMatchesNoException(livingEntity, BeyonderClassInit.SAILOR.get(), 8)) {
+                float health = livingEntity.getHealth();
+                float maxHealth = livingEntity.getMaxHealth();
+                int percentHealth = (int) ((health / maxHealth) * 100);
+                int missingHealthPercent = 100 - percentHealth;
+                float speedBoost = (missingHealthPercent / 10.0f) * 0.02f;
+                boostedFlySpeed = flySpeed + speedBoost;
             }
-            pPlayer.onUpdateAbilities();
-            if (livingEntity instanceof ServerPlayer serverPlayer) {
-                serverPlayer.connection.send(new ClientboundPlayerAbilitiesPacket(playerAbilities));
+            if (livingEntity instanceof Player pPlayer) {
+                Abilities playerAbilities = pPlayer.getAbilities();
+                if (!pPlayer.isCreative()) {
+                    playerAbilities.mayfly = true;
+                    playerAbilities.flying = true;
+                    playerAbilities.setFlyingSpeed(boostedFlySpeed);
+                }
+                pPlayer.onUpdateAbilities();
+                if (livingEntity instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.connection.send(new ClientboundPlayerAbilitiesPacket(playerAbilities));
+                }
+            } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
+                playerMobEntity.setIsFlying(true);
+                playerMobEntity.setFlySpeed(boostedFlySpeed);
             }
-        } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
-            playerMobEntity.setIsFlying(true);
-            playerMobEntity.setFlySpeed(flySpeed);
+            livingEntity.getPersistentData().putInt("LOTMFlying", flyTime);
+            livingEntity.getPersistentData().putFloat("LOTMFlySpeed", boostedFlySpeed);
         }
-        livingEntity.getPersistentData().putInt("LOTMFlying", flyTime);
-        livingEntity.getPersistentData().putFloat("LOTMFlySpeed", flySpeed);
     }
 
     public static boolean canFly(LivingEntity livingEntity) {

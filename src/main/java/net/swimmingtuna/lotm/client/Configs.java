@@ -11,6 +11,7 @@ import net.swimmingtuna.lotm.util.PlayerMobs.ThreadUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -41,6 +42,8 @@ public class Configs {
         public ForgeConfigSpec.BooleanValue shouldUseAbilitiesNearSpawn;
         public ForgeConfigSpec.BooleanValue factionsEnabled;
         public ForgeConfigSpec.BooleanValue beyonderSupppression;
+        public ForgeConfigSpec.ConfigValue<List<? extends Integer>> safeSequences;
+
 
         //PLAYER MOB CONFIGS
         public ForgeConfigSpec.ConfigValue<List<? extends String>> mainItems;
@@ -104,6 +107,12 @@ public class Configs {
             beyonderSupppression = builder
                     .comment("If enabled, beyonders of higher sequences will deal less damage to beyonders of lower sequences, for example, a Sequence 5 will only deal 15% of their original damage to a Sequence 3. This effect is amplified by those of the same pathway.")
                             .define("Should have Beyonder Suppression", true);
+            safeSequences = builder
+                    .comment("List of sequence numbers (0-9) where players won't drop characteristics or decrement sequence on death.",
+                            "Example: [8, 4] means sequences 8 and 4 are protected.",
+                            "Leave empty [] to disable this feature.")
+                    .defineList("Safe Sequences", Arrays.asList(8, 4),
+                            obj -> obj instanceof Integer && (Integer)obj >= 0 && (Integer)obj <= 9);
 
 
             builder.pop()

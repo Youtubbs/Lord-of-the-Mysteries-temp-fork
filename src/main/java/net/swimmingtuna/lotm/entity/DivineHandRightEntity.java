@@ -35,6 +35,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import virtuoel.pehkui.api.ScaleData;
 import virtuoel.pehkui.api.ScaleTypes;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class DivineHandRightEntity extends AbstractHurtingProjectile implements GeoEntity {
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -146,11 +149,15 @@ public class DivineHandRightEntity extends AbstractHurtingProjectile implements 
                     }
                     if (livingEntity == owner || BeyonderUtil.areAllies(owner ,livingEntity) && livingEntity.getPersistentData().getInt("divineHandLuckCooldown") == 0) {
                         livingEntity.getPersistentData().putDouble("corruption", livingEntity.getPersistentData().getDouble("corruption") - 25);
-                        for (MobEffectInstance mobEffect : livingEntity.getActiveEffects()) {
-                            MobEffect type = mobEffect.getEffect();
-                            if (!type.isBeneficial()) {
-                                livingEntity.removeEffect(type);
+                        List<MobEffect> effectsToRemove = new ArrayList<>();
+                        for (MobEffectInstance effectInstance : livingEntity.getActiveEffects()) {
+                            MobEffect effect = effectInstance.getEffect();
+                            if (!effect.isBeneficial()) {
+                                effectsToRemove.add(effect);
                             }
+                        }
+                        for (MobEffect effect : effectsToRemove) {
+                            livingEntity.removeEffect(effect);
                         }
                         livingEntity.getPersistentData().putInt("divineHandLuckCooldown", 100);
                         if (livingEntity instanceof Player player) {

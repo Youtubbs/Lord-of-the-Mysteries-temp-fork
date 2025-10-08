@@ -17,6 +17,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
@@ -126,24 +127,24 @@ public class PsychologicalInvisibility extends SimpleAbilityItem {
                         player.displayClientMessage(Component.literal("You got hit too many times and are no longer invisible!").withStyle(ChatFormatting.RED), true);
                     }
                     SimpleAbilityItem.addCooldown(livingEntity, ItemInit.PSYCHOLOGICAL_INVISIBILITY.get(), 240);
-                }
-                Collection<MobEffectInstance> effects = livingEntity.getActiveEffects();
-                effects.forEach(effect -> {
-
-                    if (effect.isAmbient() || effect.isVisible()) {
-                        MobEffectInstance newEffect = new MobEffectInstance(effect.getEffect(), effect.getDuration(), effect.getAmplifier(), false, false, false);
-                        effect.update(newEffect);
+                } else {
+                    Collection<MobEffectInstance> effects = livingEntity.getActiveEffects();
+                    effects.forEach(effect -> {
+                        if (effect.isAmbient() || effect.isVisible()) {
+                            MobEffectInstance newEffect = new MobEffectInstance(effect.getEffect(), effect.getDuration(), effect.getAmplifier(), false, false, false);
+                            effect.update(newEffect);
+                        }
+                    });
+                    for (Mob mob : livingEntity.level().getEntitiesOfClass(Mob.class, livingEntity.getBoundingBox().inflate(40))) {
+                        if (mob.getTarget() == livingEntity && mob.getLastAttacker() != livingEntity) {
+                            mob.setTarget(null);
+                        }
                     }
-                });
-                for (Mob mob : livingEntity.level().getEntitiesOfClass(Mob.class, livingEntity.getBoundingBox().inflate(40))) {
-                    if (mob.getTarget() == livingEntity && mob.getLastAttacker() != livingEntity) {
-                        mob.setTarget(null);
-                    }
-                }
 
-                BeyonderUtil.applyMobEffect(livingEntity, MobEffects.INVISIBILITY, 300, 1, false, false);
-                BeyonderUtil.useSpirituality(livingEntity, Math.min(10, BeyonderUtil.getMaxSpirituality(livingEntity) / 100));
-                BeyonderUtil.setInvisible(livingEntity, true, 30);
+                    BeyonderUtil.applyMobEffect(livingEntity, MobEffects.INVISIBILITY, 300, 1, false, false);
+                    BeyonderUtil.useSpirituality(livingEntity, Math.min(10, BeyonderUtil.getMaxSpirituality(livingEntity) / 100));
+                    BeyonderUtil.setInvisible(livingEntity, true, 30);
+                }
             } else {
                 EventManager.removeFromRegularLoop(livingEntity, EFunctions.PSYCHOLOGICAL_INVISIBILITY.get());
             }

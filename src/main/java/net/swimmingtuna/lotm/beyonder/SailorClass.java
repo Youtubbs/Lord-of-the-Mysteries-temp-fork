@@ -16,6 +16,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -30,6 +32,7 @@ import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.eventbus.api.Event;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.SailorAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
@@ -296,12 +299,15 @@ public class SailorClass implements BeyonderClass {
         Entity attacker = event.getSource().getEntity();
         if (attacker != null) {
             if (!attacked.level().isClientSide() && !attacker.level().isClientSide() && attacker instanceof LivingEntity livingAttacker) {
-                if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(livingAttacker, BeyonderClassInit.SAILOR.get(), 2) && !BeyonderUtil.areAllies(attacked, livingAttacker)) {
+                if (attacked == attacker) {
+                    return;
+                }
+                if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(livingAttacker, BeyonderClassInit.SAILOR.get(), 3) && !BeyonderUtil.areAllies(attacked, livingAttacker)) {
                     for (Mob mob : livingAttacker.level().getEntitiesOfClass(Mob.class, livingAttacker.getBoundingBox().inflate(100))) {
                         if (mob == attacked) {
                             continue;
                         }
-                        if (mob.canBreatheUnderwater() || mob.getNavigation() instanceof WaterBoundPathNavigation || mob instanceof WaterAnimal || mob.getName().getString().toLowerCase().contains("fish")) {
+                        if (mob.canBreatheUnderwater() || mob.getNavigation() instanceof WaterBoundPathNavigation || mob instanceof WaterAnimal || mob.getName().getString().toLowerCase().contains("fish") && !(mob instanceof Zombie) && !(mob instanceof Skeleton)) {
                             if (mob.getPersistentData().getInt("rainEyesMobAttackTarget") == 0) {
                                 EventManager.addToRegularLoop(mob, EFunctions.RAIN_EYES.get());
                                 mob.getPersistentData().putInt("rainEyesMobAttackTarget", (int) ((int) (float) BeyonderUtil.getDamage(livingAttacker).get(ItemInit.RAIN_EYES.get()) * 0.75f));
@@ -337,11 +343,12 @@ public class SailorClass implements BeyonderClass {
                     }
                     living.setDeltaMovement(motion);
                     double distanceToTarget = currentPos.distanceTo(targetPos);
-                    if (living.getHealth() < 20.0f && distanceToTarget < 5) {
+                    if (BeyonderUtil.getSequence(living) > 7 && distanceToTarget < 6) {
                         explodeMob(living);
                         return;
-                    } else if (living.getHealth() > 20.0f && distanceToTarget < 4 && living.tickCount % 20 == 0) {
+                    } else if (BeyonderUtil.getSequence(living) < 8 && distanceToTarget < 6 && living.tickCount % 20 == 0) {
                         livingTarget.hurt(BeyonderUtil.genericSource(living, livingTarget), (Math.min(50, living.getMaxHealth() / 10)));
+                        living.hurt(BeyonderUtil.genericSource(livingTarget, livingTarget), (Math.min(50, livingTarget.getMaxHealth() / 10)));
                     }
                 } else if (livingTarget instanceof Mob mob && mob.getTarget() == null) {
                     mob.setTarget(livingTarget);

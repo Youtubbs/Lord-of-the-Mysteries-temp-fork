@@ -305,6 +305,11 @@ public class LOTMNetworkHandler {
                 .encoder(ClientWormOfStarDataS2C::toByte)
                 .consumerMainThread(ClientWormOfStarDataS2C::handle)
                 .add();
+        INSTANCE.messageBuilder(ClientAngerDataS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(ClientAngerDataS2C::new)
+                .encoder(ClientAngerDataS2C::toByte)
+                .consumerMainThread(ClientAngerDataS2C::handle)
+                .add();
         INSTANCE.messageBuilder(ClearAbilitiesS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(ClearAbilitiesS2C::new)
                 .encoder(ClearAbilitiesS2C::toByte)

@@ -21,15 +21,20 @@ import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.ClearAbilitiesS2C;
+import net.swimmingtuna.lotm.networking.packet.ClientAngerDataS2C;
 import net.swimmingtuna.lotm.networking.packet.SyncSequencePacketS2C;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.CapabilitySyncer.core.PlayerCapability;
 import net.swimmingtuna.lotm.util.CapabilitySyncer.network.EntityCapabilityStatusPacket;
 import net.swimmingtuna.lotm.util.CapabilitySyncer.network.SimpleEntityCapabilityStatusPacket;
+import net.swimmingtuna.lotm.util.ClientData.ClientAngerData;
+import net.swimmingtuna.lotm.util.ClientData.ClientWormOfStarData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.function.Supplier;
+
+import static net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Sailor.SailorTickLayer.SPEED_UUID;
 
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.FORGE, modid = LOTM.MOD_ID)
 public class BeyonderHolder extends PlayerCapability {
@@ -114,7 +119,18 @@ public class BeyonderHolder extends PlayerCapability {
         if (newClass == BeyonderClassInit.APPRENTICE.get() && sequence <= 4) {
             this.player.getPersistentData().putInt("wormOfStar", BeyonderUtil.maxWormAmount(this.player));
         } else {
+            ClientWormOfStarData.setWormCount(0);
             this.player.getPersistentData().putInt("wormOfStar", 0);
+        }
+        if (newClass != BeyonderClassInit.SAILOR.get() && sequence > 9) {
+            ClientAngerData.setAnger(0);
+            if (this.player instanceof ServerPlayer serverPlayer) {
+                LOTMNetworkHandler.sendToPlayer(new ClientAngerDataS2C(0), serverPlayer);
+            }
+            AttributeInstance walkSpeed = livingEntity.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (walkSpeed != null) {
+                walkSpeed.removeModifier(SPEED_UUID);
+            }
         }
         updateTracking();
         newClass.applyAllModifiers(player, sequence);

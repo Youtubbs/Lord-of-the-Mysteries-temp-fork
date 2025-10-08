@@ -2,6 +2,7 @@ package net.swimmingtuna.lotm.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,6 +24,13 @@ import net.swimmingtuna.lotm.init.ParticleInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.SMath;
 import org.jetbrains.annotations.NotNull;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import virtuoel.pehkui.api.ScaleData;
 import virtuoel.pehkui.api.ScaleTypes;
 
@@ -30,10 +38,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class WindBladeEntity extends AbstractHurtingProjectile {
+public class WindBladeEntity extends AbstractHurtingProjectile implements GeoEntity {
     private static final EntityDataAccessor<Boolean> DATA_DANGEROUS = SynchedEntityData.defineId(WindBladeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_LIFE_COUNT = SynchedEntityData.defineId(WindBladeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> MAX_LIFE = SynchedEntityData.defineId(WindBladeEntity.class, EntityDataSerializers.INT);
     private static final List<Block> EXCLUDED_BLOCKS = List.of(Blocks.BEDROCK, Blocks.OBSIDIAN);
+    private static final EntityDataAccessor<Float> DATA_ROLL = SynchedEntityData.defineId(WindBladeEntity.class, EntityDataSerializers.FLOAT);
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     // Track entities that have already been hit to avoid multiple hits
     private final Set<Integer> hitEntities = new HashSet<>();
@@ -46,24 +58,6 @@ public class WindBladeEntity extends AbstractHurtingProjectile {
         super(EntityInit.WIND_BLADE_ENTITY.get(), shooter, offsetX, offsetY, offsetZ, level);
     }
 
-    public static void summonEntityWithSpeed(Vec3 direction, Vec3 initialVelocity, Vec3 eyePosition, double x, double y, double z, Player player, float yRotation, float xRotation) {
-        if (player.level().isClientSide()) {
-            return;
-        }
-        WindBladeEntity windBladeEntity = new WindBladeEntity(player.level(), player, initialVelocity.x, initialVelocity.y, initialVelocity.z);
-        windBladeEntity.getDeltaMovement().add(initialVelocity);
-        windBladeEntity.hurtMarked = true;
-        Vec3 lightPosition = eyePosition.add(direction.scale(3.0));
-        windBladeEntity.setPos(lightPosition);
-        windBladeEntity.setOwner(player);
-        BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
-        if (!windBladeEntity.level().isClientSide()) {
-            ScaleData scaleData = ScaleTypes.BASE.getScaleData(windBladeEntity);
-            scaleData.setTargetScale((7 - (holder.getSequence())));
-            scaleData.markForSync(true);
-        }
-        player.level().addFreshEntity(windBladeEntity);
-    }
 
     public static void testShoot(LivingEntity player) {
         if (player.level().isClientSide()) {
@@ -75,14 +69,13 @@ public class WindBladeEntity extends AbstractHurtingProjectile {
         WindBladeEntity windBladeEntity = new WindBladeEntity(player.level(), player, velocity.x(), velocity.y(), velocity.z());
         windBladeEntity.shoot(lookVec.x, lookVec.y, lookVec.z, 2.0f, 0.1f);
         windBladeEntity.hurtMarked = true;
-        windBladeEntity.setXRot((float) direction.x);
-        windBladeEntity.setYRot((float) direction.y);
         int x = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.WIND_MANIPULATION_BLADE.get());
         if (!windBladeEntity.level().isClientSide()) {
             ScaleData scaleData = ScaleTypes.BASE.getScaleData(windBladeEntity);
             scaleData.setScale(x);
             scaleData.markForSync(true);
         }
+        windBladeEntity.setRoll(player.getRandom().nextFloat() * 120f - 60f);
         player.level().addFreshEntity(windBladeEntity);
     }
 
@@ -98,35 +91,36 @@ public class WindBladeEntity extends AbstractHurtingProjectile {
 
     // Handle entity hit logic
     private void handleEntityHit(LivingEntity entity) {
-        if (this.level().isClientSide() || !(this.getOwner() instanceof Player player)) {
+        if (this.level().isClientSide() || this.getOwner() == null) {
             return;
         }
 
-        // Skip if the entity has already been hit by this wind blade
         if (hitEntities.contains(entity.getId())) {
             return;
         }
 
-        BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
-        int currentLifeCount = this.entityData.get(DATA_LIFE_COUNT);
-        int decrease = (holder.getSequence() * 9) + 30;
-        currentLifeCount = currentLifeCount - decrease;
-        if (this.getOwner() == null) {
-            entity.hurt(BeyonderUtil.genericSource(this, entity), (float) currentLifeCount / 10);
-        } else {
-            entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), (float) currentLifeCount / 10);
-        }
-        this.entityData.set(DATA_LIFE_COUNT, currentLifeCount);
-
-        // Mark this entity as hit
-        hitEntities.add(entity.getId());
-
-        if (currentLifeCount <= 0) {
-            this.discard();
+        if (this.getOwner() instanceof LivingEntity owner) {
+            int currentLifeCount = this.entityData.get(DATA_LIFE_COUNT);
+            int decrease = (BeyonderUtil.getSequence(owner) * 9) + 30;
+            currentLifeCount = currentLifeCount - decrease;
+            if (this.getMaxLife() == 100) {
+                entity.invulnerableTime = 1;
+                entity.hurtTime = 1;
+                entity.hurtDuration = 1;
+            }
+            if (this.getOwner() == null) {
+                entity.hurt(BeyonderUtil.genericSource(this, entity), (float) currentLifeCount / 10);
+            } else {
+                entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), (float) currentLifeCount / 10);
+            }
+            this.entityData.set(DATA_LIFE_COUNT, currentLifeCount);
+            hitEntities.add(entity.getId());
+            if (currentLifeCount <= 0) {
+                this.discard();
+            }
         }
     }
 
-    // Handle block hit logic
     private void handleBlockHit(BlockPos block) {
         if (this.level().isClientSide) {
             return;
@@ -149,6 +143,24 @@ public class WindBladeEntity extends AbstractHurtingProjectile {
     protected void defineSynchedData() {
         this.entityData.define(DATA_DANGEROUS, true);
         this.entityData.define(DATA_LIFE_COUNT, 400);
+        this.entityData.define(DATA_ROLL, 0f);
+        this.entityData.define(MAX_LIFE, 240);
+    }
+
+    public float getRoll() {
+        return this.entityData.get(DATA_ROLL);
+    }
+
+    public void setRoll(float roll) {
+        this.entityData.set(DATA_ROLL, roll);
+    }
+
+    public int getMaxLife() {
+        return this.entityData.get(MAX_LIFE);
+    }
+
+    public void setMaxLife(int maxLife) {
+        this.entityData.set(MAX_LIFE, maxLife);
     }
 
     public boolean isDangerous() {
@@ -175,18 +187,24 @@ public class WindBladeEntity extends AbstractHurtingProjectile {
     public void tick() {
         super.tick();
 
-        this.xRotO = this.getXRot();
-        this.yRotO = this.getYRot();
+        Vec3 motion = this.getDeltaMovement();
+        if (!motion.equals(Vec3.ZERO)) {
+            float yaw = (float)(Mth.atan2(motion.x, motion.z) * (180F / Math.PI));
+            float pitch = (float)(Mth.atan2(motion.y, Math.sqrt(motion.x * motion.x + motion.z * motion.z)) * (180F / Math.PI));
 
-        // Check for lifetime expiration
+            this.setYRot(yaw);
+            this.setXRot(pitch);
+            this.yRotO = yaw;
+            this.xRotO = pitch;
+        }
+
         if (this.tickCount % 20 == 0) {
-            if (this.tickCount >= 240) {
+            if (this.tickCount >= this.getMaxLife()) {
                 this.discard();
                 return;
             }
         }
 
-        // Skip client-side processing
         if (this.level().isClientSide()) {
             return;
         }
@@ -194,7 +212,7 @@ public class WindBladeEntity extends AbstractHurtingProjectile {
             return;
         }
         float scale = BeyonderUtil.getScale(this);
-        AABB expandedBox = this.getBoundingBox().inflate(scale * 2);
+        AABB expandedBox = this.getBoundingBox().inflate(scale * 1.2);
         List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, expandedBox, entity -> entity != this.getOwner() && entity.isAlive());
         for (LivingEntity entity : nearbyEntities) {
             handleEntityHit(entity);
@@ -217,5 +235,60 @@ public class WindBladeEntity extends AbstractHurtingProjectile {
                 }
             }
         }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Dangerous", this.entityData.get(DATA_DANGEROUS));
+        tag.putInt("LifeCount", this.entityData.get(DATA_LIFE_COUNT));
+        tag.putInt("MaxLife", this.entityData.get(MAX_LIFE));
+        tag.putFloat("Roll", this.entityData.get(DATA_ROLL));
+
+        // Save hit entities
+        int[] hitEntityArray = hitEntities.stream().mapToInt(Integer::intValue).toArray();
+        tag.putIntArray("HitEntities", hitEntityArray);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+
+        if (tag.contains("Dangerous")) {
+            this.entityData.set(DATA_DANGEROUS, tag.getBoolean("Dangerous"));
+        }
+        if (tag.contains("LifeCount")) {
+            this.entityData.set(DATA_LIFE_COUNT, tag.getInt("LifeCount"));
+        }
+        if (tag.contains("MaxLife")) {
+            this.entityData.set(MAX_LIFE, tag.getInt("MaxLife"));
+        }
+        if (tag.contains("Roll")) {
+            this.entityData.set(DATA_ROLL, tag.getFloat("Roll"));
+        }
+
+        // Load hit entities
+        if (tag.contains("HitEntities")) {
+            int[] hitEntityArray = tag.getIntArray("HitEntities");
+            hitEntities.clear();
+            for (int id : hitEntityArray) {
+                hitEntities.add(id);
+            }
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+    }
+
+    private PlayState predicate(AnimationState<WindBladeEntity> animationState) {
+        AnimationController<WindBladeEntity> controller = animationState.getController();
+        return PlayState.CONTINUE;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 }

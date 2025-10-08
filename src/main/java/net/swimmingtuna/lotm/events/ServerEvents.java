@@ -47,6 +47,7 @@ import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.ClientWormOfStarDataS2C;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.DestructionQueue;
+import net.swimmingtuna.lotm.world.worlddata.Faction.FactionData;
 import net.swimmingtuna.lotm.world.worlddata.PlayerMobTracker;
 
 import java.util.Arrays;
@@ -707,6 +708,14 @@ public class ServerEvents {
         } else if (event.phase == TickEvent.Phase.START) {
             DestructionQueue.destroy();
         }
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && server.getTickCount() % 1200 == 0) {
+            for (ServerLevel level : server.getAllLevels()) {
+                FactionData factionData = FactionData.getInstance(level);
+                factionData.updateFactionPower(level);
+            }
+        }
+
     }
 
     @SubscribeEvent

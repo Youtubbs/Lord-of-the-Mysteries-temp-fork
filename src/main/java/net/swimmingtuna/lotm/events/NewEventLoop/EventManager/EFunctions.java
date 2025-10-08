@@ -56,6 +56,8 @@ public enum EFunctions {
     EXTREME_COLDNESS_TICK(new ExtremeColdnessTickLayer()),
     STORM_SEAL_TICK(new StormSealTickLayer()),
     TSUNAMI_SEAL_TICK(new TsunamiSealTickLayer()),
+    WIND_BLADE_TICK(new WindBladeLayer()),
+
 
     //SPECTATOR
     ENVISION_KINGDOM(new EnvisionKingdomLayer()),

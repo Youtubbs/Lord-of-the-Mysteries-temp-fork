@@ -23,7 +23,7 @@ public class SailorAttributes extends BaseAttributes {
     public static final List<Double> jumpList
             = List.of(0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.08, 0.08, 0.055);
     public static final List<Double> armorList
-            = List.of(20.0, 18.0, 16.0, 14.0, 12.0, 10.0, 8.0, 6.0, 4.0, 2.0);
+            = List.of(24.0, 21.0, 18.0, 15.0, 14.0, 10.0, 8.0, 6.0, 4.0, 2.0);
     public static final List<Double> armorToughnessList
             = List.of(15.0, 13.0, 11.0, 9.0, 8.0, 6.0, 5.0, 4.0, 3.0, 2.0);
     public static final List<Double> digSpeedList
@@ -32,6 +32,7 @@ public class SailorAttributes extends BaseAttributes {
             = List.of(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 
     public static void applyAll(LivingEntity entity, int seq) {
+
         AttributeInstance healthAttr = entity.getAttribute(Attributes.MAX_HEALTH);
         if (healthAttr != null) {
             apply(healthAttr, healthBoostID, (healthList.get(seq) * Configs.COMMON.healthMultiplier.get())- 20.0, "HealthBoost");

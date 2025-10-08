@@ -27,5 +27,6 @@ public class CommandInit {
         BeyonderRecipeCommand.register(event.getDispatcher(), event.getBuildContext());
         BeyonderEntityCommand.register(event.getDispatcher(), event.getBuildContext());
         AllyCommand.register(event.getDispatcher());
+        FactionCommand.register(event.getBuildContext(), event.getDispatcher());
     }
 }

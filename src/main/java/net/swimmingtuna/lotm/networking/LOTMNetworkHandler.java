@@ -245,6 +245,11 @@ public class LOTMNetworkHandler {
                 .encoder(UpdateDragonBreathS2C::encode)
                 .consumerMainThread(UpdateDragonBreathS2C::handle)
                 .add();
+        INSTANCE.messageBuilder(SyncPathwaySequencePacketS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(SyncPathwaySequencePacketS2C::new)
+                .encoder(SyncPathwaySequencePacketS2C::encode)
+                .consumerMainThread(SyncPathwaySequencePacketS2C::handle)
+                .add();
         INSTANCE.messageBuilder(SyncSequencePacketS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(SyncSequencePacketS2C::new)
                 .encoder(SyncSequencePacketS2C::encode)

@@ -13,6 +13,6 @@ public class DestructiveWaterDropLayer implements IFunction {
 
     @Override
     public String getID() {
-        return "AcidicRainEventID";
+        return "DestructiveRainDropsEventID";
     }
 }

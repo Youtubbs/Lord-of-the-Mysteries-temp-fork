@@ -352,33 +352,33 @@ public class SailorClass implements BeyonderClass {
     }
 
     public static void shootFromNearbyWater(LivingEntity target, LivingEntity player) {
-        BlockPos pos = target.blockPosition();
-        int radius = 30;
+        if (player.getPersistentData().getInt("aqueousLightWaterPassive") == 0) {
+            BlockPos pos = target.blockPosition();
+            int radius = 30;
+            int shotsFired = 0;
+            int maxShots = 10;
+            player.getPersistentData().putInt("aqueousLightWaterPassive", 20);
+            EventManager.addToRegularLoop(player, EFunctions.WATERLIGHTPASSIVE.get());
+            for (int x = -radius; x <= radius && shotsFired < maxShots; x++) {
+                for (int y = -radius; y <= radius && shotsFired < maxShots; y++) {
+                    for (int z = -radius; z <= radius && shotsFired < maxShots; z++) {
+                        if (x * x + y * y + z * z <= radius * radius) {
+                            BlockPos checkPos = pos.offset(x, y, z);
+                            if (target.level().getBlockState(checkPos).getFluidState().is(FluidTags.WATER)) {
+                                Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
+                                Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
+                                Vec3 direction = targetPos.subtract(waterPos).normalize();
+                                Vec3 velocity = direction.scale(1.5);
 
-        for (int x = -radius; x <= radius; x++) {
-            for (int y = -radius; y <= radius; y++) {
-                for (int z = -radius; z <= radius; z++) {
-                    if (x * x + y * y + z * z <= radius * radius) {
-                        BlockPos checkPos = pos.offset(x, y, z);
-                        if (target.level().getBlockState(checkPos).getFluidState().is(FluidTags.WATER)) {
-                            if (target.level().random.nextInt(30) == 0) {
-                                Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
-                                Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
-                                Vec3 direction = targetPos.subtract(waterPos).normalize();
-                                Vec3 velocity = direction.scale(1.5);
-                                summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
-                            } else if (target.level().random.nextInt(30) == 1) {
-                                Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
-                                Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
-                                Vec3 direction = targetPos.subtract(waterPos).normalize();
-                                Vec3 velocity = direction.scale(1.5);
-                                AqueousLightEntityPush.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
-                            } else if (target.level().random.nextInt(30) == 2) {
-                                Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
-                                Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
-                                Vec3 direction = targetPos.subtract(waterPos).normalize();
-                                Vec3 velocity = direction.scale(1.5);
-                                AqueousLightEntityPull.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                                int entityType = shotsFired % 3;
+                                if (entityType == 0) {
+                                    summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                                } else if (entityType == 1) {
+                                    AqueousLightEntityPush.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                                } else {
+                                    AqueousLightEntityPull.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                                }
+                                shotsFired++;
                             }
                         }
                     }

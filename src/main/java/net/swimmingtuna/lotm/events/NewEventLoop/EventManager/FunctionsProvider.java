@@ -4,12 +4,12 @@ import java.util.Objects;
 
 public class FunctionsProvider {
     public static IFunction getByID(String id) {
-
         for (var obj : EFunctions.values()) {
-            if (Objects.equals(id, obj.get().getID()))
-                return obj.get();
+            IFunction function = obj.get();
+            if (function != null && Objects.equals(id, function.getID())) {
+                return function;
+            }
         }
-
         return null;
     }
 }

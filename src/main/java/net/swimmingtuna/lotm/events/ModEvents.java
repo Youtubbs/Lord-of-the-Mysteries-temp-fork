@@ -78,10 +78,7 @@ import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.Mercur
 import net.swimmingtuna.lotm.item.BeyonderPotions.BeyonderCharacteristic;
 import net.swimmingtuna.lotm.item.OtherItems.SwordOfTwilight;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
-import net.swimmingtuna.lotm.networking.packet.ClientRecipesJEISyncS2C;
-import net.swimmingtuna.lotm.networking.packet.DimensionalSightSealC2S;
-import net.swimmingtuna.lotm.networking.packet.SyncSequencePacketS2C;
-import net.swimmingtuna.lotm.networking.packet.UnsealMenuC2S;
+import net.swimmingtuna.lotm.networking.packet.*;
 import net.swimmingtuna.lotm.util.AllyInformation.PlayerAllyData;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.ClientData.*;
@@ -147,9 +144,15 @@ public class ModEvents {
         Player player = event.getEntity();
         if (!player.level().isClientSide()) {
             Sequence0Data.sequence0DataLogin(event);
-            LOTMNetworkHandler.sendToPlayer(new ClientRecipesJEISyncS2C(BeyonderRecipeData.getInstance(((ServerPlayer) player).serverLevel()).getRecipesAsJEIRecipeFormat(), UnlockedRecipesUtils.getUnlockedRecipesNames(player)), (ServerPlayer) player);
-            BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
-            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), (ServerPlayer) player);
+            if (player instanceof ServerPlayer serverPlayer) {
+                LOTMNetworkHandler.sendToPlayer(new ClientRecipesJEISyncS2C(BeyonderRecipeData.getInstance((serverPlayer).serverLevel()).getRecipesAsJEIRecipeFormat(), UnlockedRecipesUtils.getUnlockedRecipesNames(player)), (ServerPlayer) player);
+                BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
+                if (holder.getCurrentClass() != null) {
+                    LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), serverPlayer);
+                } else {
+                    LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(holder.getSequence()), serverPlayer);
+                }
+            }
             CompoundTag persistentData = player.getPersistentData();
 
             if (persistentData.contains("DemiseCounter")) {
@@ -1080,7 +1083,7 @@ public class ModEvents {
         BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
         int sequence = holder.getSequence();
         if (!player.level().isClientSide()) {
-            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), (ServerPlayer) player);
+            LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), (ServerPlayer) player);
             if (persistentData.contains("DemiseCounter")) {
                 int demiseCounter = persistentData.getInt("DemiseCounter");
                 if (!persistentData.contains("EntityDemise") || persistentData.getInt("EntityDemise") == 0) {

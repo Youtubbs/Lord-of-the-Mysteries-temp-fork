@@ -22,7 +22,7 @@ import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.ClearAbilitiesS2C;
 import net.swimmingtuna.lotm.networking.packet.ClientAngerDataS2C;
-import net.swimmingtuna.lotm.networking.packet.SyncSequencePacketS2C;
+import net.swimmingtuna.lotm.networking.packet.SyncPathwaySequencePacketS2C;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.CapabilitySyncer.core.PlayerCapability;
 import net.swimmingtuna.lotm.util.CapabilitySyncer.network.EntityCapabilityStatusPacket;
@@ -98,7 +98,7 @@ public class BeyonderHolder extends PlayerCapability {
 
         BaseAttributes.cleanAll(player);
 
-        LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
+        LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
     }
 
     public void setPathwayAndSequence(BeyonderClass newClass, int sequence) {
@@ -135,7 +135,7 @@ public class BeyonderHolder extends PlayerCapability {
         updateTracking();
         newClass.applyAllModifiers(player, sequence);
         newClass.addAllEvents(player, sequence);
-        LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
+        LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
     }
 
     public double getMaxSpirituality() {
@@ -228,7 +228,7 @@ public class BeyonderHolder extends PlayerCapability {
             updateTracking();
             currentClass.applyAllModifiers(player, currentSequence);
             currentClass.addAllEvents(player, currentSequence);
-            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
+            LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
         }
     }
 

@@ -796,8 +796,8 @@ public class BeyonderUtil {
         return abilityNames;
     }
 
-    private static final Map<ChatFormatting, Integer> COLOR_MAP = new HashMap<ChatFormatting, Integer>();
-    private static final Map<String, BeyonderClass> NAME_TO_BEYONDER = new HashMap<>();
+    public static final Map<ChatFormatting, Integer> COLOR_MAP = new HashMap<ChatFormatting, Integer>();
+    public static final Map<String, BeyonderClass> NAME_TO_BEYONDER = new HashMap<>();
 
     static {
         COLOR_MAP.put(ChatFormatting.BLACK, 0x000000);

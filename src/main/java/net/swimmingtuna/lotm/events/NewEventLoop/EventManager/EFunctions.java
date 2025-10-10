@@ -52,7 +52,7 @@ public enum EFunctions {
     WIND_MANIPULATION_SENSE(new WindManipulationSenseLayer()),
     LIGHTTRANSFORMATION(new LightTransformationLayer()),
     LIGHTTRANSFORMATIONHURT(new LightTransformationHurtLayer()),
-
+    WATERLIGHTPASSIVE(new WaterLightPassiveLayer()),
     MATTER_ACCELERATION_BLOCKS(new MatterAccelerationBlocksLayer()),
     AQUEOUS_LIGHT_DROWN_TICK(new AqueousLightDrownTickLayer()), //
     EXTREME_COLDNESS_TICK(new ExtremeColdnessTickLayer()),

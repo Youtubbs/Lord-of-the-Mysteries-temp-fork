@@ -13,6 +13,6 @@ public class MonsterReincarnationCheckerLayer implements IFunction {
 
     @Override
     public String getID() {
-        return "MercuryTickEventID";
+        return "FateReincarnationCheckerEventID";
     }
 }

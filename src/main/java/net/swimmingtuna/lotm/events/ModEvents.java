@@ -91,6 +91,7 @@ import net.swimmingtuna.lotm.world.worlddata.BeyonderEntityData;
 import net.swimmingtuna.lotm.world.worlddata.BeyonderRecipeData;
 import net.swimmingtuna.lotm.world.worlddata.CalamityEnhancementData;
 import net.swimmingtuna.lotm.world.worlddata.Faction.FactionData;
+import net.swimmingtuna.lotm.world.worlddata.Sequence0Data;
 import net.swimmingtuna.lotm.world.worldgen.MirrorWorldChunkGenerator;
 import net.swimmingtuna.lotm.world.worldgen.dimension.DimensionInit;
 
@@ -145,9 +146,10 @@ public class ModEvents {
         }
         Player player = event.getEntity();
         if (!player.level().isClientSide()) {
+            Sequence0Data.sequence0DataLogin(event);
             LOTMNetworkHandler.sendToPlayer(new ClientRecipesJEISyncS2C(BeyonderRecipeData.getInstance(((ServerPlayer) player).serverLevel()).getRecipesAsJEIRecipeFormat(), UnlockedRecipesUtils.getUnlockedRecipesNames(player)), (ServerPlayer) player);
             BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
-            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(holder.getSequence()), (ServerPlayer) player);
+            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), (ServerPlayer) player);
             CompoundTag persistentData = player.getPersistentData();
 
             if (persistentData.contains("DemiseCounter")) {
@@ -165,10 +167,18 @@ public class ModEvents {
         }
     }
 
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        Player player = event.getEntity();
+        if (!player.level().isClientSide()) {
+            Sequence0Data.sequence0DataLogout(event);
+        }
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void leftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
         BeyonderUtil.leftClick(event.getEntity());
+
     }
 
     @SubscribeEvent
@@ -644,9 +654,8 @@ public class ModEvents {
                 TrickEscapeTrick.escapeTrickAttackEvent(event);
                 String entityName = event.getSource().getMsgId().toLowerCase();
                 ApprenticeClass.apprenticeAttackEvent(event);
-                if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(attacked, BeyonderClassInit.SAILOR.get(), 1) &&
-                        (event.getSource().getMsgId().toLowerCase().contains("lightning") ||
-                                event.getSource().getMsgId().toLowerCase().contains("thunder"))) {
+                if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(attacked, BeyonderClassInit.SAILOR.get(), 1) && (event.getSource().getMsgId().toLowerCase().contains("lightning") || event.getSource().getMsgId().toLowerCase().contains("thunder"))) {
+                    attacked.heal(2.0f);
                     event.setCanceled(true);
                 }
                 CompoundTag sourceTag = attacker.getPersistentData();
@@ -787,6 +796,12 @@ public class ModEvents {
                 }
                 if (entitySourceOwner.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1) {
                     event.setAmount(event.getAmount() * 4.0f);
+                }
+                if (entitySourceOwner instanceof LivingEntity living && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(living, BeyonderClassInit.SAILOR.get(), 6)) {
+                    float bonusAmount = 25 - (BeyonderUtil.getSequence(living) * 3);
+                    if (source.getDirectEntity() == living && living.getMainHandItem().isEmpty() && living.getOffhandItem().isEmpty()) {
+                        event.setAmount(event.getAmount() + bonusAmount);
+                    }
                 }
                 if (entitySourceOwner instanceof LivingEntity living && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(living, BeyonderClassInit.SAILOR.get(), 8)) {
                     float health = living.getHealth();
@@ -1065,7 +1080,7 @@ public class ModEvents {
         BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
         int sequence = holder.getSequence();
         if (!player.level().isClientSide()) {
-            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(holder.getSequence()), (ServerPlayer) player);
+            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), (ServerPlayer) player);
             if (persistentData.contains("DemiseCounter")) {
                 int demiseCounter = persistentData.getInt("DemiseCounter");
                 if (!persistentData.contains("EntityDemise") || persistentData.getInt("EntityDemise") == 0) {

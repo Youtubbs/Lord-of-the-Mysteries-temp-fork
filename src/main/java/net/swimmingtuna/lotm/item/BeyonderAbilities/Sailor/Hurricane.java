@@ -107,7 +107,7 @@ public class Hurricane extends LeftClickHandlerSkill {
                     tornado.setOwner(livingEntity);
                     tornado.setTornadoHeight(300);
                     tornado.setTornadoRadius(30);
-                    tornado.setTornadoPickup(false);
+                    tornado.setPickupBlock(false);
                     livingEntity.level().addFreshEntity(tornado);
 
                     tornadoCount++;
@@ -124,7 +124,7 @@ public class Hurricane extends LeftClickHandlerSkill {
                         tornado.setOwner(livingEntity);
                         tornado.setTornadoHeight(300);
                         tornado.setTornadoRadius(30);
-                        tornado.setTornadoPickup(false);
+                        tornado.setPickupBlock(false);
                         livingEntity.level().addFreshEntity(tornado);
 
                         tornadoCount++;

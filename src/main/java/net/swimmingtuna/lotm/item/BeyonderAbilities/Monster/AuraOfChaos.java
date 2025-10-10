@@ -106,7 +106,7 @@ public class AuraOfChaos extends SimpleAbilityItem {
                         } else if (randomInt >= 89 && randomInt <= 94) {
                             TornadoEntity tornadoEntity = new TornadoEntity(EntityInit.TORNADO_ENTITY.get(), level);
                             tornadoEntity.teleportTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
-                            tornadoEntity.setTornadoPickup(true);
+                            tornadoEntity.setPickupBlock(true);
                             tornadoEntity.setTornadoLifecount(125 + (enhancement * 25));
                             tornadoEntity.setOwner(player);
                             tornadoEntity.setTornadoRadius(25);

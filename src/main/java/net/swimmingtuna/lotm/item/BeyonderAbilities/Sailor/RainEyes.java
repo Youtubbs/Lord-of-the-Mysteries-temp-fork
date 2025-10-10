@@ -23,7 +23,7 @@ import java.util.List;
 public class RainEyes extends SimpleAbilityItem {
 
     public RainEyes(Properties properties) {
-        super(properties, BeyonderClassInit.SAILOR, 2, 0, 20);
+        super(properties, BeyonderClassInit.SAILOR, 3, 0, 20);
     }
 
     @Override

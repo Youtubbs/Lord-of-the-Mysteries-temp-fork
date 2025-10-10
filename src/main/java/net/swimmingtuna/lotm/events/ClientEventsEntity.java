@@ -100,6 +100,7 @@ public class ClientEventsEntity {
         event.registerSpriteSet(ParticleInit.DOOR.get(), DoorParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.SPARKLE_PARTICLE.get(), SparkleParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.AQUA_FLASH_PARTICLE.get(), AquaFlashParticle.Provider::new);
+        event.registerSpriteSet(ParticleInit.DESTRUCTIVE_WATER_PARTICLE.get(), DestructiveWaterParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.PURPLE_FLASH_PARTICLE.get(), PurpleFlashParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.YELLOW_FLASH_PARTICLE.get(), YellowFlashParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.WHITE_FLASH_PARTICLE.get(), WhiteFlashParticle.Provider::new);

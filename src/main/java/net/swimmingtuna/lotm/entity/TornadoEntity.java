@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.init.ParticleInit;
@@ -44,7 +45,9 @@ public class TornadoEntity extends AbstractHurtingProjectile {
     private static final EntityDataAccessor<Vector3f> DATA_TORNADO_MOV = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Boolean> RANDOM_MOVEMENT = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> PICK_UP_BLOCKS = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> PICK_UP_ENTITIES = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SUMMON_LIGHTNING = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> TICK_CHECK = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.INT);
 
     public TornadoEntity(EntityType<? extends TornadoEntity> entityType, Level level) {
         super(entityType, level);
@@ -65,21 +68,29 @@ public class TornadoEntity extends AbstractHurtingProjectile {
         this.entityData.define(DATA_DANGEROUS, false);
         this.entityData.define(SUMMON_LIGHTNING, false);
         this.entityData.define(DATA_LIFECOUNT, 300);
+        this.entityData.define(TICK_CHECK, 10);
         this.entityData.define(DATA_TORNADO_RADIUS, 4);
         this.entityData.define(DATA_TORNADO_HEIGHT, 20);
         this.entityData.define(DATA_TORNADO_MOV, new Vector3f());
         this.entityData.define(RANDOM_MOVEMENT, false);
         this.entityData.define(PICK_UP_BLOCKS, true);
+        this.entityData.define(PICK_UP_ENTITIES, false);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("TornadoRandomMovement")) {
             this.setTornadoRandom(compound.getBoolean("TornadoRandomMovement"));
         }
+        if (compound.contains("TickCheck")) {
+            this.setTickCheck(compound.getInt("TickCheck"));
+        }
+        if (compound.contains("PickUpEntities")) {
+            this.setPickupEntities(compound.getBoolean("PickUpEntities"));
+        }
         if (compound.contains("TornadoPickupBlocks")) {
-            this.setTornadoPickup(compound.getBoolean("TornadoPickupBlocks"));
+            this.setPickupBlock(compound.getBoolean("TornadoPickupBlocks"));
         }
         if (compound.contains("SummonLightning")) {
             this.setTornadoLightning(compound.getBoolean("SummonLightning"));
@@ -97,7 +108,6 @@ public class TornadoEntity extends AbstractHurtingProjectile {
             ExtraCodecs.VECTOR3F.decode(NbtOps.INSTANCE, compound.get("TornadoMov")).result()
                     .ifPresent(tornadoMovAndCompoundPair -> this.setTornadoMov(tornadoMovAndCompoundPair.getFirst()));
         }
-
     }
 
     public static void summonTornado(LivingEntity player) {
@@ -107,7 +117,7 @@ public class TornadoEntity extends AbstractHurtingProjectile {
             tornado.setTornadoRadius(20);
             tornado.setTornadoLifecount(150);
             tornado.setTornadoMov(player.getLookAngle().scale(0.5f).toVector3f());
-            tornado.setTornadoPickup(false);
+            tornado.setPickupBlock(false);
             tornado.teleportTo(player.getX(), player.getY(), player.getZ());
             player.level().addFreshEntity(tornado);
         }
@@ -131,7 +141,7 @@ public class TornadoEntity extends AbstractHurtingProjectile {
             tornado.setTornadoHeight((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.CALAMITY_INCARNATION_TORNADO.get()) / 4);
             tornado.setTornadoRadius((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.CALAMITY_INCARNATION_TORNADO.get()) / 10);
             tornado.setTornadoLifecount(300);
-            tornado.setTornadoPickup(true);
+            tornado.setPickupBlock(true);
             player.level().addFreshEntity(tornado);
         }
     }
@@ -154,8 +164,26 @@ public class TornadoEntity extends AbstractHurtingProjectile {
         compound.putInt("TornadoRadius", this.getTornadoRadius());
         compound.putInt("TornadoLifeCount", this.getTornadoLifecount());
         compound.putInt("TornadoHeight", this.getTornadoHeight());
+        compound.putInt("TickCheck", this.getTickCheck());
+        compound.putBoolean("PickUpEntities", this.getPickupEntites());
         DataResult<Tag> tagDataResult = ExtraCodecs.VECTOR3F.encodeStart(NbtOps.INSTANCE, this.getTornadoMov());
         tagDataResult.result().ifPresent(tag -> compound.put("TornadoMov", tag));
+    }
+
+    public boolean getPickupEntites() {
+        return this.entityData.get(PICK_UP_ENTITIES);
+    }
+
+    public void setPickupEntities(boolean pickupEntities) {
+        this.entityData.set(PICK_UP_ENTITIES, pickupEntities);
+    }
+
+    public int getTickCheck() {
+        return this.entityData.get(TICK_CHECK);
+    }
+
+    public void setTickCheck(int tickCheck) {
+        this.entityData.set(TICK_CHECK, tickCheck);
     }
 
 
@@ -242,11 +270,10 @@ public class TornadoEntity extends AbstractHurtingProjectile {
                 if (entity instanceof TornadoEntity || entity == this.getOwner() || !(entity instanceof LivingEntity)) {
                     continue;
                 }
-
                 double dx = entity.getX() - this.getX();
                 double dz = entity.getZ() - this.getZ();
                 double distance = Math.sqrt(dx * dx + dz * dz);
-                if (this.tickCount % 10 == 0) {
+                if (this.tickCount % this.getTickCheck() == 0) {
                     if (!getTornadoLightning()) {
                         if (entity.getPersistentData().getInt("luckTornadoResistance") >= 1) {
                             if (this.getOwner() == null) {
@@ -273,25 +300,20 @@ public class TornadoEntity extends AbstractHurtingProjectile {
                         }
                     }
                 }
-                if (distance < tornadoRadius) {
-                    double angle = Math.atan2(dz, dx) + Math.PI / 2; // Change angle to push outward
-                    double orbitRadius = tornadoRadius * 0.9; // Radius slightly less than the tornado radius
+                if (distance < tornadoRadius && this.getPickupEntites()) {
+                    double angle = Math.atan2(dz, dx) + Math.PI / 2;
+                    double orbitRadius = tornadoRadius * 0.9;
                     double newX = this.getX() + orbitRadius * Math.cos(angle);
                     double newZ = this.getZ() + orbitRadius * Math.sin(angle);
 
                     double heightRatio = (entity.getY() - this.getY()) / tornadoHeight;
-                    double baseMotionY = 0.2 + (1 - heightRatio) * 0.4; // Stronger upward force at the bottom
 
-                    double motionY = baseMotionY;
-                    double horizontalForce = 0.3; // Increased for stronger outward push
-
-                    // Apply the movement away from the center of the tornado
+                    double motionY = 0.2 + (1 - heightRatio) * 0.4;
+                    double horizontalForce = 0.3;
                     double outwardX = (newX - entity.getX()) * horizontalForce;
                     double outwardZ = (newZ - entity.getZ()) * horizontalForce;
-
-                    // Normalize outward force to ensure it's not too strong
                     double outwardDistance = Math.sqrt(outwardX * outwardX + outwardZ * outwardZ);
-                    if (outwardDistance > 0.1) { // Avoid division by zero and too small movements
+                    if (outwardDistance > 0.1) {
                         outwardX /= outwardDistance;
                         outwardZ /= outwardDistance;
                     }
@@ -478,7 +500,7 @@ public class TornadoEntity extends AbstractHurtingProjectile {
         return this.entityData.get(PICK_UP_BLOCKS);
     }
 
-    public void setTornadoPickup(boolean pickup) {
+    public void setPickupBlock(boolean pickup) {
         this.entityData.set(PICK_UP_BLOCKS, pickup);
     }
 

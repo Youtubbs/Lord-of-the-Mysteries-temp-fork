@@ -146,11 +146,13 @@ public class LOTM {
     @OnlyIn(Dist.CLIENT)
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EntityInit.AQUEOUS_LIGHT_ENTITY_DROWN.get(), AqueousLightEntityRenderer::new);
+        event.registerEntityRenderer(EntityInit.DESTRUCTIVE_WATER_DROP.get(), DestructiveWaterDropEntityRenderer::new);
         event.registerEntityRenderer(EntityInit.SPEAR_OF_DAWN_ENTITY.get(), SpearOfDawnRenderer::new);
         event.registerEntityRenderer(EntityInit.AQUEOUS_LIGHT_ENTITY_PUSH.get(), AqueousLightEntityPushRenderer::new);
         event.registerEntityRenderer(EntityInit.AQUEOUS_LIGHT_ENTITY_PULL.get(), AqueousLightEntityPullRenderer::new);
         event.registerEntityRenderer(EntityInit.STARFALL_ENTITY.get(), StarfallEntityRenderer::new);
         event.registerEntityRenderer(EntityInit.LIGHTNING_ENTITY.get(), LightningEntityRenderer::new);
+        event.registerEntityRenderer(EntityInit.LIGHTNING_PILLAR.get(), LightningPillarRenderer::new);
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -171,7 +173,8 @@ public class LOTM {
             event.accept(ItemInit.MATTER_ACCELERATION_ENTITIES);
             event.accept(ItemInit.MATTER_ACCELERATION_SELF);
             event.accept(ItemInit.STORM_SEAL);
-            event.accept(ItemInit.SAILOR_LIGHTNING_TRAVEL);
+            event.accept(ItemInit.LIGHT_TRANSFORMATION);
+            event.accept(ItemInit.LIGHTNING_PILLAR);
             event.accept(ItemInit.STORM_SEAL);
             event.accept(ItemInit.VOLCANIC_ERUPTION);
             event.accept(ItemInit.EXTREME_COLDNESS);
@@ -317,7 +320,8 @@ public class LOTM {
             event.accept(ItemInit.WIND_MANIPULATION_BLADE);
             event.accept(ItemInit.WIND_MANIPULATION_SENSE);
             event.accept(ItemInit.ACIDIC_RAIN);
-            event.accept(ItemInit.AQUATIC_LIFE_MANIPULATION);
+            event.accept(ItemInit.WRATH);
+            event.accept(ItemInit.DESTRUCTIVE_WATER_DROPS);
             event.accept(ItemInit.TSUNAMI_SEAL);
             event.accept(ItemInit.SIREN_SONG_HARM);
             event.accept(ItemInit.SIREN_SONG_WEAKEN);

@@ -610,6 +610,8 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput XOOOO lotm:sonicboom");
                     excecuteAbilityCommand(context, "/abilityput OOOOX lotm:lightningbranch");
                     excecuteAbilityCommand(context, "/abilityput OOXXO lotm:thunderclap");
+                    excecuteAbilityCommand(context, "/abilityput XOOXO lotm:raineyes");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:destructive_water_drops");
                 } else if (sequence == 2) {
                     excecuteAbilityCommand(context, "/abilityput XXXXX lotm:ragingblows");
                     excecuteAbilityCommand(context, "/abilityput OOOOO lotm:sailorlightning");
@@ -625,8 +627,9 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput OOXXX lotm:extremecoldness");
                     excecuteAbilityCommand(context, "/abilityput XOOXO lotm:raineyes");
                     excecuteAbilityCommand(context, "/abilityput OXOOX lotm:volcaniceruption");
+                    excecuteAbilityCommand(context, "/abilityput OOXOO lotm:wrath");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:destructive_water_drops");
                 } else if (sequence == 1) {
-
                     excecuteAbilityCommand(context, "/abilityput XXXXX lotm:ragingblows");
                     excecuteAbilityCommand(context, "/abilityput OOOOO lotm:sailorlightning");
                     excecuteAbilityCommand(context, "/abilityput XXOOX lotm:acidicrain");
@@ -644,7 +647,7 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput OOOXO lotm:sailorlightningtravel");
                     excecuteAbilityCommand(context, "/abilityput XXOOO lotm:staroflightning");
                     excecuteAbilityCommand(context, "/abilityput XOXXO lotm:lightningredirection");
-
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:destructive_water_drops");
                 } else if (sequence == 0) {
                     excecuteAbilityCommand(context, "/abilityput XXXXX lotm:ragingblows");
                     excecuteAbilityCommand(context, "/abilityput OOOOO lotm:sailorlightning");
@@ -666,6 +669,7 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput XOXXO lotm:lightningredirection");
                     excecuteAbilityCommand(context, "/abilityput OXXXX lotm:tyranny");
                     excecuteAbilityCommand(context, "/abilityput OXXXO lotm:stormseal");
+                    excecuteAbilityCommand(context, "/abilityput XXXOX lotm:destructive_water_drops");
                 }
             }else if (BeyonderUtil.currentPathwayMatchesNoException(player, BeyonderClassInit.WARRIOR.get())) {
                 if (sequence == 9) {
@@ -690,7 +694,7 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput OOXXX lotm:enabledisableprotection");
                     excecuteAbilityCommand(context, "/abilityput XOXOX lotm:eyeofdemonhunting");
                     excecuteAbilityCommand(context, "/abilityput XOOXO lotm:warriordangersense");
-                }else if (sequence == 3) {
+                } else if (sequence == 3) {
                     excecuteAbilityCommand(context, "/abilityput XXXXX lotm:gigantification");
                     excecuteAbilityCommand(context, "/abilityput XXXXO lotm:lightofdawn");
                     excecuteAbilityCommand(context, "/abilityput OOOOX lotm:dawnarmory");

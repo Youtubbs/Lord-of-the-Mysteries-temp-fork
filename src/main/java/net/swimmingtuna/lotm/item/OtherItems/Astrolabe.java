@@ -96,7 +96,7 @@ public class Astrolabe extends Item {
             boolean foundResource = false;
             String resourceKey = searchQuery.replace(' ', '_');
             int maxDistance = (int) (BeyonderUtil.getDivination(player) * 30.0);
-            if (hasPositionPrefix && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(player, BeyonderClassInit.APPRENTICE.get(), 0)) {
+            if (hasPositionPrefix && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(player, BeyonderClassInit.APPRENTICE.get(), 1)) {
                 maxDistance *= (int) 2.5f;
             }
             ResourceLocation resourceLocation;

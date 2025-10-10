@@ -12,6 +12,7 @@ import net.minecraft.world.item.*;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.beyonder.MonsterClass;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
+import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import virtuoel.pehkui.api.ScaleTypes;
 
@@ -50,7 +51,10 @@ public class MonsterTickLayer implements IFunction {
             for (Projectile pProjectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(100))) {
                 if (pProjectile.getPersistentData().getInt("monsterReverseProjectiles") == 0) {
                     if (pProjectile instanceof Arrow arrow && arrow.tickCount >= 80) {
-                        return;
+                        continue;
+                    }
+                    if (pProjectile.getOwner() instanceof LivingEntity owner && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(owner, BeyonderClassInit.SAILOR.get(), 0)) {
+                        continue;
                     }
                     if (reverseChance >= 10) {
                         float scale = ScaleTypes.BASE.getScaleData(pProjectile).getScale();

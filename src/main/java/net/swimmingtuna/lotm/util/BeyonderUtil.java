@@ -95,19 +95,13 @@ import net.swimmingtuna.lotm.item.SealedArtifacts.DeathKnell;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.*;
 import net.swimmingtuna.lotm.util.AllyInformation.PlayerAllyData;
-import net.swimmingtuna.lotm.util.ClientData.ClientAngerData;
-import net.swimmingtuna.lotm.util.ClientData.ClientLeftclickCooldownData;
-import net.swimmingtuna.lotm.util.ClientData.ClientShouldntRenderHandData;
-import net.swimmingtuna.lotm.util.ClientData.ClientWormOfStarData;
+import net.swimmingtuna.lotm.util.ClientData.*;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickHandlerSkill;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickHandlerSkillP;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickHandlerSword;
 import net.swimmingtuna.lotm.util.effect.ModEffects;
-import net.swimmingtuna.lotm.world.worlddata.BeyonderEntityData;
-import net.swimmingtuna.lotm.world.worlddata.CalamityEnhancementData;
+import net.swimmingtuna.lotm.world.worlddata.*;
 import net.swimmingtuna.lotm.world.worlddata.Faction.FactionData;
-import net.swimmingtuna.lotm.world.worlddata.PlayerMobTracker;
-import net.swimmingtuna.lotm.world.worlddata.SealStrengthenData;
 import net.swimmingtuna.lotm.world.worldgen.dimension.DimensionInit;
 import org.jetbrains.annotations.Nullable;
 import virtuoel.pehkui.api.ScaleTypes;
@@ -606,19 +600,19 @@ public class BeyonderUtil {
                 abilityNames.add(ItemInit.LIGHTNING_BRANCH.get());
                 abilityNames.add(ItemInit.SONIC_BOOM.get());
                 abilityNames.add(ItemInit.THUNDER_CLAP.get());
-            }
-            if (sequence == 3) {
-                abilityNames.add(ItemInit.AQUATIC_LIFE_MANIPULATION.get());
+                abilityNames.add(ItemInit.DESTRUCTIVE_WATER_DROPS.get());
             }
             if (sequence <= 2) {
                 abilityNames.add(ItemInit.RAIN_EYES.get());
                 abilityNames.add(ItemInit.VOLCANIC_ERUPTION.get());
                 abilityNames.add(ItemInit.EXTREME_COLDNESS.get());
                 abilityNames.add(ItemInit.LIGHTNING_BALL.get());
+                abilityNames.add(ItemInit.WRATH.get());
             }
             if (sequence <= 1) {
                 abilityNames.add(ItemInit.LIGHTNING_BALL_ABSORB.get());
-                abilityNames.add(ItemInit.SAILOR_LIGHTNING_TRAVEL.get());
+                abilityNames.add(ItemInit.LIGHT_TRANSFORMATION.get());
+                abilityNames.add(ItemInit.LIGHTNING_PILLAR.get());
                 abilityNames.add(ItemInit.STAR_OF_LIGHTNING.get());
                 abilityNames.add(ItemInit.LIGHTNING_REDIRECTION.get());
             }
@@ -1272,9 +1266,12 @@ public class BeyonderUtil {
         Item item = heldItem.getItem();
         int activeSlot = pPlayer.getInventory().selected;
 
-        if (ClientLeftclickCooldownData.getCooldown() > 0)
+        if (ClientLeftclickCooldownData.getCooldown() > 0) {
             return;
-
+        }
+        if (ClientSequenceData.getPathway() == BeyonderClassInit.SAILOR.get() && ClientSequenceData.getCurrentSequence() <= 6) {
+            LOTMNetworkHandler.sendToServer(new TornadoSailorC2S());
+        }
         LOTMNetworkHandler.sendToServer(new RequestCooldownSetC2S());
         if (!heldItem.isEmpty()) {
             if (item instanceof LeftClickHandlerSkill neededItem) {
@@ -1467,24 +1464,29 @@ public class BeyonderUtil {
         if (livingEntity.getPersistentData().getBoolean("planeswalkerSymbolization")) {
             abilityWeakness *= 2;
         }
+        if (livingEntity.getPersistentData().getInt("sailorWrath") >= 1) {
+            abilityStrengthened *= 1.5;
+        }
         int sequence = BeyonderUtil.getSequence(livingEntity);
         //SAILOR
         damageMap.put(ItemInit.ACIDIC_RAIN.get(), applyAbilityStrengthened((75.0f - (sequence * 10.5f)) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.AQUATIC_LIFE_MANIPULATION.get(), applyAbilityStrengthened((75.0f - (sequence * 7.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.AQUEOUS_LIGHT_PUSH.get(), applyAbilityStrengthened((12.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.AQUEOUS_LIGHT_PULL.get(), applyAbilityStrengthened((12.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.AQUEOUS_LIGHT_DROWN.get(), applyAbilityStrengthened((12.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.CALAMITY_INCARNATION_TORNADO.get(), applyAbilityStrengthened((450.0f - (75 * sequence)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.CALAMITY_INCARNATION_TSUNAMI.get(), applyAbilityStrengthened((300.0f - (45 * sequence)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.DESTRUCTIVE_WATER_DROPS.get(), applyAbilityStrengthened((300.0f - (sequence * 50.0f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.EARTHQUAKE.get(), applyAbilityStrengthened((112.5f - (sequence * 9)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.ENABLE_OR_DISABLE_LIGHTNING.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.EXTREME_COLDNESS.get(), applyAbilityStrengthened((225.0f - (sequence * 30)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.HURRICANE.get(), applyAbilityStrengthened((900.0f - (sequence * 150)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.LIGHT_TRANSFORMATION.get(), applyAbilityStrengthened((70.0f - (sequence * 35)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LIGHTNING_BALL.get(), applyAbilityStrengthened((15.0f + (15 - sequence * 4.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LIGHTNING_BALL_ABSORB.get(), applyAbilityStrengthened((15.0f + (15 - sequence * 4.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LIGHTNING_BRANCH.get(), applyAbilityStrengthened((100.0f - (sequence * 10.0f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LIGHTNING_REDIRECTION.get(), applyAbilityStrengthened((187.5f - (sequence * 90)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LIGHTNING_STORM.get(), applyAbilityStrengthened((750.0f - (sequence * 120)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.LIGHTNING_PILLAR.get(), applyAbilityStrengthened((50.0f - (sequence * 20)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MATTER_ACCELERATION_BLOCKS.get(), applyAbilityStrengthened((15.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MATTER_ACCELERATION_ENTITIES.get(), applyAbilityStrengthened((200.0f - (sequence * 60)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MATTER_ACCELERATION_SELF.get(), applyAbilityStrengthened((180.0f - (sequence * 45)) / abilityWeakness, abilityStrengthened));
@@ -1492,7 +1494,6 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.RAIN_EYES.get(), applyAbilityStrengthened((750.0f - (sequence * 75)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.ROAR.get(), applyAbilityStrengthened((15.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SAILOR_LIGHTNING.get(), applyAbilityStrengthened((100.0f - (15 * sequence)) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.SAILOR_LIGHTNING_TRAVEL.get(), applyAbilityStrengthened((600.0f - (sequence * 225)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SAILORPROJECTILECTONROL.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SIREN_SONG_HARM.get(), applyAbilityStrengthened((150.0f - (sequence * 18)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SIREN_SONG_WEAKEN.get(), applyAbilityStrengthened((150.0f - (sequence * 18)) / abilityWeakness, abilityStrengthened));
@@ -1512,6 +1513,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.WIND_MANIPULATION_BLADE.get(), applyAbilityStrengthened((10.5f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.WIND_MANIPULATION_FLIGHT.get(), applyAbilityStrengthened((0.0f), abilityStrengthened));
         damageMap.put(ItemInit.WIND_MANIPULATION_SENSE.get(), applyAbilityStrengthened((0.0f), abilityStrengthened));
+        damageMap.put(ItemInit.WRATH.get(), applyAbilityStrengthened((250.0f - (sequence * 50.0f)) / abilityWeakness, abilityStrengthened));
 
         // SPECTATOR
         damageMap.put(ItemInit.APPLY_MANIPULATION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
@@ -1709,18 +1711,20 @@ public class BeyonderUtil {
         abilityNames.add(ItemInit.TORNADO.get());
         abilityNames.add(ItemInit.EARTHQUAKE.get());
         abilityNames.add(ItemInit.ROAR.get());
-        abilityNames.add(ItemInit.AQUATIC_LIFE_MANIPULATION.get());
         abilityNames.add(ItemInit.LIGHTNING_STORM.get());
         abilityNames.add(ItemInit.LIGHTNING_BRANCH.get());
         abilityNames.add(ItemInit.SONIC_BOOM.get());
         abilityNames.add(ItemInit.THUNDER_CLAP.get());
         abilityNames.add(ItemInit.RAIN_EYES.get());
+        abilityNames.add(ItemInit.DESTRUCTIVE_WATER_DROPS.get());
         abilityNames.add(ItemInit.VOLCANIC_ERUPTION.get());
         abilityNames.add(ItemInit.EXTREME_COLDNESS.get());
+        abilityNames.add(ItemInit.WRATH.get());
         abilityNames.add(ItemInit.LIGHTNING_BALL.get());
         abilityNames.add(ItemInit.LIGHTNING_BALL_ABSORB.get());
-        abilityNames.add(ItemInit.SAILOR_LIGHTNING_TRAVEL.get());
+        abilityNames.add(ItemInit.LIGHT_TRANSFORMATION.get());
         abilityNames.add(ItemInit.STAR_OF_LIGHTNING.get());
+        abilityNames.add(ItemInit.LIGHTNING_PILLAR.get());
         abilityNames.add(ItemInit.LIGHTNING_REDIRECTION.get());
         abilityNames.add(ItemInit.STORM_SEAL.get());
         abilityNames.add(ItemInit.WATER_COLUMN.get());
@@ -3247,32 +3251,128 @@ public class BeyonderUtil {
         return true;
     }
 
-    public static void setSequence(LivingEntity livingEntity, int sequence) {
+    public static boolean setSequence(LivingEntity livingEntity, int sequence) {
         if (!livingEntity.level().isClientSide()) {
             if (livingEntity instanceof Player player) {
                 BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
+                if (Configs.COMMON.onlyOneGod.get()) {
+                    if (sequence == 0) {
+                        BeyonderClass currentPathway = holder.getCurrentClass();
+                        MinecraftServer server = player.getServer();
+                        if (currentPathway != null) {
+                            if (server != null) {
+                                Sequence0Data data = Sequence0Data.get(server);
+                                if (!data.claimSequence0(player.getUUID(), currentPathway)) {
+                                    return false;
+                                }
+                            }
+                        }
+                    } else {
+                        if (holder.getSequence() == 0) {
+                            MinecraftServer server = player.getServer();
+                            BeyonderClass currentPathway = holder.getCurrentClass();
+                            if (currentPathway != null) {
+                                if (server != null) {
+                                    Sequence0Data data = Sequence0Data.get(server);
+                                    data.releaseSequence0(player.getUUID(), currentPathway);
+                                }
+                            }
+                        }
+                    }
+                }
                 holder.setSequence(sequence);
+                return true;
             } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
+                if (Configs.COMMON.onlyOneGod.get()) {
+                    if (sequence == 0) {
+                        BeyonderClass currentPathway = playerMobEntity.getCurrentPathway();
+                        if (currentPathway != null && livingEntity.getServer() != null) {
+                            Sequence0Data data = Sequence0Data.get(livingEntity.getServer());
+                            if (!data.claimSequence0(playerMobEntity.getUUID(), currentPathway)) {
+                                return false;
+                            }
+                        }
+                    } else {
+                        if (playerMobEntity.getCurrentSequence() == 0 && livingEntity.getServer() != null) {
+                            BeyonderClass currentPathway = playerMobEntity.getCurrentPathway();
+                            if (currentPathway != null) {
+                                Sequence0Data data = Sequence0Data.get(livingEntity.getServer());
+                                data.releaseSequence0(playerMobEntity.getUUID(), currentPathway);
+                            }
+                        }
+                    }
+                }
                 playerMobEntity.setSequence(sequence);
+                return true;
             } else {
                 livingEntity.getPersistentData().putInt("separateEntitySequence", sequence);
+                return true;
             }
         }
+        return false;
     }
 
-    public static void setPathwayAndSequence(LivingEntity livingEntity, BeyonderClass pathway, int sequence) {
+    public static boolean setPathwayAndSequence(LivingEntity livingEntity, BeyonderClass pathway, int sequence) {
         if (!livingEntity.level().isClientSide()) {
             if (livingEntity instanceof Player player) {
                 BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
-                holder.setSequence(sequence);
+                BeyonderClass oldPathway = holder.getCurrentClass();
+                int oldSequence = holder.getSequence();
+                if (Configs.COMMON.onlyOneGod.get()) {
+                    if (sequence == 0) {
+                        Sequence0Data data = Sequence0Data.get(player.getServer());
+                        if (!data.claimSequence0(player.getUUID(), pathway)) {
+                            return false;
+                        }
+
+                        if (oldSequence == 0 && oldPathway != null && !oldPathway.equals(pathway)) {
+                            data.releaseSequence0(player.getUUID(), oldPathway);
+                        }
+                    } else {
+                        if (oldSequence == 0 && oldPathway != null) {
+                            Sequence0Data data = Sequence0Data.get(player.getServer());
+                            data.releaseSequence0(player.getUUID(), oldPathway);
+                        }
+                    }
+                }
+
                 holder.setPathway(pathway);
+                holder.setSequence(sequence);
+                return true;
             } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
-                playerMobEntity.setSequence(sequence);
+                BeyonderClass oldPathway = playerMobEntity.getCurrentPathway();
+                int oldSequence = playerMobEntity.getCurrentSequence();
+                if (Configs.COMMON.onlyOneGod.get()) {
+                    if (sequence == 0 && livingEntity.getServer() != null) {
+                        Sequence0Data data = Sequence0Data.get(livingEntity.getServer());
+
+                        if (!data.claimSequence0(playerMobEntity.getUUID(), pathway)) {
+                            return false;
+                        }
+
+                        if (oldSequence == 0 && oldPathway != null && !oldPathway.equals(pathway)) {
+                            data.releaseSequence0(playerMobEntity.getUUID(), oldPathway);
+                        }
+                    } else {
+                        if (oldSequence == 0 && oldPathway != null && livingEntity.getServer() != null) {
+                            Sequence0Data data = Sequence0Data.get(livingEntity.getServer());
+                            data.releaseSequence0(playerMobEntity.getUUID(), oldPathway);
+                        }
+                    }
+                }
                 playerMobEntity.setPathway(pathway);
+                playerMobEntity.setSequence(sequence);
+                return true;
             } else {
-                return;
+                return false;
             }
         }
+        return false;
+    }
+
+    public static void notifySequence0Occupied(Player player, BeyonderClass pathway) {
+        player.sendSystemMessage(Component.literal("Cannot advance to Sequence 0. Another Beyonder already holds this position in the " + pathway.getClass().getSimpleName() + " pathway.")
+                .withStyle(ChatFormatting.RED));
     }
 
     public static void removePathway(LivingEntity living) {
@@ -3578,7 +3678,7 @@ public class BeyonderUtil {
             if (!calledBySealedUtils) {
                 SealedUtils.removeAllSeals(livingEntity);
             }
-            tag.putInt("sailorLightningTravel", 0);
+            tag.putBoolean("sailorLightTransformation", false);
             tag.putInt("prophecyEarthquake", 0);
             tag.putInt("prophecyPlague", 0);
             tag.putInt("prophecySinkhole", 0);
@@ -4135,7 +4235,6 @@ public class BeyonderUtil {
         forceLookAtPosition(player, targetPos, smooth);
     }
 
-    // Force player to look in a specific direction (yaw/pitch)
     public static void forceLookDirection(ServerPlayer player, float yaw, float pitch, boolean smooth) {
         ForceLookPacketS2C packet = new ForceLookPacketS2C(yaw, pitch, smooth);
         sendPacketToPlayer(player, packet);

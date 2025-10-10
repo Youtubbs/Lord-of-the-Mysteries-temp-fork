@@ -68,9 +68,12 @@ public class CorruptionAndLuckHandler {
                     for (Projectile projectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(100))) {
                         if (projectile.getPersistentData().getInt("windDodgeProjectilesCounter") == 0) {
                             if (projectile instanceof Arrow arrow && arrow.tickCount >= 100) {
-                                return;
+                                continue;
                             }
-                            float scale = ScaleTypes.BASE.getScaleData(projectile).getScale();
+                            if (projectile.getOwner() instanceof LivingEntity owner && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(owner, BeyonderClassInit.SAILOR.get(), 0)) {
+                                continue;
+                            }
+                             float scale = ScaleTypes.BASE.getScaleData(projectile).getScale();
                             double maxDistance = 6 * scale;
                             double deltaX = Math.abs(projectile.getX() - livingEntity.getX());
                             double deltaY = Math.abs(projectile.getY() - livingEntity.getY());
@@ -1508,7 +1511,7 @@ public class CorruptionAndLuckHandler {
             if (tornadoInt == 1) {
                 TornadoEntity tornado = new TornadoEntity(EntityInit.TORNADO_ENTITY.get(), livingEntity.level());
                 tornado.setTornadoLifecount(120 + (calamityEnhancement * 30));
-                tornado.setTornadoPickup(true);
+                tornado.setPickupBlock(true);
                 tornado.setTornadoRandom(true);
                 tornado.setTornadoHeight(50 + (calamityEnhancement * 15));
                 tornado.setTornadoRadius(25 + (calamityEnhancement * 5));

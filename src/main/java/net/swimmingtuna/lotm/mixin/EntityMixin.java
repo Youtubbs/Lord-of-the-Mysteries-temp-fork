@@ -21,8 +21,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Set;
 
-import static net.swimmingtuna.lotm.util.BeyonderUtil.shouldBypassSeal;
-
 @Mixin(Entity.class)
 public abstract class EntityMixin {
 
@@ -47,6 +45,8 @@ public abstract class EntityMixin {
                     if (BeyonderUtil.isChunkProtected(entity, entity.blockPosition())) {
                         BeyonderUtil.putShouldntDestroyBlocks(entity, 45);
                     }
+                } else if (entity instanceof Player player && !BeyonderUtil.getDestruction(player)) {
+                    BeyonderUtil.putShouldntDestroyBlocks(entity, 45);
                 }
             }
             if (tag.getInt("ignoreShouldntRender") >= 1) {
@@ -106,7 +106,7 @@ public abstract class EntityMixin {
     @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z", at = @At("HEAD"), cancellable = true)
     private void checkDimensionalSightSealMain(ServerLevel pLevel, double pX, double pY, double pZ, Set<RelativeMovement> pRelativeMovements, float pYRot, float pXRot, CallbackInfoReturnable<Boolean> cir) {
         Entity entity = (Entity) (Object) this;
-        if (shouldBypassSeal()) {
+        if (BeyonderUtil.shouldBypassSeal()) {
             return;
         }
         if (entity instanceof LivingEntity) {
@@ -124,7 +124,7 @@ public abstract class EntityMixin {
     @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"), cancellable = true)
     private void checkDimensionalSightSealSimple(double pX, double pY, double pZ, CallbackInfo ci) {
         Entity entity = (Entity) (Object) this;
-        if (shouldBypassSeal()) {
+        if (BeyonderUtil.shouldBypassSeal()) {
             return;
         }
         if (entity instanceof LivingEntity) {
@@ -141,7 +141,7 @@ public abstract class EntityMixin {
     @Inject(method = "teleportToWithTicket(DDD)V", at = @At("HEAD"), cancellable = true)
     private void checkDimensionalSightSealWithTicket(double pX, double pY, double pZ, CallbackInfo ci) {
         Entity entity = (Entity) (Object) this;
-        if (shouldBypassSeal()) {
+        if (BeyonderUtil.shouldBypassSeal()) {
             return;
         }
         if (entity instanceof LivingEntity) {

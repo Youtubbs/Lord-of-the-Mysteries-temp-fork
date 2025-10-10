@@ -17,6 +17,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
@@ -33,6 +34,7 @@ import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
+import net.swimmingtuna.lotm.util.ClientData.ClientAngerData;
 import net.swimmingtuna.lotm.util.ReachChangeUUIDs;
 import org.jetbrains.annotations.NotNull;
 
@@ -51,6 +53,12 @@ public class RagingBlows extends SimpleAbilityItem {
         if (!checkAll(player)) {
             return InteractionResult.FAIL;
         }
+        if (ClientAngerData.getAnger() < 30) {
+            if (player instanceof Player pPlayer) {
+                pPlayer.displayClientMessage(Component.literal("You need at least 30% anger to use this ability").withStyle(ChatFormatting.RED).withStyle(ChatFormatting.BOLD), true);
+            }
+            return InteractionResult.FAIL;
+        }
         ragingBlows(player);
         addCooldown(player);
         useSpirituality(player);
@@ -61,6 +69,12 @@ public class RagingBlows extends SimpleAbilityItem {
     public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
         if (!player.level().isClientSide()) {
             if (!checkAll(player)) {
+                return InteractionResult.FAIL;
+            }
+            if (ClientAngerData.getAnger() < 30) {
+                if (player instanceof Player pPlayer) {
+                    pPlayer.displayClientMessage(Component.literal("You need at least 30% anger to use this ability").withStyle(ChatFormatting.RED).withStyle(ChatFormatting.BOLD), true);
+                }
                 return InteractionResult.FAIL;
             }
             addCooldown(player, this, (int) (this.cooldown * 2.0f));
@@ -437,7 +451,7 @@ public class RagingBlows extends SimpleAbilityItem {
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.literal("Upon use, unleash a fury of blows in the direction you're looking for a period of time. Use on an entity to throw them into a rapid combo."));
+        tooltipComponents.add(Component.literal("Will fail if not enough anger is accumulated. Upon use, unleash a fury of blows in the direction you're looking for a period of time. Use on an entity to throw them into a rapid combo."));
         tooltipComponents.add(Component.literal("Spirituality Used: ").append(Component.literal("45").withStyle(ChatFormatting.YELLOW)));
         tooltipComponents.add(Component.literal("Cooldown: ").append(Component.literal("15 Seconds").withStyle(ChatFormatting.YELLOW)));
         tooltipComponents.add(getPathwayText(this.requiredClass.get()));

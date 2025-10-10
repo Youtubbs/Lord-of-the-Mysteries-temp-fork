@@ -146,8 +146,10 @@ public class ItemInit {
             () -> new MatterAccelerationEntities(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MATTER_ACCELERATION_SELF = ITEMS.register("matteraccelerationself",
             () -> new MatterAccelerationSelf(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> SAILOR_LIGHTNING_TRAVEL = ITEMS.register("sailorlightningtravel",
-            () -> new SailorLightningTravel(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> LIGHT_TRANSFORMATION = ITEMS.register("lighttransformation",
+            () -> new SailorLightTransformation(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> LIGHTNING_PILLAR = ITEMS.register("lightningpillar",
+            () -> new LightningPillar(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> STORM_SEAL = ITEMS.register("stormseal",
             () -> new StormSeal(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> VOLCANIC_ERUPTION = ITEMS.register("volcaniceruption",
@@ -188,8 +190,10 @@ public class ItemInit {
             () -> new WindManipulationSense(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ACIDIC_RAIN = ITEMS.register("acidicrain",
             () -> new AcidicRain(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> AQUATIC_LIFE_MANIPULATION = ITEMS.register("aquaticlifemanipulation",
-            () -> new AquaticLifeManipulation(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> WRATH = ITEMS.register("wrath",
+            () -> new Wrath(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> DESTRUCTIVE_WATER_DROPS = ITEMS.register("destructive_water_drops",
+            () -> new DestructiveWaterDrops(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> TSUNAMI_SEAL = ITEMS.register("tsunamiseal",
             () -> new TsunamiSeal(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SIREN_SONG_HARM = ITEMS.register("siren_song_harm",

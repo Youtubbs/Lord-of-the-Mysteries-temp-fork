@@ -3,12 +3,14 @@ package net.swimmingtuna.lotm.beyonder;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -30,11 +32,13 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.eventbus.api.Event;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.SailorAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.entity.AqueousLightEntityPull;
+import net.swimmingtuna.lotm.entity.AqueousLightEntityPush;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.SailorPassiveEvents;
@@ -43,6 +47,8 @@ import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 
 import java.util.*;
+
+import static net.swimmingtuna.lotm.entity.AqueousLightEntity.summonEntityWithSpeed;
 
 public class SailorClass implements BeyonderClass {
     public static int dolhpinsGrace = 0;
@@ -159,9 +165,6 @@ public class SailorClass implements BeyonderClass {
             Item item = entry.getValue();
 
             if (level >= sequenceLevel) {
-                if (item == ItemInit.AQUATIC_LIFE_MANIPULATION.get() && sequenceLevel < 3) {
-                    continue;
-                }
                 if (item == ItemInit.LIGHTNING_BALL.get() && sequenceLevel < 2) {
                     continue;
                 }
@@ -221,22 +224,24 @@ public class SailorClass implements BeyonderClass {
         items.put(4, ItemInit.EARTHQUAKE.get());
         items.put(4, ItemInit.ROAR.get());
 
-        items.put(3, ItemInit.AQUATIC_LIFE_MANIPULATION.get());
         items.put(3, ItemInit.LIGHTNING_STORM.get());
         items.put(3, ItemInit.LIGHTNING_BRANCH.get());
         items.put(3, ItemInit.SONIC_BOOM.get());
         items.put(3, ItemInit.THUNDER_CLAP.get());
+        items.put(3, ItemInit.DESTRUCTIVE_WATER_DROPS.get());
+        items.put(3, ItemInit.RAIN_EYES.get());
 
         items.put(2, ItemInit.LIGHTNING_BALL.get());
         items.put(2, ItemInit.VOLCANIC_ERUPTION.get());
-        items.put(2, ItemInit.RAIN_EYES.get());
         items.put(2, ItemInit.EXTREME_COLDNESS.get());
         items.put(2, ItemInit.CALAMITY_INCARNATION_TORNADO.get());
         items.put(2, ItemInit.CALAMITY_INCARNATION_TSUNAMI.get());
+        items.put(2, ItemInit.WRATH.get());
 
         items.put(1, ItemInit.LIGHTNING_BALL_ABSORB.get());
         items.put(1, ItemInit.STAR_OF_LIGHTNING.get());
-        items.put(1, ItemInit.SAILOR_LIGHTNING_TRAVEL.get());
+        items.put(1, ItemInit.LIGHT_TRANSFORMATION.get());
+        items.put(1, ItemInit.LIGHTNING_PILLAR.get());
         items.put(1, ItemInit.LIGHTNING_REDIRECTION.get());
 
         items.put(0, ItemInit.STORM_SEAL.get());
@@ -315,6 +320,68 @@ public class SailorClass implements BeyonderClass {
                             }
                         }
                     }
+                    if (livingAttacker.isInWaterOrRain() || isNearWater(livingAttacker)) {
+                        shootFromNearbyWater(attacked, livingAttacker);
+                    }
+                }
+            }
+        }
+    }
+
+    public static boolean isNearWater(LivingEntity entity) {
+        BlockPos pos = entity.blockPosition();
+        int waterCount = 0;
+        int radius = 30;
+
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -radius; y <= radius; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    if (x * x + y * y + z * z <= radius * radius) {
+                        BlockPos checkPos = pos.offset(x, y, z);
+                        if (entity.level().getBlockState(checkPos).getFluidState().is(FluidTags.WATER)) {
+                            waterCount++;
+                            if (waterCount > 80) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static void shootFromNearbyWater(LivingEntity target, LivingEntity player) {
+        BlockPos pos = target.blockPosition();
+        int radius = 30;
+
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -radius; y <= radius; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    if (x * x + y * y + z * z <= radius * radius) {
+                        BlockPos checkPos = pos.offset(x, y, z);
+                        if (target.level().getBlockState(checkPos).getFluidState().is(FluidTags.WATER)) {
+                            if (target.level().random.nextInt(30) == 0) {
+                                Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
+                                Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
+                                Vec3 direction = targetPos.subtract(waterPos).normalize();
+                                Vec3 velocity = direction.scale(1.5);
+                                summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                            } else if (target.level().random.nextInt(30) == 1) {
+                                Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
+                                Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
+                                Vec3 direction = targetPos.subtract(waterPos).normalize();
+                                Vec3 velocity = direction.scale(1.5);
+                                AqueousLightEntityPush.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                            } else if (target.level().random.nextInt(30) == 2) {
+                                Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
+                                Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
+                                Vec3 direction = targetPos.subtract(waterPos).normalize();
+                                Vec3 velocity = direction.scale(1.5);
+                                AqueousLightEntityPull.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -359,6 +426,11 @@ public class SailorClass implements BeyonderClass {
         } else {
             EventManager.removeFromRegularLoop(living, EFunctions.RAIN_EYES.get());
         }
+    }
+
+    public static void sailorHurtEvent(LivingHurtEvent event) {
+        float amount = event.getAmount();
+        Entity attacker = event.getSource().getDirectEntity();
     }
 
     private static void explodeMob(LivingEntity mob) {

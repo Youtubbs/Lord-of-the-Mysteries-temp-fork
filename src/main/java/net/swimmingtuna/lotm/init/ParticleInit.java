@@ -15,6 +15,8 @@ public class ParticleInit {
 
     public static final RegistryObject<SimpleParticleType> AQUA_FLASH_PARTICLE =
             PARTICLE_TYPES.register("aqua_flash_particle", () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> DESTRUCTIVE_WATER_PARTICLE =
+            PARTICLE_TYPES.register("destructive_water_particle", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> WHITE_FLASH_PARTICLE =
             PARTICLE_TYPES.register("white_flash_particle", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> YELLOW_FLASH_PARTICLE =

@@ -50,13 +50,19 @@ public enum EFunctions {
     CALAMITY_INCARNATION_TORNADO(new CalamityIncarnationTornadoLayer()),
     RAGINGCOMBO(new RagingComboLayer()),
     WIND_MANIPULATION_SENSE(new WindManipulationSenseLayer()),
-    LIGHTNINGTRAVEL(new SailorLightningTravelLayer()),
+    LIGHTTRANSFORMATION(new LightTransformationLayer()),
+    LIGHTTRANSFORMATIONHURT(new LightTransformationHurtLayer()),
+
     MATTER_ACCELERATION_BLOCKS(new MatterAccelerationBlocksLayer()),
     AQUEOUS_LIGHT_DROWN_TICK(new AqueousLightDrownTickLayer()), //
     EXTREME_COLDNESS_TICK(new ExtremeColdnessTickLayer()),
     STORM_SEAL_TICK(new StormSealTickLayer()),
     TSUNAMI_SEAL_TICK(new TsunamiSealTickLayer()),
     WIND_BLADE_TICK(new WindBladeLayer()),
+    WRATH_TICK(new WrathLayer()),
+    DESTRUCTIVE_WATER_DROP_TICK(new DestructiveWaterDropLayer()),
+
+
 
 
     //SPECTATOR

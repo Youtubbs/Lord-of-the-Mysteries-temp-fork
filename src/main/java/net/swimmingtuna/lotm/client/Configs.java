@@ -42,6 +42,7 @@ public class Configs {
         public ForgeConfigSpec.BooleanValue shouldUseAbilitiesNearSpawn;
         public ForgeConfigSpec.BooleanValue factionsEnabled;
         public ForgeConfigSpec.BooleanValue beyonderSupppression;
+        public ForgeConfigSpec.BooleanValue onlyOneGod;
         public ForgeConfigSpec.ConfigValue<List<? extends Integer>> safeSequences;
 
 
@@ -71,6 +72,10 @@ public class Configs {
             shouldDestroyBlocks = builder
                     .comment("If disabled, most abilities that don't rely on block breaking/altering to work properly won't destroy/alter blocks")
                     .define("Abilities Should Break Blocks", true);
+
+            onlyOneGod = builder
+                    .comment("If enabled, only one Sequence 0 will be allowed per world.")
+                    .define("Only One God", false);
 
             shouldNpcSpawn = builder
                     .comment("Disables or enables whether NPCs should naturally spawn in the world.")

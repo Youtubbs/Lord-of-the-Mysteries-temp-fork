@@ -137,7 +137,7 @@ public class Prophecy extends LeftClickHandlerSkill {
                 } else {
                     tornado.setTornadoLifecount(200);
                 }
-                tornado.setTornadoPickup(false);
+                tornado.setPickupBlock(false);
                 tornado.setTornadoMov(livingEntity.getLookAngle().scale(0.5f).toVector3f());
                 livingEntity.level().addFreshEntity(tornado);
                 if (livingEntity instanceof Player player) {

@@ -23,6 +23,12 @@ public class EntityInit {
     public static final RegistryObject<EntityType<AqueousLightEntity>> AQUEOUS_LIGHT_ENTITY_DROWN =
             ENTITIES.register("aqueous_light", () -> EntityType.Builder.<AqueousLightEntity>of(AqueousLightEntity::new, MobCategory.MISC)
                     .sized(0.5f,0.5f).clientTrackingRange(100).build(new ResourceLocation(LOTM.MOD_ID, "aqueous_light").toString()));
+    public static final RegistryObject<EntityType<LightningPillarEntity>> LIGHTNING_PILLAR =
+            ENTITIES.register("lightning_pillar", () -> EntityType.Builder.<LightningPillarEntity>of(LightningPillarEntity::new, MobCategory.MISC)
+                    .sized(0.5f,0.5f).clientTrackingRange(400).build(new ResourceLocation(LOTM.MOD_ID, "lightning_pillar").toString()));
+    public static final RegistryObject<EntityType<DestructiveWaterDropEntity>> DESTRUCTIVE_WATER_DROP =
+            ENTITIES.register("destructive_water_drop", () -> EntityType.Builder.<DestructiveWaterDropEntity>of(DestructiveWaterDropEntity::new, MobCategory.MISC)
+                    .sized(0.5f,0.5f).clientTrackingRange(100).build(new ResourceLocation(LOTM.MOD_ID, "destructive_water_drop").toString()));
     public static final RegistryObject<EntityType<StarfallEntity>> STARFALL_ENTITY =
             ENTITIES.register("starfall_entity", () -> EntityType.Builder.<StarfallEntity>of(StarfallEntity::new, MobCategory.MISC)
                     .sized(0.1f,0.1f).clientTrackingRange(500).build(new ResourceLocation(LOTM.MOD_ID, "starfall_entity").toString()));

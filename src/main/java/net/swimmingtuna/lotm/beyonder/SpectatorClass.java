@@ -400,7 +400,7 @@ public class SpectatorClass implements BeyonderClass {
                 }
                 tornadoEntity.setTornadoMov(livingEntity.getLookAngle().scale(0.5f).toVector3f());
                 tornadoEntity.setTornadoRandom(true);
-                tornadoEntity.setTornadoPickup(false);
+                tornadoEntity.setPickupBlock(false);
                 livingEntity.level().addFreshEntity(tornadoEntity);
             }
             if (earthquake == 1) {

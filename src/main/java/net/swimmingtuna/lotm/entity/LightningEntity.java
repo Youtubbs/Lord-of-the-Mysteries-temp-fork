@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,8 +48,6 @@ public class LightningEntity extends AbstractHurtingProjectile {
     private static final EntityDataAccessor<Boolean> STAR = SynchedEntityData.defineId(LightningEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SYNCHED_MOVEMENT = SynchedEntityData.defineId(LightningEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private int interpolationSteps = 10;
-    private int currentStep = 0;
     private List<Vec3> positions = new ArrayList<>();
     private List<AABB> boundingBoxes = new ArrayList<>();
     private Random random = new Random();
@@ -117,7 +116,7 @@ public class LightningEntity extends AbstractHurtingProjectile {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("MaxLength")) {
             this.setMaxLength(compound.getInt("MaxLength"));
@@ -187,7 +186,7 @@ public class LightningEntity extends AbstractHurtingProjectile {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(@NotNull CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("MaxLength", this.getMaxLength());
         compound.putInt("Damage", this.getDamage());
@@ -398,9 +397,8 @@ public class LightningEntity extends AbstractHurtingProjectile {
                                         new BlockPos((int) checkArea.minX, (int) checkArea.minY, (int) checkArea.minZ),
                                         new BlockPos((int) checkArea.maxX, (int) checkArea.maxY, (int) checkArea.maxZ))) {
                                     if (!this.level().getBlockState(blockPos).isAir() && !this.level().getBlockState(blockPos).getBlock().equals(Blocks.WATER)) {
-                                        Vec3 hitPos = currentPos;
                                         try {
-                                            explodeLightningBlock(BlockPos.containing(hitPos), getDamage() * 0.25);
+                                            explodeLightningBlock(BlockPos.containing(currentPos), getDamage() * 0.25);
                                         } catch (IllegalArgumentException e) {
                                             LOTM.LOGGER.error("Error in lightning explosion, discarding entity: " + e.getMessage());
                                         }
@@ -500,17 +498,6 @@ public class LightningEntity extends AbstractHurtingProjectile {
                     }
                 }
             }
-
-            if (!this.level().isClientSide() && owner != null) {
-                CompoundTag tag = owner.getPersistentData();
-                if (tag.getInt("sailorLightningTravel") >= 1 && lastPos != null) {
-                    LOTM.LOGGER.info("CALLED THIS");
-                    owner.teleportTo(lastPos.x(), lastPos.y, lastPos.z);
-                    owner.getPersistentData().putInt("sailorLightningTravel", 10);
-                    Vec3 lookVec = owner.getLookAngle();
-                    this.setDeltaMovement(lookVec.x, lookVec.y, lookVec.z);
-                }
-            }
         } catch (IllegalArgumentException e) {
             // If we catch the specific exception from the crash report, log and discard
             if (e.getMessage() != null && e.getMessage().contains("Start element") && e.getMessage().contains("is larger than end element")) {
@@ -529,7 +516,7 @@ public class LightningEntity extends AbstractHurtingProjectile {
     }
 
     public void explodeLightningBlock(BlockPos hitPos, double radius) {
-        // Add safety checks for extreme values
+        boolean ownerIsSailorFour = !this.level().isClientSide() && this.getOwner() != null && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(this.getOwner(), BeyonderClassInit.SAILOR.get(), 4);
         if (hitPos == null ||
                 hitPos.getX() < -30000000 || hitPos.getX() > 30000000 ||
                 hitPos.getY() < -30000000 || hitPos.getY() > 30000000 ||
@@ -542,11 +529,8 @@ public class LightningEntity extends AbstractHurtingProjectile {
         }
 
         try {
-            // Calculate safe bounds for BlockPos.betweenClosed
             BlockPos minPos = hitPos.offset((int) -radius, (int) -radius, (int) -radius);
             BlockPos maxPos = hitPos.offset((int) radius, (int) radius, (int) radius);
-
-            // Safety check for block iteration
             if (minPos.getX() > maxPos.getX() || minPos.getY() > maxPos.getY() || minPos.getZ() > maxPos.getZ()) {
                 LOTM.LOGGER.warn("Invalid block range in lightning explosion, discarding");
                 this.discard();
@@ -561,7 +545,6 @@ public class LightningEntity extends AbstractHurtingProjectile {
                 BeyonderUtil.destroyBlocksInSphere(this, hitPos, radius * 0.35f, 0);
             }
 
-            // Create explosion AABB
             double newRadius = radius * 0.7;
             double minX = hitPos.getX() - newRadius;
             double minY = hitPos.getY() - newRadius;
@@ -569,8 +552,6 @@ public class LightningEntity extends AbstractHurtingProjectile {
             double maxX = hitPos.getX() + newRadius;
             double maxY = hitPos.getY() + newRadius;
             double maxZ = hitPos.getZ() + newRadius;
-
-            // Ensure min values are less than max values
             if (minX > maxX) {
                 double temp = minX;
                 minX = maxX;
@@ -599,12 +580,32 @@ public class LightningEntity extends AbstractHurtingProjectile {
             AABB explosionArea = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
 
             List<Entity> entities = new ArrayList<>(this.level().getEntities(this, explosionArea));
+            Vec3 centerPos = hitPos.getCenter();
+
+            Entity primaryTarget = null;
+            double closestDistance = Double.MAX_VALUE;
+            for (Entity entity : entities) {
+                if (entity instanceof LivingEntity && entity != getOwner()) {
+                    double distance = entity.distanceToSqr(centerPos);
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                        primaryTarget = entity;
+                    }
+                }
+            }
+
             for (Entity entity : entities) {
                 if (entity instanceof LivingEntity livingEntity) {
                     float damage = (float) Math.max((double) getDamage() / 5, (getDamage() - (entity.distanceToSqr(hitPos.getCenter()))) * 1.5);
                     if (getOwner() != null && (BeyonderUtil.areAllies(livingEntity, getOwner())) || entity == getOwner()) {
                         damage /= 4.0f;
                     }
+
+                    if (ownerIsSailorFour && entity != getOwner() && entity != primaryTarget && primaryTarget != null) {
+                        generateLightningSparkPath(primaryTarget.position().add(0, primaryTarget.getBbHeight() / 2, 0), entity.position().add(0, entity.getBbHeight() / 2, 0));
+                        damage *= 1.3f;
+                    }
+
                     if (this.getOwner() == null) {
                         if (!BeyonderUtil.isBeyonderCapable(livingEntity)) {
                             livingEntity.hurt(BeyonderUtil.lightningSource(this, livingEntity), damage);
@@ -644,7 +645,6 @@ public class LightningEntity extends AbstractHurtingProjectile {
                 }
             }
         } catch (IllegalArgumentException e) {
-            // Specific check for the error in the crash report
             if (e.getMessage() != null && e.getMessage().contains("Start element") && e.getMessage().contains("is larger than end element")) {
                 LOTM.LOGGER.error("Caught specific error in explodeLightningBlock, discarding entity: " + e.getMessage());
                 this.discard();
@@ -657,6 +657,45 @@ public class LightningEntity extends AbstractHurtingProjectile {
             this.discard();
         }
     }
+
+    private void generateLightningSparkPath(Vec3 start, Vec3 end) {
+        Vec3 current = start;
+        Vec3 direction = end.subtract(start);
+        double totalDistance = direction.length();
+        direction = direction.normalize();
+        double segmentLength = 0.3;
+        int segments = (int) (totalDistance / segmentLength);
+        RandomSource random = this.level().getRandom();
+        for (int i = 0; i < segments; i++) {
+            double offsetX = (random.nextDouble() - 0.5) * 0.4;
+            double offsetY = (random.nextDouble() - 0.5) * 0.4;
+            double offsetZ = (random.nextDouble() - 0.5) * 0.4;
+            Vec3 next = current.add(direction.x * segmentLength + offsetX, direction.y * segmentLength + offsetY, direction.z * segmentLength + offsetZ);
+            if (this.level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, current.x, current.y, current.z, 2, 0.05, 0.05, 0.05, 0.01);
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, current.x, current.y, current.z, 1, 0.02, 0.02, 0.02, 0.0);
+            }
+            current = next;
+            if (random.nextFloat() < 0.2 && i < segments - 3) {
+                generateBranch(current, direction, random, 2);
+            }
+        }
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, 5, 0.1, 0.1, 0.1, 0.05);
+        }
+    }
+
+    private void generateBranch(Vec3 start, Vec3 mainDirection, RandomSource random, int length) {
+        Vec3 current = start;
+        Vec3 branchDir = new Vec3(mainDirection.x + (random.nextDouble() - 0.5) * 2, mainDirection.y + (random.nextDouble() - 0.5) * 2, mainDirection.z + (random.nextDouble() - 0.5) * 2).normalize();
+        for (int i = 0; i < length; i++) {
+            current = current.add(branchDir.scale(0.2));
+            if (this.level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, current.x, current.y, current.z, 1, 0.03, 0.03, 0.03, 0.01);
+            }
+        }
+    }
+
 
     @Override
     public boolean isNoGravity() {
@@ -681,7 +720,7 @@ public class LightningEntity extends AbstractHurtingProjectile {
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult result) {
+    protected void onHitEntity(@NotNull EntityHitResult result) {
         if (!this.level().isClientSide()) {
             if (result.getEntity() instanceof LivingEntity entity) {
                 if (this.getOwner() == null) {

@@ -98,7 +98,7 @@ public class BeyonderHolder extends PlayerCapability {
 
         BaseAttributes.cleanAll(player);
 
-        LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence), (ServerPlayer) player);
+        LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
     }
 
     public void setPathwayAndSequence(BeyonderClass newClass, int sequence) {
@@ -135,7 +135,7 @@ public class BeyonderHolder extends PlayerCapability {
         updateTracking();
         newClass.applyAllModifiers(player, sequence);
         newClass.addAllEvents(player, sequence);
-        LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence), (ServerPlayer) player);
+        LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
     }
 
     public double getMaxSpirituality() {
@@ -228,7 +228,7 @@ public class BeyonderHolder extends PlayerCapability {
             updateTracking();
             currentClass.applyAllModifiers(player, currentSequence);
             currentClass.addAllEvents(player, currentSequence);
-            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence), (ServerPlayer) player);
+            LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
         }
     }
 

@@ -154,7 +154,7 @@ public class EnableDisableRipple extends SimpleAbilityItem {
                         TornadoEntity tornadoEntity = new TornadoEntity(EntityInit.TORNADO_ENTITY.get(), player.level());
                         tornadoEntity.setTornadoLifecount(100);
                         tornadoEntity.setOwner(player);
-                        tornadoEntity.setTornadoPickup(true);
+                        tornadoEntity.setPickupBlock(true);
                         tornadoEntity.setTornadoRadius(30 - (sequence * 6) + (enhancement * 5));
                         tornadoEntity.setTornadoHeight(50 - (sequence * 8) + (enhancement * 8));
                         tornadoEntity.teleportTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());

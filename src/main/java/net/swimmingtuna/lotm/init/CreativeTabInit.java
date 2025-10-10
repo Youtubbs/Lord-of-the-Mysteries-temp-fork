@@ -147,7 +147,6 @@ public class CreativeTabInit {
                         event.accept(ItemInit.EARTHQUAKE.get());
                         event.accept(ItemInit.SAILORPROJECTILECTONROL.get());
                         event.accept(ItemInit.ROAR.get());
-                        event.accept(ItemInit.AQUATIC_LIFE_MANIPULATION.get());
                         event.accept(ItemInit.LIGHTNING_STORM.get());
                         event.accept(ItemInit.LIGHTNING_BRANCH.get());
                         event.accept(ItemInit.SONIC_BOOM.get());
@@ -158,7 +157,10 @@ public class CreativeTabInit {
                         event.accept(ItemInit.EXTREME_COLDNESS.get());
                         event.accept(ItemInit.VOLCANIC_ERUPTION.get());
                         event.accept(ItemInit.LIGHTNING_BALL.get());
-                        event.accept(ItemInit.SAILOR_LIGHTNING_TRAVEL.get());
+                        event.accept(ItemInit.WRATH.get());
+                        event.accept(ItemInit.DESTRUCTIVE_WATER_DROPS.get());
+                        event.accept(ItemInit.LIGHT_TRANSFORMATION.get());
+                        event.accept(ItemInit.LIGHTNING_PILLAR.get());
                         event.accept(ItemInit.LIGHTNING_BALL_ABSORB.get());
                         event.accept(ItemInit.STAR_OF_LIGHTNING.get());
                         event.accept(ItemInit.STORM_SEAL.get());

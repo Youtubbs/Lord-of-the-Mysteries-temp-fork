@@ -123,7 +123,7 @@ public class MisfortuneManipulation extends LeftClickHandlerSkill {
                 TornadoEntity tornadoEntity = new TornadoEntity(EntityInit.TORNADO_ENTITY.get(), player.level());
                 tornadoEntity.setTornadoLifecount(300 - (sequence * 50));
                 tornadoEntity.setOwner(player);
-                tornadoEntity.setTornadoPickup(true);
+                tornadoEntity.setPickupBlock(true);
                 tornadoEntity.setTornadoRadius((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 4);
                 tornadoEntity.setTornadoHeight((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 8);
                 tornadoEntity.teleportTo(interactionTarget.getX(), interactionTarget.getY(), interactionTarget.getZ());

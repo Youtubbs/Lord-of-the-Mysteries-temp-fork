@@ -141,7 +141,7 @@ public class ChaosWalkerDisableEnable extends SimpleAbilityItem {
                         tornado.setTornadoRadius(50 - (sequence * 7));
                         tornado.setTornadoHeight(80 - (sequence * 10));
                         tornado.setOwner(pPlayer);
-                        tornado.setTornadoPickup(false);
+                        tornado.setPickupBlock(false);
                         tornado.setTornadoLifecount(100);
                         tornado.teleportTo(farAwayX, surfaceY, pPlayer.getZ());
                         pPlayer.level().addFreshEntity(tornado);

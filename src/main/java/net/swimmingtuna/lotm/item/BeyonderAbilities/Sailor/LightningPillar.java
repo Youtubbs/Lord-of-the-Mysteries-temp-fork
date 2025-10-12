@@ -68,7 +68,7 @@ public class LightningPillar extends SimpleAbilityItem {
             LightningPillarEntity lightningPillar = new LightningPillarEntity(EntityInit.LIGHTNING_PILLAR.get(), player.level());
             lightningPillar.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
             lightningPillar.setWidth((int) (damage * 1.2));
-            lightningPillar.setHeight(damage * 10);
+            lightningPillar.setHeight(damage * 4);
             lightningPillar.setOwner(player);
             lightningPillar.setDamage(damage);
             player.level().addFreshEntity(lightningPillar);

@@ -10,7 +10,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.util.ClientData.ClientAngerData;
+import net.swimmingtuna.lotm.util.ClientData.ClientSequenceData;
 import net.swimmingtuna.lotm.util.ClientData.ClientWormOfStarData;
 
 public class AngerOverlay implements IGuiOverlay {
@@ -30,7 +32,9 @@ public class AngerOverlay implements IGuiOverlay {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
 
-        if (player == null || player.isSpectator() || ClientAngerData.getAnger() <= 0) {
+        if (player == null || player.isSpectator() || ClientAngerData.getAnger() <= 0 || ClientSequenceData.getPathway() != BeyonderClassInit.SAILOR.get()) {
+            LOTM.LOGGER.info("CLIENT ANGER DATA IS " + ClientAngerData.getAnger());
+            LOTM.LOGGER.info("CLIENT SEQUENCE DATA IS " + ClientSequenceData.getPathway());
             return;
         }
         RenderSystem.setShader(GameRenderer::getPositionTexShader);

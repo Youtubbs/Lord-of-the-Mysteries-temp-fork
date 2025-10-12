@@ -150,7 +150,7 @@ public class ModEvents {
                 if (holder.getCurrentClass() != null) {
                     LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), serverPlayer);
                 } else {
-                    LOTMNetworkHandler.sendToPlayer(new SyncSequencePacketS2C(holder.getSequence()), serverPlayer);
+                    LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), BeyonderClassInit.SEER.get()), serverPlayer);
                 }
             }
             CompoundTag persistentData = player.getPersistentData();
@@ -627,14 +627,20 @@ public class ModEvents {
     public static void attackEvent(LivingAttackEvent event) {
         LivingEntity attacked = event.getEntity();
         Entity attacker = event.getSource().getEntity();
+        DamageSource source = event.getSource();
         if (!attacked.level().isClientSide()) {
+            if (AttributeHelper.getJumpBoost(attacked) >= 1) {
+                int fallCancel = (int) (AttributeHelper.getJumpBoost(attacked) * 5.0);
+                if (source.is(DamageTypes.FALL) && attacked.fallDistance < fallCancel) {
+                    event.setCanceled(true);
+                }
+            }
             WarriorClass.warriorAttackEvent(event);
             Symbolization.symbolizationAttack(event);
             ApprenticeClass.apprenticeAttackEvent(event);
             if (BeyonderUtil.isCreative(attacked)) {
                 event.setCanceled(true);
             }
-            DamageSource source = event.getSource();
             if (AttributeHelper.getFireResistance(attacked) == 3 && (source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.IN_FIRE) || source.is(DamageTypes.HOT_FLOOR) || source.is(DamageTypes.LAVA))) {
                 event.setCanceled(true);
                 return;
@@ -1083,7 +1089,11 @@ public class ModEvents {
         BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
         int sequence = holder.getSequence();
         if (!player.level().isClientSide()) {
-            LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), (ServerPlayer) player);
+            if (holder.getCurrentClass() != null) {
+                LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), (ServerPlayer) player);
+            } else {
+                LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), BeyonderClassInit.SEER.get()), (ServerPlayer) player);
+            }
             if (persistentData.contains("DemiseCounter")) {
                 int demiseCounter = persistentData.getInt("DemiseCounter");
                 if (!persistentData.contains("EntityDemise") || persistentData.getInt("EntityDemise") == 0) {

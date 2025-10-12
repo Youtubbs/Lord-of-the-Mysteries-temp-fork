@@ -1263,7 +1263,7 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
     public void remove(RemovalReason reason) {
         if (!level().isClientSide() && shouldRemoveFromTracker(reason)) {
             PlayerMobTracker tracker = PlayerMobTracker.get((ServerLevel) level());
-            tracker.removePlayerMob(this.getUUID(), (ServerLevel) level());
+            tracker.removePlayerMob(this, this.getUUID(), (ServerLevel) level());
         }
 
         super.remove(reason);
@@ -1273,7 +1273,7 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
     public void die(DamageSource damageSource) {
         if (!level().isClientSide()) {
             PlayerMobTracker tracker = PlayerMobTracker.get((ServerLevel) level());
-            tracker.removePlayerMob(this.getUUID(), (ServerLevel) level());
+            tracker.removePlayerMob(this, this.getUUID(), (ServerLevel) level());
         }
 
         super.die(damageSource);

@@ -116,7 +116,7 @@ public class SpaceRiftEntity extends AbstractHurtingProjectile implements GeoEnt
         int blocksRemoved = 0;
         for (BlockPos pos : blocksToRemove) {
             if (blocksRemoved >= 40) break;
-            level.removeBlock(pos, false);
+            BeyonderUtil.setAir(this, pos);
             blocksRemoved++;
         }
     }

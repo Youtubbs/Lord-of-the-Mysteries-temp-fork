@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.entity.PlayerMobEntity;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.SyncPlayerMobTrackerPacketS2C;
@@ -101,11 +102,13 @@ public class PlayerMobTracker extends SavedData {
         syncToAllPlayers((ServerLevel) entity.level());
     }
 
-    public void removePlayerMob(UUID entityUUID, ServerLevel level) {
-        PlayerMobData removed = trackedMobs.remove(entityUUID);
-        if (removed != null) {
-            setDirty();
-            syncToAllPlayers(level);
+    public void removePlayerMob(PlayerMobEntity playerMob, UUID entityUUID, ServerLevel level) {
+        if (Configs.COMMON.shouldNpcSpawn.get() || playerMob.shouldIgnoreGamerule()) {
+            PlayerMobData removed = trackedMobs.remove(entityUUID);
+            if (removed != null) {
+                setDirty();
+                syncToAllPlayers(level);
+            }
         }
     }
 
@@ -198,10 +201,10 @@ public class PlayerMobTracker extends SavedData {
     }
 
 
-    public void handleDimensionChange(UUID entityUUID, ServerLevel oldLevel, ServerLevel newLevel) {
+    public void handleDimensionChange(PlayerMobEntity playerMob, UUID entityUUID, ServerLevel oldLevel, ServerLevel newLevel) {
         PlayerMobData mobData = trackedMobs.get(entityUUID);
         if (mobData != null) {
-            removePlayerMob(entityUUID, oldLevel);
+            removePlayerMob(playerMob, entityUUID, oldLevel);
         }
     }
 

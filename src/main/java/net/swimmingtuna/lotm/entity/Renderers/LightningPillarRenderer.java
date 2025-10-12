@@ -15,7 +15,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 public class LightningPillarRenderer extends EntityRenderer<LightningPillarEntity> {
-    public static final ResourceLocation WHITE = new ResourceLocation(LOTM.MOD_ID, "textures/entity/white.png");
+    private static final ResourceLocation DUMMY_TEXTURE = new ResourceLocation(LOTM.MOD_ID, "textures/entity/white.png");
 
     public LightningPillarRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -27,8 +27,7 @@ public class LightningPillarRenderer extends EntityRenderer<LightningPillarEntit
             float width = entity.getWidth();
             float height = entity.getHeight();
             float halfHeight = height / 2.0f;
-            float rotation = (entity.tickCount + partialTicks) * 2.0f; // Rotation speed
-
+            float rotation = (entity.tickCount + partialTicks) * 2.0f;
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
             renderCube(poseStack, buffer, width, halfHeight, packedLight);
@@ -39,13 +38,28 @@ public class LightningPillarRenderer extends EntityRenderer<LightningPillarEntit
     }
 
     private void renderCube(PoseStack poseStack, MultiBufferSource buffer, float width, float halfHeight, int packedLight) {
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(WHITE));
+        // Use a custom RenderType that doesn't require a texture
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.create(
+                "lightning_pillar",
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+                com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
+                256,
+                true,
+                false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RenderType.RENDERTYPE_LIGHTNING_SHADER)
+                        .setTransparencyState(RenderType.NO_TRANSPARENCY)
+                        .setWriteMaskState(RenderType.COLOR_DEPTH_WRITE)
+                        .setCullState(RenderType.NO_CULL)
+                        .setDepthTestState(RenderType.LEQUAL_DEPTH_TEST)
+                        .createCompositeState(false)
+        ));
+
         Matrix4f matrix4f = poseStack.last().pose();
         Matrix3f matrix3f = poseStack.last().normal();
 
         float halfWidth = width / 2.0f;
 
-        // Define the 8 vertices of the cube (centered vertically)
         float minX = -halfWidth;
         float maxX = halfWidth;
         float minY = -halfHeight;
@@ -103,6 +117,6 @@ public class LightningPillarRenderer extends EntityRenderer<LightningPillarEntit
 
     @Override
     public ResourceLocation getTextureLocation(LightningPillarEntity entity) {
-        return WHITE;
+        return DUMMY_TEXTURE;
     }
 }

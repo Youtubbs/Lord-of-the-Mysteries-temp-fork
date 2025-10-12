@@ -34,6 +34,7 @@ import net.swimmingtuna.lotm.util.ReachChangeUUIDs;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 
@@ -88,7 +89,7 @@ public class Sealing extends LeftClickHandlerSkill {
             if (BeyonderUtil.getSequence(target) > 3) {
                 SealedUtils.seal(target, livingEntity.getUUID(), livingEntity.getName().getString(), BeyonderUtil.getSequence(livingEntity), damage, ABILITIES_SEAL_TYPES.ALL, null, false, null, SEAL_TYPES.PLANES_WALKER_SEAL);
             } else {
-                SealedUtils.seal(target, livingEntity.getUUID(), livingEntity.getName().getString(), BeyonderUtil.getSequence(livingEntity), damage, ABILITIES_SEAL_TYPES.SEQUENCE, null, false, new HashSet<>(sealingChoice), SEAL_TYPES.PLANES_WALKER_SEAL);
+                SealedUtils.seal(target, livingEntity.getUUID(), livingEntity.getName().getString(), BeyonderUtil.getSequence(livingEntity), damage, ABILITIES_SEAL_TYPES.SEQUENCE, null, false, new HashSet<>(Collections.singleton(sealingChoice)), SEAL_TYPES.PLANES_WALKER_SEAL);
             }
         }
     }

@@ -3251,7 +3251,7 @@ public class BeyonderUtil {
         return true;
     }
 
-    public static boolean setSequence(LivingEntity livingEntity, int sequence) {
+    public static void setSequence(LivingEntity livingEntity, int sequence) {
         if (!livingEntity.level().isClientSide()) {
             if (livingEntity instanceof Player player) {
                 BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
@@ -3263,7 +3263,7 @@ public class BeyonderUtil {
                             if (server != null) {
                                 Sequence0Data data = Sequence0Data.get(server);
                                 if (!data.claimSequence0(player.getUUID(), currentPathway)) {
-                                    return false;
+                                    return;
                                 }
                             }
                         }
@@ -3281,7 +3281,7 @@ public class BeyonderUtil {
                     }
                 }
                 holder.setSequence(sequence);
-                return true;
+                return;
             } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
                 if (Configs.COMMON.onlyOneGod.get()) {
                     if (sequence == 0) {
@@ -3289,7 +3289,7 @@ public class BeyonderUtil {
                         if (currentPathway != null && livingEntity.getServer() != null) {
                             Sequence0Data data = Sequence0Data.get(livingEntity.getServer());
                             if (!data.claimSequence0(playerMobEntity.getUUID(), currentPathway)) {
-                                return false;
+                                return;
                             }
                         }
                     } else {
@@ -3303,16 +3303,16 @@ public class BeyonderUtil {
                     }
                 }
                 playerMobEntity.setSequence(sequence);
-                return true;
+                return;
             } else {
                 livingEntity.getPersistentData().putInt("separateEntitySequence", sequence);
-                return true;
+                return;
             }
         }
-        return false;
+        return;
     }
 
-    public static boolean setPathwayAndSequence(LivingEntity livingEntity, BeyonderClass pathway, int sequence) {
+    public static void setPathwayAndSequence(LivingEntity livingEntity, BeyonderClass pathway, int sequence) {
         if (!livingEntity.level().isClientSide()) {
             if (livingEntity instanceof Player player) {
                 BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
@@ -3322,7 +3322,7 @@ public class BeyonderUtil {
                     if (sequence == 0) {
                         Sequence0Data data = Sequence0Data.get(player.getServer());
                         if (!data.claimSequence0(player.getUUID(), pathway)) {
-                            return false;
+                            return;
                         }
 
                         if (oldSequence == 0 && oldPathway != null && !oldPathway.equals(pathway)) {
@@ -3338,7 +3338,7 @@ public class BeyonderUtil {
 
                 holder.setPathway(pathway);
                 holder.setSequence(sequence);
-                return true;
+                return;
             } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
                 BeyonderClass oldPathway = playerMobEntity.getCurrentPathway();
                 int oldSequence = playerMobEntity.getCurrentSequence();
@@ -3347,7 +3347,7 @@ public class BeyonderUtil {
                         Sequence0Data data = Sequence0Data.get(livingEntity.getServer());
 
                         if (!data.claimSequence0(playerMobEntity.getUUID(), pathway)) {
-                            return false;
+                            return;
                         }
 
                         if (oldSequence == 0 && oldPathway != null && !oldPathway.equals(pathway)) {
@@ -3362,12 +3362,12 @@ public class BeyonderUtil {
                 }
                 playerMobEntity.setPathway(pathway);
                 playerMobEntity.setSequence(sequence);
-                return true;
+                return;
             } else {
-                return false;
+                return;
             }
         }
-        return false;
+        return;
     }
 
     public static void notifySequence0Occupied(Player player, BeyonderClass pathway) {
@@ -3643,11 +3643,15 @@ public class BeyonderUtil {
         BeyonderHolderAttacher.getHolder(player).ifPresent(BeyonderHolder::switchDestruction);
     }
 
-    public static boolean getDestruction(Player player) {
+    public static boolean getDestruction(LivingEntity player) {
         boolean[] value = {false};
-        BeyonderHolderAttacher.getHolder(player).ifPresent(cap -> {
-            value[0] = cap.getDestruction();
-        });
+        if (player instanceof Player pPlayer) {
+            BeyonderHolderAttacher.getHolder(pPlayer).ifPresent(cap -> {
+                value[0] = cap.getDestruction();
+            });
+        } else if (player instanceof Mob) {
+            value[0] = Configs.COMMON.shouldMobsDestroyBlocks.get();
+        }
         return value[0];
     }
 

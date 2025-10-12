@@ -23,6 +23,8 @@ import net.swimmingtuna.lotm.capabilities.concealed_data.CONCEALMENT_TYPES;
 import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
 import net.swimmingtuna.lotm.capabilities.concealed_space.ConcealedSpaceUtils;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedUtils;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BlockInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
@@ -280,6 +282,7 @@ public class ApprenticeDoorEntity extends Entity implements GeoEntity {
                     for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(2))) {
                         if (livingEntity.getPersistentData().getInt("shouldntExileWithDoor") == 0) {
                             double x = livingEntity.getX();
+                            EventManager.addToRegularLoop(livingEntity, EFunctions.EXILE.get());
                             double z = livingEntity.getZ();
                             double surfaceY = BeyonderUtil.findSurfaceY(livingEntity, x, z, DimensionInit.EXILED_DIMENSION_LEVEL_KEY);
                             CompoundTag tag = livingEntity.getPersistentData();

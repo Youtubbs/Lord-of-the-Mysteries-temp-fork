@@ -731,7 +731,7 @@ public class ServerEvents {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof PlayerMobEntity playerMob) {
             if (!playerMob.isAlive() || playerMob.isRemoved()) {
                 PlayerMobTracker tracker = PlayerMobTracker.get((ServerLevel) event.getLevel());
-                tracker.removePlayerMob(playerMob.getUUID(), (ServerLevel) event.getLevel());
+                tracker.removePlayerMob(playerMob, playerMob.getUUID(), (ServerLevel) event.getLevel());
             }
         }
     }

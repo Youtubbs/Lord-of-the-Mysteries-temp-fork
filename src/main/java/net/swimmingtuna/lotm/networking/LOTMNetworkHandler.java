@@ -379,7 +379,11 @@ public class LOTMNetworkHandler {
     }
 
     public static <MSG> void sendToAllPlayers(MSG message) {
-        INSTANCE.send(PacketDistributor.ALL.noArg(), message);
+        try {
+            INSTANCE.send(PacketDistributor.ALL.noArg(), message);
+        } catch (Exception e) {
+            LOTM.LOGGER.info("Tried sending packet but server was null or other issue.");
+        }
     }
 
     public static <MSG> void sendToPlayer(MSG message, ServerPlayer player) {

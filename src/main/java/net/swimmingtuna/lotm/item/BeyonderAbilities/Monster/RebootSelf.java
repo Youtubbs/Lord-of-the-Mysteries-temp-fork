@@ -139,7 +139,7 @@ public class RebootSelf extends LeftClickHandlerSkillP {
             return;
         }
 
-        // **CRITICAL FIX**: Extract reboot-specific data BEFORE doing any tag operations
+        // Extract reboot-specific data BEFORE doing any tag operations
         float savedHealth = tag.getFloat("monsterRebootHealth");
         int savedSpirituality = tag.getInt("monsterRebootSpirituality");
         int effectCount = tag.getInt("monsterRebootPotionEffectsCount");
@@ -151,8 +151,6 @@ public class RebootSelf extends LeftClickHandlerSkillP {
             if (!effectTag.isEmpty()) {
                 savedEffects.add(effectTag.copy());
                 LOTM.LOGGER.info("DEBUG: Extracted potion effect {}: {} bytes", i, effectTag.toString().length());
-            } else {
-                LOTM.LOGGER.warn("DEBUG: Empty effect tag found for effect {}", i);
             }
         }
 
@@ -173,6 +171,26 @@ public class RebootSelf extends LeftClickHandlerSkillP {
             }
         }
 
+        // Get the backup data
+        CompoundTag backupTag = tag.getCompound("monsterRebootAllData");
+
+        // CRITICAL FIX: Save ALL reboot-related keys before clearing
+        CompoundTag rebootData = new CompoundTag();
+        rebootData.put("monsterRebootAllData", backupTag.copy());
+        rebootData.putFloat("monsterRebootHealth", savedHealth);
+        rebootData.putInt("monsterRebootSpirituality", savedSpirituality);
+        rebootData.putInt("monsterRebootPotionEffectsCount", effectCount);
+
+        // Save potion effect data
+        for (int i = 0; i < savedEffects.size(); i++) {
+            rebootData.put("monsterRebootPotionEffect_" + i, savedEffects.get(i));
+        }
+
+        // Save cooldown data
+        for (int i = 0; i < cooldownKeys.size(); i++) {
+            rebootData.putFloat("monsterRebootCooldown" + cooldownKeys.get(i), savedCooldowns.get(i));
+        }
+
         LOTM.LOGGER.info("DEBUG: About to restore - Health: {}, Spirituality: {}, Effects: {}", savedHealth, savedSpirituality, effectCount);
 
         // Remove current potion effects
@@ -180,33 +198,24 @@ public class RebootSelf extends LeftClickHandlerSkillP {
         LOTM.LOGGER.info("DEBUG: Removing {} current potion effects", currentEffects.size());
         for (MobEffectInstance activeEffect : currentEffects) {
             player.removeEffect(activeEffect.getEffect());
-            LOTM.LOGGER.info("DEBUG: Removed effect: {}", activeEffect.getEffect().getDescriptionId());
         }
-
-        // Save the backup data BEFORE clearing the tag
-        CompoundTag backupTag = tag.getCompound("monsterRebootAllData");
-        CompoundTag rebootBackup = backupTag.copy(); // Keep a copy of the backup for future use
-
-        LOTM.LOGGER.info("DEBUG: Backup tag has {} keys", backupTag.getAllKeys().size());
 
         // Clear current data and restore from backup
         tag.getAllKeys().clear();
         tag.merge(backupTag);
 
-        // Re-add the backup data so we can use it again
-        tag.put("monsterRebootAllData", rebootBackup);
+        // Re-merge the reboot data so it's preserved for next use
+        tag.merge(rebootData);
 
-        LOTM.LOGGER.info("DEBUG: Restored persistent data");
+        LOTM.LOGGER.info("DEBUG: Restored persistent data with reboot keys preserved");
 
-        // Now restore potion effects from our extracted data
+        // Restore potion effects from extracted data
         for (int i = 0; i < savedEffects.size(); i++) {
             CompoundTag effectTag = savedEffects.get(i);
             MobEffectInstance effect = MobEffectInstance.load(effectTag);
             if (effect != null) {
                 player.addEffect(effect);
                 LOTM.LOGGER.info("DEBUG: Restored potion effect {}: {} for {} ticks", i, effect.getEffect().getDescriptionId(), effect.getDuration());
-            } else {
-                LOTM.LOGGER.warn("DEBUG: Failed to load potion effect {}", i);
             }
         }
 
@@ -219,8 +228,6 @@ public class RebootSelf extends LeftClickHandlerSkillP {
         LOTM.LOGGER.info("DEBUG: Set Spirituality to: {}", savedSpirituality);
 
         // Restore item cooldowns from extracted data
-        LOTM.LOGGER.info("DEBUG: Restoring cooldowns for {} abilities", beyonderAbilities.size());
-
         if (player instanceof Player pPlayer) {
             for (int i = 0; i < Math.min(beyonderAbilities.size(), savedCooldowns.size()); i++) {
                 Item item = beyonderAbilities.get(i);
@@ -236,7 +243,6 @@ public class RebootSelf extends LeftClickHandlerSkillP {
             }
         }
 
-        // Final verification
         LOTM.LOGGER.info("DEBUG: Final verification - Current Health: {}, Current Spirituality: {}, Active Effects: {}",
                 player.getHealth(), BeyonderUtil.getSpirituality(player), player.getActiveEffects().size());
 

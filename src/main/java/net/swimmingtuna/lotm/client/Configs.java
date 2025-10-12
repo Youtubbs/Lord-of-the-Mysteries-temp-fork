@@ -43,6 +43,7 @@ public class Configs {
         public ForgeConfigSpec.BooleanValue factionsEnabled;
         public ForgeConfigSpec.BooleanValue beyonderSupppression;
         public ForgeConfigSpec.BooleanValue onlyOneGod;
+        public ForgeConfigSpec.BooleanValue shouldMobsDestroyBlocks;
         public ForgeConfigSpec.ConfigValue<List<? extends Integer>> safeSequences;
 
 
@@ -72,6 +73,10 @@ public class Configs {
             shouldDestroyBlocks = builder
                     .comment("If disabled, most abilities that don't rely on block breaking/altering to work properly won't destroy/alter blocks")
                     .define("Abilities Should Break Blocks", true);
+
+            onlyOneGod = builder
+                    .comment("If enabled, mobs will be allowed to destroy blocks with abilities.")
+                    .define("Mobs Destroy Blocks", false);
 
             onlyOneGod = builder
                     .comment("If enabled, only one Sequence 0 will be allowed per world.")

@@ -32,9 +32,7 @@ public class AngerOverlay implements IGuiOverlay {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
 
-        if (player == null || player.isSpectator() || ClientAngerData.getAnger() <= 0 || ClientSequenceData.getPathway() != BeyonderClassInit.SAILOR.get()) {
-            LOTM.LOGGER.info("CLIENT ANGER DATA IS " + ClientAngerData.getAnger());
-            LOTM.LOGGER.info("CLIENT SEQUENCE DATA IS " + ClientSequenceData.getPathway());
+        if (player == null || player.isSpectator() || ClientAngerData.getAnger() <= 0 || !ClientSequenceData.getPathway().sequenceNames().get(9).equalsIgnoreCase("sailor")) {
             return;
         }
         RenderSystem.setShader(GameRenderer::getPositionTexShader);

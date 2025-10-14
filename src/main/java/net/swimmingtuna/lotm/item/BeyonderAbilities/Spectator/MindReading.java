@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -75,10 +74,9 @@ public class MindReading extends SimpleAbilityItem {
 
     public static void mindRead(LivingEntity player, LivingEntity interactionTarget, ItemStack stack) {
         if (!player.level().isClientSide()) {
+            StringBuilder inventoryMessage = new StringBuilder();
+            boolean hasItems = false;
             if (interactionTarget instanceof Player playerInteractionTarget) {
-                StringBuilder inventoryMessage = new StringBuilder();
-                boolean hasItems = false;
-
                 for (int i = 0; i < playerInteractionTarget.getInventory().getContainerSize(); i++) {
                     ItemStack itemStack = playerInteractionTarget.getInventory().getItem(i);
                     if (!itemStack.isEmpty()) {
@@ -94,27 +92,27 @@ public class MindReading extends SimpleAbilityItem {
                 } else {
                     player.sendSystemMessage(Component.literal("The target player's inventory is empty.").withStyle(ChatFormatting.AQUA));
                 }
-                if (BeyonderUtil.hasAwe(interactionTarget)) {
-                    player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " is Awe'd for " + (int) (interactionTarget.getPersistentData().getInt("LOTMAwe") / 20) + " seconds").withStyle(ChatFormatting.BLUE));
-                }
-                if (BeyonderUtil.hasManipulation(interactionTarget)) {
-                    player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " is being manipualted for " + (int) (interactionTarget.getPersistentData().getInt("LOTMManipulation") / 20) + " seconds").withStyle(ChatFormatting.YELLOW));
-                }
-                if (BeyonderUtil.hasFrenzy(interactionTarget)) {
-                    player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " is in a Frenzy for " + (int) (interactionTarget.getPersistentData().getInt("LOTMFrenzy") / 20) + " seconds").withStyle(ChatFormatting.GREEN));
-                }
-                if (BeyonderUtil.hasStun(interactionTarget)) {
-                    player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " is in a Frenzy for " + (int) (interactionTarget.getPersistentData().getInt("LOTMStun") / 20) + " seconds").withStyle(ChatFormatting.RED));
-                }
-                if (BeyonderUtil.hasMentalPlague(interactionTarget)) {
-                    player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " has a mental plague that will go at 1 second left for " + (int) (interactionTarget.getPersistentData().getInt("LOTMMentalPlague") / 20) + " seconds").withStyle(ChatFormatting.GRAY));
-                }
-                if (BeyonderUtil.getDreamIntoReality(player) >= 2) {
-                    interactionTarget.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 1, false, false));
-                }
-            } else {
-                Style style = BeyonderUtil.getStyle(player);
-                player.sendSystemMessage(Component.literal("Interaction target isn't a player").withStyle(style));
+            }
+            if (BeyonderUtil.hasAwe(interactionTarget)) {
+                player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " is Awe'd for " + (int) (interactionTarget.getPersistentData().getInt("LOTMAwe") / 20) + " seconds").withStyle(ChatFormatting.BLUE));
+            }
+            if (BeyonderUtil.hasManipulation(interactionTarget)) {
+                player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " is being manipualted for " + (int) (interactionTarget.getPersistentData().getInt("LOTMManipulation") / 20) + " seconds").withStyle(ChatFormatting.YELLOW));
+            }
+            if (BeyonderUtil.hasFrenzy(interactionTarget)) {
+                player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " is in a Frenzy for " + (int) (interactionTarget.getPersistentData().getInt("LOTMFrenzy") / 20) + " seconds").withStyle(ChatFormatting.GREEN));
+            }
+            if (BeyonderUtil.hasStun(interactionTarget)) {
+                player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " is in a Frenzy for " + (int) (interactionTarget.getPersistentData().getInt("LOTMStun") / 20) + " seconds").withStyle(ChatFormatting.RED));
+            }
+            if (BeyonderUtil.hasMentalPlague(interactionTarget)) {
+                player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + " has a mental plague that will go at 1 second left for " + (int) (interactionTarget.getPersistentData().getInt("LOTMMentalPlague") / 20) + " seconds").withStyle(ChatFormatting.GRAY));
+            }
+            if (BeyonderUtil.getDreamIntoReality(player) >= 2) {
+                interactionTarget.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 1, false, false));
+            }
+            if (BeyonderUtil.getSequence(player) <= 4 && BeyonderUtil.getPathway(interactionTarget) != null) {
+                player.sendSystemMessage(Component.literal(interactionTarget.getName().getString() + "'s Pathway is " + BeyonderUtil.getPathway(interactionTarget).sequenceNames().get(9) + " and their Sequence is " + BeyonderUtil.getSequence(interactionTarget)).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD));
             }
         }
     }

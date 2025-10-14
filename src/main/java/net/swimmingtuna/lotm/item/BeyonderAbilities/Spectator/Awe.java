@@ -32,12 +32,12 @@ public class Awe extends SimpleAbilityItem {
         }
         useSpirituality(player);
         addCooldown(player);
-        applyPotionEffectToEntities(player);
+        awe(player);
         return InteractionResult.SUCCESS;
     }
 
 
-    public static void applyPotionEffectToEntities(LivingEntity livingEntity) {
+    public static void awe(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
             int sequence = BeyonderUtil.getSequence(livingEntity);
             int dir = BeyonderUtil.getDreamIntoReality(livingEntity);

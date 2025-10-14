@@ -85,6 +85,9 @@ repositories {
         name = "SmartBrainLib (SBL) Maven Repo"
         url = "https://dl.cloudsmith.io/public/tslat/sbl/maven/"
     }
+    maven {
+        url = "https://cursemaven.com"
+    }
 }
 
 dependencies {
@@ -101,6 +104,7 @@ dependencies {
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"))
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"))
     runtimeOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}"))
+    compileOnly fg.deobf("curse.maven:chatheads-407206:7057824")
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -154,10 +158,13 @@ publishing {
 
             url "file://${project.projectDir}/mcmodsrepo"
         }
+
         maven {
             url
         }
-
+        maven {
+            url = "https://cursemaven.com"
+        }
     }
 }
 

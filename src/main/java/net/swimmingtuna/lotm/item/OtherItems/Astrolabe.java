@@ -287,6 +287,7 @@ public class Astrolabe extends Item {
         int targetX = (int) targetPlayer.getX();
         int targetY = (int) targetPlayer.getY();
         int targetZ = (int) targetPlayer.getZ();
+        player.sendSystemMessage(Component.literal(targetPlayer.getName().getString() + "'s location is " + targetX + ", " + targetY + ", " + targetZ).withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.BOLD));
     }
 
     private static void handleInventoryDivination(ServerPlayer player, ServerPlayer targetPlayer, CompoundTag tag, int amountToCorrupt) {

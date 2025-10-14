@@ -45,6 +45,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.*;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
@@ -58,10 +59,7 @@ import net.swimmingtuna.lotm.util.EntityUtil.Behaviour.GroupBeyondersBehaviour;
 import net.swimmingtuna.lotm.util.EntityUtil.Behaviour.GroupTargetBehaviour;
 import net.swimmingtuna.lotm.util.EntityUtil.Behaviour.PassiveAttackBehavior;
 import net.swimmingtuna.lotm.util.EntityUtil.Behaviour.task.*;
-import net.swimmingtuna.lotm.util.PlayerMobs.ItemManager;
-import net.swimmingtuna.lotm.util.PlayerMobs.NameManager;
-import net.swimmingtuna.lotm.util.PlayerMobs.PlayerName;
-import net.swimmingtuna.lotm.util.PlayerMobs.ProfileUpdater;
+import net.swimmingtuna.lotm.util.PlayerMobs.*;
 import net.swimmingtuna.lotm.world.worlddata.BeyonderEntityData;
 import net.swimmingtuna.lotm.world.worlddata.PlayerMobTracker;
 import net.tslat.smartbrainlib.api.SmartBrainOwner;
@@ -137,6 +135,7 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
     private static final EntityDataAccessor<Boolean> HAS_ABILITY_CAP = SynchedEntityData.defineId(PlayerMobEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> MAX_ABILITIES_USE = SynchedEntityData.defineId(PlayerMobEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> COLOR_MODE = SynchedEntityData.defineId(PlayerMobEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> PROFILE_VERSION = SynchedEntityData.defineId(PlayerMobEntity.class, EntityDataSerializers.INT);
 
 
     private boolean canBreakDoors;
@@ -208,6 +207,7 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
     protected void defineSynchedData() {
         super.defineSynchedData();
         getEntityData().define(NAME, "");
+        getEntityData().define(PROFILE_VERSION, 0);
         getEntityData().define(PATHWAY, "");
         getEntityData().define(IS_CHILD, false);
         getEntityData().define(IS_CHARGING_CROSSBOW, false);
@@ -346,6 +346,9 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
     public void tick() {
         CompoundTag tag = this.getPersistentData();
         if (!this.level().isClientSide()) {
+            if (this.tickCount == 1) {
+                ProfileUpdater.updateProfile(this);
+            }
             if (this.tickCount % 59 == 0) {
                 if (this.getIsClone() && this.getCreator() != null && this.getCreator().isAlive()) {
                     if (!this.getPersistentData().getBoolean("canAttackOwner")) {
@@ -605,8 +608,12 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
         populateDefaultEquipmentSlots(randomSource, difficulty);
         populateDefaultEquipmentEnchantments(randomSource, difficulty);
 
-        if (!hasUsername())
+        if (!hasUsername()) {
             setUsername(NameManager.INSTANCE.getRandomName());
+        }
+        if (!level.getLevel().isClientSide()) {
+            ProfileUpdater.updateProfile(this);
+        }
 
         setCombatTask();
         float specialMultiplier = difficulty.getSpecialMultiplier();
@@ -769,6 +776,7 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
         if (profile != null && profile.isComplete()) {
             compound.put("Profile", NbtUtils.writeGameProfile(new CompoundTag(), profile));
         }
+        compound.putInt("ProfileVersion", this.entityData.get(PROFILE_VERSION));
         compound.putString("colorMode", this.getColorMode());
         compound.putString("Pathway", this.entityData.get(PATHWAY));
         compound.putInt("MentalStrength", this.getMentalStrength());
@@ -800,6 +808,9 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
         setBaby(compound.getBoolean("IsBaby"));
         if (compound.contains("colorMode")) {
             this.setColorMode(compound.getString("colorMode"));
+        }
+        if (compound.contains("ProfileVersion")) {
+            this.entityData.set(PROFILE_VERSION, compound.getInt("ProfileVersion"));
         }
         if (compound.contains("Profile", Tag.TAG_COMPOUND)) {
             profile = NbtUtils.readGameProfile(compound.getCompound("Profile"));
@@ -1088,14 +1099,35 @@ public class PlayerMobEntity extends Monster implements RangedAttackMob, Crossbo
     @Nullable
     public GameProfile getProfile() {
         if (profile == null && hasUsername()) {
-            profile = new GameProfile(null, getUsername().getSkinName());
-            ProfileUpdater.updateProfile(this);
+            String username = this.getUsername().getSkinName();
+            if (ProfileCache.hasProfile(username)) {
+                profile = ProfileCache.getOrCreateProfile(this);
+                if (profile != null && profile.getId() != null) {
+                    return profile;
+                }
+            }
+
+            profile = ProfileCache.getOrCreateProfile(this);
+        } else if (profile != null && profile.getId() == null && hasUsername()) {
+            String username = this.getUsername().getSkinName();
+            if (ProfileCache.hasProfile(username)) {
+                GameProfile cachedProfile = ProfileCache.getOrCreateProfile(this);
+                if (cachedProfile != null && cachedProfile.getId() != null) {
+                    setProfile(cachedProfile);
+                }
+            }
         }
         return profile;
     }
 
     public void setProfile(@Nullable GameProfile profile) {
+        GameProfile oldProfile = this.profile;
         this.profile = profile;
+
+        if (!level().isClientSide() && profile != null && (oldProfile == null || !oldProfile.getId().equals(profile.getId()))) {
+            int newVersion = getEntityData().get(PROFILE_VERSION) + 1;
+            getEntityData().set(PROFILE_VERSION, newVersion);
+        }
     }
 
     public boolean hasUsername() {

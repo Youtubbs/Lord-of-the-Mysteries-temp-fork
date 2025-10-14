@@ -196,7 +196,7 @@ public class PlayerMobTracker extends SavedData {
             for (PlayerMobData mob : sublist) {
                 chunk.put(mob.entityUUID, mob);
             }
-            LOTMNetworkHandler.sendToAllPlayers(new SyncPlayerMobTrackerPacketS2C(chunk));
+            //LOTMNetworkHandler.sendToAllPlayers(new SyncPlayerMobTrackerPacketS2C(chunk));
         }
     }
 

@@ -1269,7 +1269,7 @@ public class BeyonderUtil {
         if (ClientLeftclickCooldownData.getCooldown() > 0) {
             return;
         }
-        if (ClientSequenceData.getPathway() == BeyonderClassInit.SAILOR.get() && ClientSequenceData.getCurrentSequence() <= 6) {
+        if (ClientSequenceData.getPathway() != null && ClientSequenceData.getPathway().sequenceNames().get(9).equalsIgnoreCase("sailor") && ClientSequenceData.getCurrentSequence() <= 6) {
             LOTMNetworkHandler.sendToServer(new TornadoSailorC2S());
         }
         LOTMNetworkHandler.sendToServer(new RequestCooldownSetC2S());
@@ -1850,9 +1850,9 @@ public class BeyonderUtil {
 
     public static float applyAbilityStrengthened(float damage, float abilityStrengthened) {
         if (abilityStrengthened > 1) {
-            damage *= (1.5f * Configs.COMMON.damageMultiplier.get());
+            damage *= (1.5f);
         }
-        return damage;
+        return damage * Configs.COMMON.damageMultiplier.get();
     }
 
 

@@ -1,7 +1,9 @@
 package net.swimmingtuna.lotm.entity.Renderers.MobRenderers.PlayerMobRenderer;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -21,12 +23,20 @@ import net.minecraft.world.item.ItemStack;
 import net.swimmingtuna.lotm.entity.PlayerMobEntity;
 import net.swimmingtuna.lotm.util.PlayerMobs.TextureUtils;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> {
 
     private final PlayerModel<PlayerMobEntity> steveModel;
     private final PlayerModel<PlayerMobEntity> alexModel;
     private final RenderLayer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> steveArmorModel;
     private final RenderLayer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> alexArmorModel;
+
+    private static final Map<UUID, Boolean> skinLoadRequested = new ConcurrentHashMap<>();
+    private static final Map<UUID, Boolean> skinLoadFailed = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> lastProfileVersion = new ConcurrentHashMap<>();
 
     public enum ColorMode {
         NORMAL(1.0f, 1.0f, 1.0f),
@@ -48,6 +58,7 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
     }
 
     private final int armorLayerIndex;
+
     public PlayerMobRenderer(EntityRendererProvider.Context context) {
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
         steveModel = this.model;
@@ -61,16 +72,15 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
         this.addLayer(new PlayerMobDeadmau5EarsLayer(this));
         this.addLayer(new PlayerMobCapeLayer(this));
         this.addLayer(new ColoredOverlayLayer(this));
-
     }
 
     @Override
     public void render(PlayerMobEntity entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+        checkAndLoadSkin(entity);
         boolean slim = TextureUtils.getPlayerSkinType(entity.getProfile()) == TextureUtils.SkinType.SLIM;
         model = slim ? alexModel: steveModel;
         layers.remove(steveArmorModel);
         layers.remove(alexArmorModel);
-        // Make sure we add the armor layer before most other layers as you normally do
         layers.add(armorLayerIndex, slim ? alexArmorModel: steveArmorModel);
 
         model.leftArmPose = HumanoidModel.ArmPose.EMPTY;
@@ -84,11 +94,44 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
                     setHandPose(entity, HumanoidModel.ArmPose.CROSSBOW_HOLD);
             } else if (stack.getItem() instanceof BowItem && entity.isAggressive())
                 setHandPose(entity, HumanoidModel.ArmPose.BOW_AND_ARROW);
-            else
+            else {
                 setHandPose(entity, HumanoidModel.ArmPose.ITEM);
+            }
         }
 
         super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+    }
+
+    private void checkAndLoadSkin(PlayerMobEntity entity) {
+        GameProfile profile = entity.getProfile();
+        if (profile == null || profile.getId() == null || profile.getName() == null || profile.getName().isEmpty()) {
+            return;
+        }
+        UUID entityId = entity.getUUID();
+        if (skinLoadFailed.getOrDefault(entityId, false)) {
+            return;
+        }
+        if (skinLoadRequested.getOrDefault(entityId, false)) {
+            return;
+        }
+        skinLoadRequested.put(entityId, true);
+        UUID offlineUUID = UUID.nameUUIDFromBytes(("OfflinePlayer:" + profile.getName()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if (profile.getId().equals(offlineUUID)) {
+            skinLoadFailed.put(entityId, true);
+            return;
+        }
+
+        Minecraft mc = Minecraft.getInstance();
+
+        try {
+            mc.getSkinManager().registerSkins(profile, (type, location, profileTexture) -> {
+                if (type == com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN) {
+                    skinLoadFailed.remove(entityId);
+                }
+            }, true);
+        } catch (Exception e) {
+            skinLoadFailed.put(entityId, true);
+        }
     }
 
     private void setHandPose(PlayerMobEntity entity, HumanoidModel.ArmPose pose) {
@@ -103,7 +146,7 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
         try {
             return ColorMode.valueOf(entity.getColorMode().toUpperCase());
         } catch (Exception e) {
-            return ColorMode.NORMAL; // Default fallback
+            return ColorMode.NORMAL;
         }
     }
 

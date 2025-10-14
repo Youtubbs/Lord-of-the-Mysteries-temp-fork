@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -53,25 +54,26 @@ public class ReplicatedEntityDataHolder {
 
     public CompoundTag serialize() {
         CompoundTag tag = new CompoundTag();
-
         if (pathway != null) {
             ResourceLocation id = BeyonderClassInit.getRegistry().getKey(pathway);
             if (id != null) {
                 tag.putString("PathwayId", id.toString());
             }
         }
-
         tag.putInt("Sequence", sequence);
-
         if (gameProfile != null) {
             CompoundTag profileTag = new CompoundTag();
-            profileTag.putString("Name", gameProfile.getName());
-            if (gameProfile.getId() != null) {
-                profileTag.putUUID("UUID", gameProfile.getId());
+            String name = gameProfile.getName();
+            UUID id = gameProfile.getId();
+            if (name == null || name.isEmpty()) {
+                name = id != null ? id.toString() : "Unknown";
+            }
+            profileTag.putString("Name", name);
+            if (id != null) {
+                profileTag.putUUID("UUID", id);
             }
             tag.put("GameProfile", profileTag);
         }
-
         tag.putUUID("OriginalUUID", originalUUID);
 
         return tag;
@@ -87,6 +89,9 @@ public class ReplicatedEntityDataHolder {
             CompoundTag profileTag = tag.getCompound("GameProfile");
             String name = profileTag.getString("Name");
             UUID uuid = profileTag.contains("UUID") ? profileTag.getUUID("UUID") : UUID.randomUUID();
+            if (name.isEmpty()) {
+                name = uuid.toString();
+            }
             profile = new GameProfile(uuid, name);
         }
 

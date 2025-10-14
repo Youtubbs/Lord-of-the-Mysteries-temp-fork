@@ -50,10 +50,14 @@ public class RagingBlows extends SimpleAbilityItem {
 
     @Override
     public InteractionResult useAbility(Level level, LivingEntity player, InteractionHand hand) {
+
         if (!checkAll(player)) {
             return InteractionResult.FAIL;
         }
-        if (ClientAngerData.getAnger() < 30) {
+        float health = player.getHealth();
+        float maxHealth = player.getMaxHealth();
+        int percentHealth = (int) ((health / maxHealth) * 100);
+        if (percentHealth > 70) {
             if (player instanceof Player pPlayer) {
                 pPlayer.displayClientMessage(Component.literal("You need at least 30% anger to use this ability").withStyle(ChatFormatting.RED).withStyle(ChatFormatting.BOLD), true);
             }
@@ -71,7 +75,10 @@ public class RagingBlows extends SimpleAbilityItem {
             if (!checkAll(player)) {
                 return InteractionResult.FAIL;
             }
-            if (ClientAngerData.getAnger() < 30) {
+            float health = player.getHealth();
+            float maxHealth = player.getMaxHealth();
+            int percentHealth = (int) ((health / maxHealth) * 100);
+            if (percentHealth > 70) {
                 if (player instanceof Player pPlayer) {
                     pPlayer.displayClientMessage(Component.literal("You need at least 30% anger to use this ability").withStyle(ChatFormatting.RED).withStyle(ChatFormatting.BOLD), true);
                 }

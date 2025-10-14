@@ -92,6 +92,7 @@ import net.swimmingtuna.lotm.world.worlddata.Sequence0Data;
 import net.swimmingtuna.lotm.world.worldgen.MirrorWorldChunkGenerator;
 import net.swimmingtuna.lotm.world.worldgen.dimension.DimensionInit;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -462,22 +463,21 @@ public class ModEvents {
             if (tag.getInt("abilityCooldown") >= 1) {
                 tag.putInt("abilityCooldown", tag.getInt("abilityCooldown") - 1);
             }
+
             if (livingEntity.isUnderWater()) {
                 if (AttributeHelper.getWaterBreathing(livingEntity) == 1.0) {
                     livingEntity.setAirSupply(300);
                 }
             }
             event.getEntity().getCapability(EventsProvider.EVENTS_DATA).ifPresent(cap -> {
-                List<IFunction> listW = cap.getWorldEvents();
+                List<IFunction> listW = new ArrayList<>(cap.getWorldEvents());
                 for (var obj : listW) {
-                    //LOTM.LOGGER.info("Calling world event: {}", obj.getClass().getSimpleName());
                     obj.use(event);
                 }
 
                 if (tag.getInt("inTwilight") == 0 && tag.getInt("cancelTick") == 0) {
-                    List<IFunction> listR = cap.getRegularEvents();
+                    List<IFunction> listR = new ArrayList<>(cap.getRegularEvents());
                     for (var obj : listR) {
-                        //LOTM.LOGGER.info("Calling regular event: {}", obj.toString());
                         obj.use(event);
                     }
                 }

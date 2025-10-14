@@ -11,6 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
@@ -48,6 +50,8 @@ public class EnvisionDeath extends LeftClickHandlerSkillP {
                     float maxAmount = BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_DEATH.get());
                     if (!(entity instanceof Player)) {
                         maxAmount *= 25;
+                    } else {
+                        maxAmount *= Configs.COMMON.healthMultiplier.get();
                     }
                     int entityHealth = (int) entity.getHealth();
                     if (entityHealth <= maxAmount) {

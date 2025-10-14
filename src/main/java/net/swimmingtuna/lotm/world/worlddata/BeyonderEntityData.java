@@ -235,7 +235,7 @@ public class BeyonderEntityData extends SavedData {
         if (availableAbilities.isEmpty()) {
             return;
         }
-        if (Configs.COMMON.mobsShouldOnlyUseAbilitiesOnPlayers.get() && !(mob.getTarget() instanceof Player)) {
+        if (Configs.COMMON.mobsShouldOnlyUseAbilitiesOnPlayers.get() && !(mob.getTarget() instanceof Player) && !(mob instanceof PlayerMobEntity)) {
             return;
         }
 

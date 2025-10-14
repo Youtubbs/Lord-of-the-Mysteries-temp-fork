@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.PlayerMobEntity;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.item.OtherItems.Doll;
@@ -44,10 +45,13 @@ public class DollRenderer implements IItemRenderer {
     public void renderItem(ItemStack stack, ItemDisplayContext transformType, PoseStack mStack, MultiBufferSource getter, int packedLight, int packedOverlay) {
         Entity mob;
         if (stack.hasTag() && stack.getOrCreateTag().contains("EntityPlayerName") &&  stack.getOrCreateTag().contains("EntityPlayerUUID")) {
-            if(!playerRendererBuffer.containsKey(stack.getOrCreateTag().getUUID("EntityPlayerUUID"))){
+            UUID playerUUID = stack.getOrCreateTag().getUUID("EntityPlayerUUID");
+            String playerName = stack.getTag().getString("EntityPlayerName");
+            if(!playerRendererBuffer.containsKey(playerUUID)){
                 PlayerMobEntity clone = new PlayerMobEntity(EntityInit.PLAYER_MOB_ENTITY.get(), Minecraft.getInstance().level);
                 clone.getPersistentData().putBoolean("is_sitting", true);
-                GameProfile gameProfile = new GameProfile(stack.getTag().getUUID("EntityPlayerUUID"), stack.getTag().getString("EntityPlayerName"));
+
+                GameProfile gameProfile = new GameProfile(playerUUID, playerName);
                 clone.setIsClone(true);
                 clone.setUsername(gameProfile.getName());
                 clone.setProfile(gameProfile);

@@ -320,8 +320,12 @@ public class SailorClass implements BeyonderClass {
                             }
                         }
                     }
-                    if (livingAttacker.isInWaterOrRain() || isNearWater(livingAttacker)) {
-                        shootFromNearbyWater(attacked, livingAttacker);
+                    if (livingAttacker.getPersistentData().getInt("aqueousLightWaterPassive") == 0) {
+                        livingAttacker.getPersistentData().putInt("aqueousLightWaterPassive", 80);
+                        EventManager.addToRegularLoop(livingAttacker, EFunctions.WATERLIGHTPASSIVE.get());
+                        if (livingAttacker.isInWaterOrRain() || isNearWater(livingAttacker)) {
+                            shootFromNearbyWater(attacked, livingAttacker);
+                        }
                     }
                 }
             }
@@ -352,34 +356,30 @@ public class SailorClass implements BeyonderClass {
     }
 
     public static void shootFromNearbyWater(LivingEntity target, LivingEntity player) {
-        if (player.getPersistentData().getInt("aqueousLightWaterPassive") == 0) {
-            BlockPos pos = target.blockPosition();
-            int radius = 30;
-            int shotsFired = 0;
-            int maxShots = 10;
-            player.getPersistentData().putInt("aqueousLightWaterPassive", 20);
-            EventManager.addToRegularLoop(player, EFunctions.WATERLIGHTPASSIVE.get());
-            for (int x = -radius; x <= radius && shotsFired < maxShots; x++) {
-                for (int y = -radius; y <= radius && shotsFired < maxShots; y++) {
-                    for (int z = -radius; z <= radius && shotsFired < maxShots; z++) {
-                        if (x * x + y * y + z * z <= radius * radius) {
-                            BlockPos checkPos = pos.offset(x, y, z);
-                            if (target.level().getBlockState(checkPos).getFluidState().is(FluidTags.WATER)) {
-                                Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
-                                Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
-                                Vec3 direction = targetPos.subtract(waterPos).normalize();
-                                Vec3 velocity = direction.scale(1.5);
+        BlockPos pos = target.blockPosition();
+        int radius = 30;
+        int shotsFired = 0;
+        int maxShots = 10;
+        for (int x = -radius; x <= radius && shotsFired < maxShots; x++) {
+            for (int y = -radius; y <= radius && shotsFired < maxShots; y++) {
+                for (int z = -radius; z <= radius && shotsFired < maxShots; z++) {
+                    if (x * x + y * y + z * z <= radius * radius) {
+                        BlockPos checkPos = pos.offset(x, y, z);
+                        if (target.level().getBlockState(checkPos).getFluidState().is(FluidTags.WATER)) {
+                            Vec3 waterPos = new Vec3(checkPos.getX() + 0.5, checkPos.getY() + 0.5, checkPos.getZ() + 0.5);
+                            Vec3 targetPos = target.position().add(0, target.getEyeHeight(), 0);
+                            Vec3 direction = targetPos.subtract(waterPos).normalize();
+                            Vec3 velocity = direction.scale(1.5);
 
-                                int entityType = shotsFired % 3;
-                                if (entityType == 0) {
-                                    summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
-                                } else if (entityType == 1) {
-                                    AqueousLightEntityPush.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
-                                } else {
-                                    AqueousLightEntityPull.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
-                                }
-                                shotsFired++;
+                            int entityType = shotsFired % 3;
+                            if (entityType == 0) {
+                                summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                            } else if (entityType == 1) {
+                                AqueousLightEntityPush.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
+                            } else {
+                                AqueousLightEntityPull.summonEntityWithSpeed(direction, velocity, waterPos, waterPos.x, waterPos.y, waterPos.z, player, 1.0f);
                             }
+                            shotsFired++;
                         }
                     }
                 }
@@ -420,9 +420,13 @@ public class SailorClass implements BeyonderClass {
                 } else if (livingTarget instanceof Mob mob && mob.getTarget() == null) {
                     mob.setTarget(livingTarget);
                 }
+                if (living.tickCount % 5 == 0) {
+                    BeyonderUtil.sendParticles(living, ParticleTypes.RAIN, living.getX(), living.getY(), living.getZ(), 0, -1, 0);
+                }
+            }
+            if (living.tickCount % 5 == 0) {
                 BeyonderUtil.sendParticles(living, ParticleTypes.RAIN, living.getX(), living.getY(), living.getZ(), 0, -1, 0);
             }
-            BeyonderUtil.sendParticles(living, ParticleTypes.RAIN, living.getX(), living.getY(), living.getZ(), 0, -1, 0);
         } else {
             EventManager.removeFromRegularLoop(living, EFunctions.RAIN_EYES.get());
         }

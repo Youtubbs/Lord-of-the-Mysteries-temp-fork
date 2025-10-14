@@ -60,12 +60,10 @@ public class CreateConcealedSpace extends LeftClickHandlerSkillP {
         for(UUID concealment : ConcealedUtils.getAllConcealments(entity)){
             if(ConcealedUtils.getConcealmentType(entity, concealment).equals(CONCEALMENT_TYPES.CONCEALED_SPACE)){
                 if(ConcealedUtils.getCreator(entity, concealment).equals(entity.getUUID())){
-                    System.out.println("true");
                     return true;
                 }
             }
         }
-        System.out.println("false");
         return false;
     }
 

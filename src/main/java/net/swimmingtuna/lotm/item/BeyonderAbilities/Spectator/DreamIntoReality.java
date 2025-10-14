@@ -70,10 +70,13 @@ public class DreamIntoReality extends SimpleAbilityItem {
                 EventManager.addToRegularLoop(livingEntity, EFunctions.DREAM_INTO_REALITY.get());
                 livingEntity.getPersistentData().putBoolean(CAN_FLY, true);
                 livingEntity.getPersistentData().putInt("dreamIntoReality", 4);
-                ScaleData scaleData = ScaleTypes.BASE.getScaleData(livingEntity);
-                scaleData.setTargetScale(scaleData.getBaseScale() * 12);
-                scaleData.markForSync(true);
+                if (livingEntity.isShiftKeyDown()) {
+                    ScaleData scaleData = ScaleTypes.BASE.getScaleData(livingEntity);
+                    scaleData.setTargetScale(scaleData.getBaseScale() * 12);
+                    scaleData.markForSync(true);
+                }
                 BeyonderUtil.startFlying(livingEntity, 0.1f);
+
             }
         }
     }
@@ -137,7 +140,7 @@ public class DreamIntoReality extends SimpleAbilityItem {
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.literal("Upon use, turns your dreams into reality, turning you a giant with strengthened abilities, quicker regeneration, and stronger melee hits."));
+        tooltipComponents.add(Component.literal("Upon use, turns your dreams into reality, gaining immense strength, quicker regeneration, and stronger melee hits. If shifting, you will also turn into a giant."));
         tooltipComponents.add(Component.literal("Spirituality Used: ").append(Component.literal("40 per second").withStyle(ChatFormatting.YELLOW)));
         tooltipComponents.add(Component.literal("Cooldown: ").append(Component.literal("30 seconds").withStyle(ChatFormatting.YELLOW)));
         tooltipComponents.add(SimpleAbilityItem.getPathwayText(this.requiredClass.get()));

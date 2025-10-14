@@ -326,20 +326,30 @@ public class ServerEvents {
                 event.setCanceled(true);
                 return;
             }
-            if (isThreeIntegers(message)) {
+            if (coordsTravel(message)) {
                 String[] coordinates = message.replace(",", " ").trim().split("\\s+");
                 int x = Integer.parseInt(coordinates[0]);
                 int y = Integer.parseInt(coordinates[1]);
                 int z = Integer.parseInt(coordinates[2]);
-                envisionLocationTeleport(player, x, y, z);
-                event.getPlayer().displayClientMessage(Component.literal("Teleported to " + x + ", " + y + ", " + z).withStyle(BeyonderUtil.getStyle(player)), true);
+                Level destination = player.level();
+                if (hasDimensionId(message)) {
+                    destination = getLevelFromId(Objects.requireNonNull(player.getServer()), getDimensionId(message), destination);
+                }
+                String dimensionName = getDimensionName(destination.dimension().location().getPath());
+                EnvisionLocation.envisionLocationTeleport(player, destination, x, y, z);
+                if (destination != player.level()) {
+                    event.getPlayer().displayClientMessage(Component.literal("Teleported to " + x + ", " + y + ", " + z + ", in The " + dimensionName + " Dimension").withStyle(BeyonderUtil.getStyle(player)), true);
+                } else {
+                    event.getPlayer().displayClientMessage(Component.literal("Teleported to " + x + ", " + y + ", " + z).withStyle(BeyonderUtil.getStyle(player)), true);
+                }
+
                 BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LOCATION.get()));
                 event.setCanceled(true);
                 return;
             }
             Player targetPlayer = null;
             for (Player serverPlayer : level.players()) {
-                if (serverPlayer.getName().getString().toLowerCase().equals(message.toLowerCase())) {
+                if (serverPlayer.getName().getString().equalsIgnoreCase(message)) {
                     targetPlayer = serverPlayer;
                     break;
                 }
@@ -348,7 +358,8 @@ public class ServerEvents {
                 int x = (int) targetPlayer.getX();
                 int y = (int) targetPlayer.getY();
                 int z = (int) targetPlayer.getZ();
-                envisionLocationTeleport(player, targetPlayer.level(), x, y, z);
+                EnvisionLocation.envisionLocationTeleport(player, targetPlayer.level(), x, y, z);
+
                 BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LOCATION.get()));
             } else {
                 event.getPlayer().displayClientMessage(Component.literal("Invalid coordinates or player name: " + message).withStyle(BeyonderUtil.getStyle(player)), true);

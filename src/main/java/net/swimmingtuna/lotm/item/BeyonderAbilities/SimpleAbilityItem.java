@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.capabilities.sealed_data.ABILITIES_SEAL_TYPES;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedUtils;
@@ -217,23 +218,23 @@ public abstract class SimpleAbilityItem extends Item implements Ability {
             return;
         }
 
+        int finalCooldown = cooldown;
+
         if (livingEntity instanceof Player player) {
             if (player.getPersistentData().getBoolean("doorBlinkState")) {
                 int distance = player.getPersistentData().getInt("doorBlinkStateDistance");
-                int wormsToBeUsed = distance / 10;
+                int wormsToBeUsed = Math.min(500,distance / 10);
                 if (distance > 0) {
-                    if (distance >= cooldown) {
-                        player.getPersistentData().putInt("doorBlinkStateDistance", (int) Math.max(0, distance - cooldown * 1.5f));
-                        cooldown = 0;
+                    if (distance >= finalCooldown) {
+                        player.getPersistentData().putInt("doorBlinkStateDistance", (int) Math.max(0, distance - finalCooldown * 1.5f));
+                        finalCooldown = 0;
                     } else {
                         player.getPersistentData().putInt("doorBlinkStateDistance", 0);
-                        cooldown = cooldown - distance;
+                        finalCooldown = finalCooldown - distance;
                     }
-                    CompoundTag tag = player.getPersistentData();
-                    int currentWormOfStar = tag.getInt("wormOfStar");
-                    tag.putInt("wormOfStar", Math.max(0, currentWormOfStar - wormsToBeUsed));
+                    BeyonderUtil.useWormOfStar(player, wormsToBeUsed);
                     if (player instanceof ServerPlayer serverPlayer) {
-                        LOTMNetworkHandler.sendToPlayer(new ClientWormOfStarDataS2C(tag.getInt("wormOfStar")), serverPlayer);
+                        LOTMNetworkHandler.sendToPlayer(new ClientWormOfStarDataS2C(player.getPersistentData().getInt("wormOfStar")), serverPlayer);
                     }
                 }
             }
@@ -241,52 +242,54 @@ public abstract class SimpleAbilityItem extends Item implements Ability {
                 CompoundTag tag = player.getPersistentData();
                 int wormOfStarAmount = tag.getInt("wormOfStar");
                 if (wormOfStarAmount == 0) {
-                    player.getCooldowns().addCooldown(item, cooldown);
+                    player.getCooldowns().addCooldown(item, finalCooldown);
                 } else {
-                    int maxReduction = cooldown / 2;
+                    int maxReduction = finalCooldown / 2;
                     int actualReduction = Math.min(maxReduction * (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SEPARATE_WORM_OF_STAR.get()), wormOfStarAmount);
-                    int newCooldown = cooldown - actualReduction;
-                    tag.putInt("wormOfStar", wormOfStarAmount - actualReduction);
+                    int newCooldown = finalCooldown - Math.min(500, actualReduction);
+                    BeyonderUtil.useWormOfStar(player, Math.min(500, actualReduction));
                     if (player instanceof ServerPlayer serverPlayer) {
                         LOTMNetworkHandler.sendToPlayer(new ClientWormOfStarDataS2C(tag.getInt("wormOfStar")), serverPlayer);
                     }
                     player.getCooldowns().addCooldown(item, newCooldown);
+                    finalCooldown = newCooldown;
                 }
             } else {
-                player.getCooldowns().addCooldown(item, cooldown);
+                player.getCooldowns().addCooldown(item, finalCooldown);
             }
+            LOTM.LOGGER.info("Added cooldown of {} ticks for {} to {}", finalCooldown, item.getDescription().getString(), player.getName().getString());
         } else {
             if (livingEntity.getPersistentData().getBoolean("doorBlinkState")) {
                 int distance = livingEntity.getPersistentData().getInt("doorBlinkStateDistance");
                 int wormsToBeUsed = distance / 10;
                 if (distance > 0) {
-                    if (distance >= cooldown) {
-                        livingEntity.getPersistentData().putInt("doorBlinkStateDistance", (int) Math.max(0, distance - cooldown * 1.5f));
-                        cooldown = 0;
+                    if (distance >= finalCooldown) {
+                        livingEntity.getPersistentData().putInt("doorBlinkStateDistance", (int) Math.max(0, distance - finalCooldown * 1.5f));
+                        finalCooldown = 0;
                     } else {
                         livingEntity.getPersistentData().putInt("doorBlinkStateDistance", 0);
-                        cooldown = cooldown - distance;
+                        finalCooldown = finalCooldown - distance;
                     }
-                    CompoundTag tag = livingEntity.getPersistentData();
-                    int currentWormOfStar = tag.getInt("wormOfStar");
-                    tag.putInt("wormOfStar", Math.max(0, currentWormOfStar - wormsToBeUsed));
+                    BeyonderUtil.useWormOfStar(livingEntity, wormsToBeUsed);
                 }
             }
             if (livingEntity.getPersistentData().getBoolean("wormOfStarChoice")) {
                 CompoundTag tag = livingEntity.getPersistentData();
                 int wormOfStarAmount = tag.getInt("wormOfStar");
                 if (wormOfStarAmount == 0) {
-                    livingEntity.getPersistentData().putInt("abilityCooldownFor" + item.getDescription().getString(), cooldown);
+                    livingEntity.getPersistentData().putInt("abilityCooldownFor" + item.getDescription().getString(), finalCooldown);
                 } else {
-                    int maxReduction = cooldown / 2;
+                    int maxReduction = finalCooldown / 2;
                     int actualReduction = Math.min(maxReduction, wormOfStarAmount);
-                    int newCooldown = cooldown - actualReduction;
-                    tag.putInt("wormOfStar", wormOfStarAmount - actualReduction);
+                    int newCooldown = finalCooldown - actualReduction;
+                    BeyonderUtil.useWormOfStar(livingEntity, actualReduction);
                     livingEntity.getPersistentData().putInt("abilityCooldownFor" + item.getDescription().getString(), newCooldown);
+                    finalCooldown = newCooldown;
                 }
             } else {
-                livingEntity.getPersistentData().putInt("abilityCooldownFor" + item.getDescription().getString(), cooldown);
+                livingEntity.getPersistentData().putInt("abilityCooldownFor" + item.getDescription().getString(), finalCooldown);
             }
+            LOTM.LOGGER.info("Added cooldown of {} ticks for {} to {}", finalCooldown, item.getDescription().getString(), livingEntity.getName().getString());
         }
     }
 

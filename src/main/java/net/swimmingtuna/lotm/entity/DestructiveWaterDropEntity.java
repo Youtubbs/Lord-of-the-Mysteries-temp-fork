@@ -19,8 +19,15 @@ import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ParticleInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class DestructiveWaterDropEntity extends AbstractHurtingProjectile {
+public class DestructiveWaterDropEntity extends AbstractHurtingProjectile implements GeoEntity {
 
     private static final EntityDataAccessor<Integer> DAMAGE = SynchedEntityData.defineId(DestructiveWaterDropEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> RADIUS = SynchedEntityData.defineId(DestructiveWaterDropEntity.class, EntityDataSerializers.INT);
@@ -149,5 +156,21 @@ public class DestructiveWaterDropEntity extends AbstractHurtingProjectile {
                 }
             }
         }
+    }
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+    }
+
+    private PlayState predicate(AnimationState<DestructiveWaterDropEntity> animationState) {
+        return PlayState.STOP;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 }

@@ -264,7 +264,13 @@ public class Astrolabe extends Item {
                 SpatialCageEntity.setSealed(targetPlayer, player, BeyonderUtil.getSequence(player) - 1, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.SPATIAL_CAGE.get()));
             }
         }
-        BeyonderUtil.useSpirituality(player, maxDistance * 5);
+        int sequence = BeyonderUtil.getSequence(player);
+        int targetSequence = BeyonderUtil.getSequence(targetPlayer);
+        float amount = Math.max(1000, 10000 - (targetSequence * 2500));
+        if (sequence == 0) {
+            amount *= 0.75f;
+        }
+        BeyonderUtil.useSpirituality(player, (int) amount);
         return true;
     }
 

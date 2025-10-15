@@ -2516,6 +2516,7 @@ public class BeyonderUtil {
 
     public static void useSpirituality(LivingEntity living, int spirituality) { //marked
         if (!living.level().isClientSide()) {
+            LOTM.LOGGER.info("SPIRITUALITY USE IS " + spirituality + " FOR " + living.getName().getString());
             if (living instanceof Player player) {
                 BeyonderHolderAttacher.getHolderUnwrap(player).useSpirituality(spirituality);
             } else if (living instanceof PlayerMobEntity playerMobEntity) {
@@ -2524,6 +2525,30 @@ public class BeyonderUtil {
                 int spiritualityLevel = living.getPersistentData().getInt("lotmSpirituality");
                 living.getPersistentData().putInt("lotmSpirituality", Math.max(1, spiritualityLevel - spirituality));
             }
+        }
+    }
+
+    public static void addWormOfStar(LivingEntity livingEntity, int wormOfStar) {
+        if (!livingEntity.level().isClientSide()) {
+            LOTM.LOGGER.info("WORM OF STAR ADDED IS " + wormOfStar + " FOR " + livingEntity.getName().getString());
+            int x = livingEntity.getPersistentData().getInt("wormOfStar");
+            livingEntity.getPersistentData().putInt("wormOfStar", x + wormOfStar);
+        }
+    }
+
+    public static void useWormOfStar(LivingEntity livingEntity, int wormOfStar) {
+        if (!livingEntity.level().isClientSide()) {
+            LOTM.LOGGER.info("!!!WORM OF STAR USED IS " + wormOfStar + " FOR " + livingEntity.getName().getString() + "!!!");
+            int x = livingEntity.getPersistentData().getInt("wormOfStar");
+            livingEntity.getPersistentData().putInt("wormOfStar", x - wormOfStar);
+        }
+    }
+
+    public static void setWormOfStar(LivingEntity livingEntity, int wormOfStar) {
+        if (!livingEntity.level().isClientSide()) {
+            LOTM.LOGGER.info("???WORM OF STAR SET IS " + wormOfStar + " FOR " + livingEntity.getName().getString() + "???");
+            int x = livingEntity.getPersistentData().getInt("wormOfStar");
+            livingEntity.getPersistentData().putInt("wormOfStar", wormOfStar);
         }
     }
 

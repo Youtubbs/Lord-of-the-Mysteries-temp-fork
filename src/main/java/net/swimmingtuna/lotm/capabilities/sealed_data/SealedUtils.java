@@ -273,7 +273,7 @@ public class SealedUtils {
         }
         if(sequences != null) setSealedAbilitiesSequences(entity, sealUUID, sequences);
         setSealType(entity, sealUUID, type);
-        entity.getPersistentData().putInt("wormOfStar", wormCount);
+        BeyonderUtil.setWormOfStar(entity, wormCount);
         EventManager.addToRegularLoop(entity, EFunctions.SEAL.get());
         return sealUUID;
     }

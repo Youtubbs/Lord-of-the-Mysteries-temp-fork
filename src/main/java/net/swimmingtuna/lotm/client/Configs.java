@@ -44,6 +44,7 @@ public class Configs {
         public ForgeConfigSpec.BooleanValue beyonderSupppression;
         public ForgeConfigSpec.BooleanValue onlyOneGod;
         public ForgeConfigSpec.BooleanValue shouldMobsDestroyBlocks;
+        public ForgeConfigSpec.BooleanValue shouldHaveProximityChat;
         public ForgeConfigSpec.ConfigValue<List<? extends Integer>> safeSequences;
 
 
@@ -73,6 +74,11 @@ public class Configs {
             shouldDestroyBlocks = builder
                     .comment("If disabled, most abilities that don't rely on block breaking/altering to work properly won't destroy/alter blocks")
                     .define("Abilities Should Break Blocks", true);
+
+            shouldHaveProximityChat = builder
+                    .comment("If enabled, your chat messages will only be shown to players within 30 blocks of you.",
+                            "Max of 10, Min of 1.")
+                    .define("Proximity Chat", false);
 
             onlyOneGod = builder
                     .comment("If enabled, mobs will be allowed to destroy blocks with abilities.")

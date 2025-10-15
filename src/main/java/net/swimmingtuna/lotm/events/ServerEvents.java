@@ -22,6 +22,7 @@ import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.server.ServerLifecycleHooks;
@@ -30,6 +31,7 @@ import net.swimmingtuna.lotm.beyonder.SpectatorClass;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
+import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.entity.PlayerMobEntity;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
@@ -45,6 +47,7 @@ import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.*;
 import net.swimmingtuna.lotm.item.OtherItems.Astrolabe;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.ClientWormOfStarDataS2C;
+import net.swimmingtuna.lotm.proximitychat.ChatManager;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.DestructionQueue;
 import net.swimmingtuna.lotm.world.worlddata.Faction.FactionData;
@@ -526,7 +529,7 @@ public class ServerEvents {
                 event.setCanceled(true);
                 return;
             }
-            tag.putInt("wormOfStar", wormOfStarAmount - wormOfStarSeparationAmount);
+            BeyonderUtil.useWormOfStar(player, wormOfStarSeparationAmount);
             LOTMNetworkHandler.sendToPlayer(new ClientWormOfStarDataS2C(tag.getInt("wormOfStar")), player);
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(player);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null && dimensionalSightTileEntity.getScryTarget() instanceof Player pPlayer) {
@@ -696,6 +699,19 @@ public class ServerEvents {
                 event.getPlayer().displayClientMessage(Component.literal("Invalid coordinates or player name: " + message).withStyle(BeyonderUtil.getStyle(player)), true);
             }
             event.setCanceled(true);
+        }
+        if (Configs.COMMON.shouldHaveProximityChat.get()) {
+            if (event.getPlayer() != null) {
+                if (event.getRawText().isEmpty()) {
+                    return;
+                }
+                event.setCanceled(true);
+                try {
+                    ChatManager.sendProximityMessage(event.getPlayer(), event.getRawText());
+                } catch (Exception e) {
+                    event.setCanceled(false);
+                }
+            }
         }
     }
 

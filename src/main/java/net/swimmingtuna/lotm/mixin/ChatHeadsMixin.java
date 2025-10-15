@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.proximitychat;
+package net.swimmingtuna.lotm.mixin;
 
 import dzwdz.chat_heads.ChatHeads;
 import org.spongepowered.asm.mixin.Mixin;

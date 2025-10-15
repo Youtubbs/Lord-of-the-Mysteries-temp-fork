@@ -57,7 +57,7 @@ public class RagingBlows extends SimpleAbilityItem {
         float health = player.getHealth();
         float maxHealth = player.getMaxHealth();
         int percentHealth = (int) ((health / maxHealth) * 100);
-        if (percentHealth > 70) {
+        if (percentHealth > 70 || BeyonderUtil.isCreative(player)) {
             if (player instanceof Player pPlayer) {
                 pPlayer.displayClientMessage(Component.literal("You need at least 30% anger to use this ability").withStyle(ChatFormatting.RED).withStyle(ChatFormatting.BOLD), true);
             }

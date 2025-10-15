@@ -117,10 +117,46 @@ public class BeyonderHolder extends PlayerCapability {
         this.spiritualityRegen = this.currentClass.spiritualityRegen().get(this.currentSequence);
         this.player.setHealth(this.player.getMaxHealth());
         if (newClass == BeyonderClassInit.APPRENTICE.get() && sequence <= 4) {
-            this.player.getPersistentData().putInt("wormOfStar", BeyonderUtil.maxWormAmount(this.player));
+            BeyonderUtil.setWormOfStar(this.player, BeyonderUtil.maxWormAmount(this.player));
         } else {
             ClientWormOfStarData.setWormCount(0);
-            this.player.getPersistentData().putInt("wormOfStar", 0);
+            BeyonderUtil.setWormOfStar(this.player, 0);
+        }
+        if (newClass != BeyonderClassInit.SAILOR.get() && sequence > 9) {
+            ClientAngerData.setAnger(0);
+            if (this.player instanceof ServerPlayer serverPlayer) {
+                LOTMNetworkHandler.sendToPlayer(new ClientAngerDataS2C(0), serverPlayer);
+            }
+            AttributeInstance walkSpeed = livingEntity.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (walkSpeed != null) {
+                walkSpeed.removeModifier(SPEED_UUID);
+            }
+        }
+        updateTracking();
+        newClass.applyAllModifiers(player, sequence);
+        newClass.addAllEvents(player, sequence);
+        LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
+    }
+
+    public void setPathwayAndSequenceNoSpirituality(BeyonderClass newClass, int sequence) {
+        if (this.currentClass != null) {
+            if (newClass == null || newClass != this.currentClass) {
+                this.currentClass.removeAllEvents(this.player);
+            }
+        }
+        this.currentClass = newClass;
+        this.currentSequence = sequence;
+        this.maxSpirituality = this.currentClass.spiritualityLevels().get(this.currentSequence);
+        this.mentalStrength = this.currentClass.mentalStrength().get(this.currentSequence);
+        this.divination = this.currentClass.divination().get(this.currentSequence);
+        this.antiDivination = this.currentClass.antiDivination().get(this.currentSequence);
+        this.spiritualityRegen = this.currentClass.spiritualityRegen().get(this.currentSequence);
+        this.player.setHealth(this.player.getMaxHealth());
+        if (newClass == BeyonderClassInit.APPRENTICE.get() && sequence <= 4) {
+            BeyonderUtil.setWormOfStar(this.player, BeyonderUtil.maxWormAmount(this.player));
+        } else {
+            ClientWormOfStarData.setWormCount(0);
+            BeyonderUtil.setWormOfStar(this.player, 0);
         }
         if (newClass != BeyonderClassInit.SAILOR.get() && sequence > 9) {
             ClientAngerData.setAnger(0);

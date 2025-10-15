@@ -1113,7 +1113,7 @@ public class ModEvents {
                 persistentData.putByteArray("keysClicked", keysClicked);
             }
             if (BeyonderUtil.currentPathwayAndSequenceMatches(player, BeyonderClassInit.APPRENTICE.get(), 4)) {
-                persistentData.putInt("wormOfStar", BeyonderUtil.maxWormAmount(player));
+                BeyonderUtil.setWormOfStar(player, BeyonderUtil.maxWormAmount(player));
             }
         }
     }

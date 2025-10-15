@@ -13,8 +13,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,7 +48,6 @@ public class BeyonderCommand {
 
     public static void register(CommandBuildContext buildContext, CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("beyonder")
-                .requires(source -> source.hasPermission(2))
                 .then(Commands.argument("pathway", BeyonderClassArgument.beyonderClass())
                         .then(Commands.argument("sequence", IntegerArgumentType.integer(0, 9))
                                 .executes(context -> {
@@ -139,6 +140,20 @@ public class BeyonderCommand {
                                     inventory.setItem(findClosestEmptySlot(player), createSwordHigh(Items.NETHERITE_SWORD.getDefaultInstance()));
                                     return 1;
                                 }))
+                )
+                .then(Commands.literal("fix")
+                        .executes(context -> {
+                            MinecraftServer server = context.getSource().getPlayerOrException().getServer();
+                            if (server != null) {
+                                for (ServerPlayer serverPlayer : context.getSource().getPlayerOrException().getServer().getPlayerList().getPlayers()) {
+                                    BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(serverPlayer);
+                                    if (holder.getCurrentClass() != null && holder.getSequence() <= 9 && holder.getSequence() != -1) {
+                                        holder.setPathwayAndSequenceNoSpirituality(holder.getCurrentClass(), holder.getSequence());
+                                    }
+                                }
+                            }
+                            return 1;
+                        })
                 )
         );
     }

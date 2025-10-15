@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "lotm.refmap.json",
   "mixins": [
+    "ChatHeadsMixin",
     "ClientUpdateStructureBlockUnlimit",
     "DollSlotMixin",
     "EntityCollisionMixin",

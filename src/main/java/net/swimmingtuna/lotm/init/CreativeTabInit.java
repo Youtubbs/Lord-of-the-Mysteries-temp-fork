@@ -279,6 +279,7 @@ public class CreativeTabInit {
                         event.accept(ItemInit.STRING_GRASS_POWDER.get());
                         event.accept(ItemInit.RED_CHESTNUT_FLOWER.get());
                         event.accept(ItemInit.GEM_DEVOURING_WORM.get());
+                        event.accept(ItemInit.SHADOWLESS_DEMONIC_WOLF_HEART.get());
                     })
                     .build());
 

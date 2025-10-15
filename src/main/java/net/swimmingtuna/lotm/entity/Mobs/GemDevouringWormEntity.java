@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.entity;
+package net.swimmingtuna.lotm.entity.Mobs;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,7 +35,7 @@ import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
-import net.swimmingtuna.lotm.util.EntityUtil.Goals.DevourOreGoal;
+import net.swimmingtuna.lotm.entity.EntityGoals.DevourOreGoal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;

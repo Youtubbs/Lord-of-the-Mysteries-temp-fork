@@ -2,7 +2,7 @@ package net.swimmingtuna.lotm.capabilities.replicated_entity;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.swimmingtuna.lotm.entity.PlayerMobEntity;
+import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.util.Replicating.ReplicatedEntityDataHolder;
 

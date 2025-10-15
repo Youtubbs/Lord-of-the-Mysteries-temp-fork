@@ -8,9 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.swimmingtuna.lotm.client.Configs;
-import net.swimmingtuna.lotm.entity.PlayerMobEntity;
-import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
-import net.swimmingtuna.lotm.networking.packet.SyncPlayerMobTrackerPacketS2C;
+import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;

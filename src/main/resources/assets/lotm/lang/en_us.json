@@ -529,8 +529,12 @@
   "entity.lotm.dimensionalsightseal": "Dimensional Sight Seal",
   "entity.lotm.luck_bottle_entity": "Luck Bottle",
   "entity.lotm.player_mob": "Player Mob",
+  "entity.lotm.gem_devouring_worm": "Gem Devouring Worm",
+  "entity.lotm.shadowless_demonic_wolf": "Shadowless Demonic Wolf",
 
   "item.lotm.gem_devouring_worm": "Gem Devouring Worm",
+  "item.lotm.shadowless_demonic_wolf_heart": "Shadowless Demonic Wolf Heart",
+
 
   "item.lotm.recipes.spectator_9_recipe": "Spectator Recipe",
   "item.lotm.recipes.spectator_8_recipe": "Telepathist Recipe",

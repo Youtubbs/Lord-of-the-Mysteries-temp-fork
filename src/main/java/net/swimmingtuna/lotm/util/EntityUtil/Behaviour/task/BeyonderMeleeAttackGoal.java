@@ -3,7 +3,7 @@ package net.swimmingtuna.lotm.util.EntityUtil.Behaviour.task;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.swimmingtuna.lotm.entity.PlayerMobEntity;
+import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.tslat.smartbrainlib.util.BrainUtils;
 
 public class BeyonderMeleeAttackGoal extends MeleeAttackGoal {

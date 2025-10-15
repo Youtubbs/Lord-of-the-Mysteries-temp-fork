@@ -10,7 +10,8 @@ import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.swimmingtuna.lotm.LOTM;
-import net.swimmingtuna.lotm.entity.GemDevouringWormEntity;
+import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
+import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
 import net.swimmingtuna.lotm.init.EntityInit;
 
 import java.util.function.Supplier;
@@ -22,6 +23,7 @@ public class AttributeAdder {
     @SubscribeEvent
     public static void addAttributes(EntityAttributeCreationEvent event) {
         event.put(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormEntity.setAttributes());
+        event.put(EntityInit.SHADOWLESS_DEMONIC_WOLF.get(), ShadowlessDemonicWolfEntity.setAttributes());
     }
 
 

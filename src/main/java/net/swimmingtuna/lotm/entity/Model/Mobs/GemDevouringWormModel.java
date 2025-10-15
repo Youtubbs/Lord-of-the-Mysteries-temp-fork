@@ -2,7 +2,7 @@ package net.swimmingtuna.lotm.entity.Model.Mobs;
 
 import net.minecraft.resources.ResourceLocation;
 import net.swimmingtuna.lotm.LOTM;
-import net.swimmingtuna.lotm.entity.GemDevouringWormEntity;
+import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
 import software.bernie.geckolib.model.GeoModel;
 
 public class GemDevouringWormModel extends GeoModel<GemDevouringWormEntity> {

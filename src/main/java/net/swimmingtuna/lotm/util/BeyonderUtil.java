@@ -80,6 +80,7 @@ import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
+import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Ability;
@@ -1651,6 +1652,11 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.TRICKWIND.get(), applyAbilityStrengthened((150 - (sequence * 15.0f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.GRAVITY_MANIPULATION.get(), applyAbilityStrengthened((500.0f - sequence * 150) / abilityWeakness, abilityStrengthened));
         return damageMap;
+    }
+
+    public static float getDamage(LivingEntity livingEntity, Item item) {
+        Map<Item, Float> damageMap = getDamage(livingEntity);
+        return damageMap.getOrDefault(item, 1.0f);
     }
 
     public static List<Item> getAbilities() {
@@ -3636,6 +3642,130 @@ public class BeyonderUtil {
                 simpleAbilityItem.useAbility(mob.level(), mob, InteractionHand.MAIN_HAND);
             }
         }
+    }
+
+    public static int getPercentHealthInt(LivingEntity entity) {
+        return (int) ((entity.getHealth() / entity.getMaxHealth()) * 100);
+    }
+
+
+    public static boolean useAbilityAsMob(Mob mob, Item item) {
+        if (mob.level().isClientSide()) {
+            return false;
+        }
+        if (item instanceof SimpleAbilityItem ability) {
+
+            // Check if mob has a target
+            LivingEntity target = mob.getTarget();
+            if (target == null) {
+                return false;
+            }
+
+            // Check if mob can use abilities (stun check, etc.)
+            if (BeyonderUtil.hasStun(mob)) {
+                return false;
+            }
+
+            // Check ability requirements
+            if (!SimpleAbilityItem.checkAll(mob, ability.getRequiredPathway(),
+                    ability.getRequiredSequence(), ability.getRequiredSpirituality(), false)) {
+                return false;
+            }
+
+            // Determine which methods are available
+            boolean hasEntityInteraction = false;
+            boolean hasBlockInteraction = false;
+            boolean hasGeneralAbility = false;
+
+            try {
+                Method entityMethod = ability.getClass().getDeclaredMethod("useAbilityOnEntity",
+                        ItemStack.class, LivingEntity.class, LivingEntity.class, InteractionHand.class);
+                hasEntityInteraction = !entityMethod.equals(Ability.class.getDeclaredMethod("useAbilityOnEntity",
+                        ItemStack.class, LivingEntity.class, LivingEntity.class, InteractionHand.class));
+            } catch (NoSuchMethodException ignored) {
+            }
+
+            try {
+                Method blockMethod = ability.getClass().getDeclaredMethod("useAbilityOnBlock", UseOnContext.class);
+                hasBlockInteraction = !blockMethod.equals(Ability.class.getDeclaredMethod("useAbilityOnBlock", UseOnContext.class));
+            } catch (NoSuchMethodException ignored) {
+            }
+
+            try {
+                Method generalMethod = ability.getClass().getDeclaredMethod("useAbility",
+                        Level.class, LivingEntity.class, InteractionHand.class);
+                hasGeneralAbility = !generalMethod.equals(Ability.class.getDeclaredMethod("useAbility",
+                        Level.class, LivingEntity.class, InteractionHand.class));
+            } catch (NoSuchMethodException ignored) {
+            }
+
+            // Build list of available methods
+            List<String> availableMethods = new ArrayList<>();
+            if (hasEntityInteraction) availableMethods.add("entity");
+            if (hasBlockInteraction) availableMethods.add("block");
+            if (hasGeneralAbility) availableMethods.add("general");
+
+            if (availableMethods.isEmpty()) {
+                return false;
+            }
+
+            // Randomly select a method based on equal probability
+            String selectedMethod = availableMethods.get(mob.getRandom().nextInt(availableMethods.size()));
+
+            ItemStack heldItem = mob.getItemInHand(InteractionHand.MAIN_HAND);
+            double entityReach = ability.getEntityReach();
+            double blockReach = ability.getBlockReach();
+            boolean success = false;
+
+            switch (selectedMethod) {
+                case "entity":
+                    if (target.distanceTo(mob) <= entityReach) {
+                        InteractionResult result = ability.useAbilityOnEntity(heldItem, mob, target, InteractionHand.MAIN_HAND);
+                        success = result != InteractionResult.PASS;
+                    }
+                    break;
+
+                case "block":
+                    Vec3 eyePosition = mob.getEyePosition();
+                    Vec3 lookVector = mob.getLookAngle();
+                    Vec3 reachVector = eyePosition.add(
+                            lookVector.x * blockReach,
+                            lookVector.y * blockReach,
+                            lookVector.z * blockReach
+                    );
+                    BlockHitResult blockHit = mob.level().clip(new ClipContext(
+                            eyePosition,
+                            reachVector,
+                            ClipContext.Block.OUTLINE,
+                            ClipContext.Fluid.NONE,
+                            mob
+                    ));
+                    if (blockHit.getType() != HitResult.Type.MISS) {
+                        UseOnContext context = new UseOnContext(
+                                mob.level(),
+                                null,
+                                InteractionHand.MAIN_HAND,
+                                heldItem,
+                                blockHit
+                        );
+                        InteractionResult result = ability.useOn(context);
+                        success = result != InteractionResult.PASS;
+                    }
+                    break;
+
+                case "general":
+                    ability.useAbility(mob.level(), mob, InteractionHand.MAIN_HAND);
+                    success = true;
+                    break;
+            }
+
+            if (success) {
+                LOTM.LOGGER.info(mob.getName().getString() + " used " +
+                        ability.getDescription().getString() + " (" + selectedMethod + " method)");
+            }
+            return success;
+        }
+        return true;
     }
 
     public static ApprenticeDoorEntity getDoorFromUUID(Level level, UUID uuid) {

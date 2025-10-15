@@ -1,0 +1,223 @@
+package net.swimmingtuna.lotm.entity.Mobs;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.level.Level;
+import net.swimmingtuna.lotm.beyonder.*;
+import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.caps.BeyonderHolder;
+import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.util.BeyonderUtil;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * Base class for LOTM mobs with Beyonder pathway and sequence support
+ */
+public abstract class LOTMob extends PathfinderMob {
+
+    protected static final EntityDataAccessor<Integer> SEQUENCE = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<String> PATHWAY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.STRING);
+    protected static final EntityDataAccessor<Integer> MENTAL_STRENGTH = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Boolean> REGEN_SPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Integer> SPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Integer> SPIRITUALITY_REGEN = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Integer> MAXSPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+
+    protected LOTMob(EntityType<? extends PathfinderMob> pEntityType, Level pLevel) {
+        super(pEntityType, pLevel);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(SEQUENCE, 9);
+        this.entityData.define(PATHWAY, "");
+        this.entityData.define(MENTAL_STRENGTH, 10);
+        this.entityData.define(FLYING, false);
+        this.entityData.define(REGEN_SPIRITUALITY, false);
+        this.entityData.define(SPIRITUALITY, 0);
+        this.entityData.define(SPIRITUALITY_REGEN, 0);
+        this.entityData.define(MAXSPIRITUALITY, 100);
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt("Sequence", this.getCurrentSequence());
+        compound.putString("Pathway", this.entityData.get(PATHWAY));
+        compound.putInt("MentalStrength", this.getMentalStrength());
+        compound.putBoolean("Flying", this.isFlying());
+        compound.putBoolean("RegenSpirituality", this.shouldRegenSpirituality());
+        compound.putInt("Spirituality", this.getSpirituality());
+        compound.putInt("SpiritualityRegen", this.getSpiritualityRegen());
+        compound.putInt("MaxSpirituality", this.getMaxSpirituality());
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.setSequence(compound.getInt("Sequence"));
+        this.entityData.set(PATHWAY, compound.getString("Pathway"));
+        this.setMentalStrength(compound.getInt("MentalStrength"));
+        this.setFlying(compound.getBoolean("Flying"));
+        this.setRegenSpirituality(compound.getBoolean("RegenSpirituality"));
+        this.setSpirituality(compound.getInt("Spirituality"));
+        this.setSpiritualityRegen(compound.getInt("SpiritualityRegen"));
+        this.setMaxSpirituality(compound.getInt("MaxSpirituality"));
+    }
+
+    /**
+     * Gets the current sequence of this mob
+     * @return The sequence number (9 = lowest, 0 = highest)
+     */
+    public int getCurrentSequence() {
+        return this.entityData.get(SEQUENCE);
+    }
+
+    /**
+     * Sets the sequence of this mob
+     * @param sequence The sequence number to set (9 = lowest, 0 = highest)
+     */
+    public void setSequence(int sequence) {
+        this.entityData.set(SEQUENCE, sequence);
+    }
+
+    /**
+     * Gets the current Beyonder pathway of this mob
+     * @return The BeyonderClass, or null if no pathway is set
+     */
+    public BeyonderClass getCurrentPathway() {
+        if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof SpectatorClass) {
+            return BeyonderClassInit.SPECTATOR.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof SailorClass) {
+            return BeyonderClassInit.SAILOR.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof SeerClass) {
+            return BeyonderClassInit.SEER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof ApprenticeClass) {
+            return BeyonderClassInit.APPRENTICE.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof MarauderClass) {
+            return BeyonderClassInit.MARAUDER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof SecretsSupplicantClass) {
+            return BeyonderClassInit.SECRETSSUPPLICANT.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof BardClass) {
+            return BeyonderClassInit.BARD.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof ReaderClass) {
+            return BeyonderClassInit.READER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof SleeplessClass) {
+            return BeyonderClassInit.SLEEPLESS.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof WarriorClass) {
+            return BeyonderClassInit.WARRIOR.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof HunterClass) {
+            return BeyonderClassInit.HUNTER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof AssassinClass) {
+            return BeyonderClassInit.ASSASSIN.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof SavantClass) {
+            return BeyonderClassInit.SAVANT.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof MysteryPryerClass) {
+            return BeyonderClassInit.MYSTERYPRYER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof CorpseCollectorClass) {
+            return BeyonderClassInit.CORPSECOLLECTOR.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof LawyerClass) {
+            return BeyonderClassInit.LAWYER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof MonsterClass) {
+            return BeyonderClassInit.MONSTER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof ApothecaryClass) {
+            return BeyonderClassInit.APOTHECARY.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof PlanterClass) {
+            return BeyonderClassInit.PLANTER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof ArbiterClass) {
+            return BeyonderClassInit.ARBITER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof PrisonerClass) {
+            return BeyonderClassInit.PRISONER.get();
+        } else if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof CriminalClass) {
+            return BeyonderClassInit.CRIMINAL.get();
+        }
+        return null;
+    }
+
+    /**
+     * Sets the Beyonder pathway of this mob
+     * @param pathway The BeyonderClass to set, or null to clear the pathway
+     */
+    public void setPathway(BeyonderClass pathway) {
+        if (pathway == null) {
+            this.entityData.set(PATHWAY, "");
+            BeyonderHolder.resetMaxHealthModifier(this);
+        } else {
+            this.entityData.set(PATHWAY, BeyonderUtil.getPathwayName(pathway));
+        }
+    }
+
+    // Mental Strength methods
+    public int getMentalStrength() {
+        return this.entityData.get(MENTAL_STRENGTH);
+    }
+
+    public void setMentalStrength(int mentalStrength) {
+        this.entityData.set(MENTAL_STRENGTH, mentalStrength);
+    }
+
+    // Flying methods
+    public boolean isFlying() {
+        return this.entityData.get(FLYING);
+    }
+
+    public void setFlying(boolean flying) {
+        this.entityData.set(FLYING, flying);
+    }
+
+    // Spirituality Regeneration methods
+    public boolean shouldRegenSpirituality() {
+        return this.entityData.get(REGEN_SPIRITUALITY);
+    }
+
+    public void setRegenSpirituality(boolean regen) {
+        this.entityData.set(REGEN_SPIRITUALITY, regen);
+    }
+
+    // Spirituality methods
+    public int getSpirituality() {
+        return this.entityData.get(SPIRITUALITY);
+    }
+
+    public void setSpirituality(int spirituality) {
+        this.entityData.set(SPIRITUALITY, Math.max(0, Math.min(spirituality, this.getMaxSpirituality())));
+    }
+
+    public void addSpirituality(int amount) {
+        this.setSpirituality(this.getSpirituality() + amount);
+    }
+
+    public void useSpirituality(int amount) {
+        this.setSpirituality(this.getSpirituality() - amount);
+    }
+
+    public boolean hasSpirituality(int amount) {
+        return this.getSpirituality() >= amount;
+    }
+
+    // Spirituality Regeneration methods
+    public int getSpiritualityRegen() {
+        return this.entityData.get(SPIRITUALITY_REGEN);
+    }
+
+    public void setSpiritualityRegen(int regen) {
+        this.entityData.set(SPIRITUALITY_REGEN, regen);
+    }
+
+    // Max Spirituality methods
+    public int getMaxSpirituality() {
+        return this.entityData.get(MAXSPIRITUALITY);
+    }
+
+    public void setMaxSpirituality(int maxSpirituality) {
+        this.entityData.set(MAXSPIRITUALITY, maxSpirituality);
+    }
+}

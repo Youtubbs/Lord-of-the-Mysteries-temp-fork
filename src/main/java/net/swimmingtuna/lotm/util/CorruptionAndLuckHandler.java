@@ -31,6 +31,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.swimmingtuna.lotm.beyonder.MonsterClass;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.entity.*;
+import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;

@@ -10,6 +10,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.*;
+import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
+import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
+import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
 
 public class EntityInit {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, LOTM.MOD_ID);
@@ -185,6 +188,14 @@ public class EntityInit {
                     .clientTrackingRange(60)
                     .build(new ResourceLocation(LOTM.MOD_ID, "gem_devouring_worm").toString())
     );
+
+    public static final RegistryObject<EntityType<ShadowlessDemonicWolfEntity>> SHADOWLESS_DEMONIC_WOLF = ENTITIES.register("shadowless_demonic_wolf", () ->
+            EntityType.Builder.<ShadowlessDemonicWolfEntity>of(ShadowlessDemonicWolfEntity::new, MobCategory.CREATURE)
+                    .sized(5.0F, 4.0F)
+                    .clientTrackingRange(150)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "shadowless_demonic_wolf").toString())
+    );
+
 
     public static void registerEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(PLAYER_MOB_ENTITY.get(), PlayerMobEntity.registerAttributes().build());

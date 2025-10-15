@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.util.EntityUtil.Goals;
+package net.swimmingtuna.lotm.entity.EntityGoals;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.swimmingtuna.lotm.entity.GemDevouringWormEntity;
+import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
 
 import java.util.*;
 

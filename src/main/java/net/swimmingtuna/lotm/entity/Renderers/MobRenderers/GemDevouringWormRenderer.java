@@ -1,11 +1,11 @@
-package net.swimmingtuna.lotm.entity.Renderers.MobRenderers.GemWormRenderer;
+package net.swimmingtuna.lotm.entity.Renderers.MobRenderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.swimmingtuna.lotm.LOTM;
-import net.swimmingtuna.lotm.entity.GemDevouringWormEntity;
+import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
 import net.swimmingtuna.lotm.entity.Model.Mobs.GemDevouringWormModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 

@@ -424,6 +424,8 @@ public class ItemInit {
             () -> new Item(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> GEM_DEVOURING_WORM = ITEMS.register("gem_devouring_worm",
             () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> SHADOWLESS_DEMONIC_WOLF_HEART = ITEMS.register("shadowless_demonic_wolf_heart",
+            () -> new Item(new Item.Properties().stacksTo(16)));
 
 
     //UTIL

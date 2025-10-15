@@ -1,6 +1,5 @@
 package net.swimmingtuna.lotm.entity;
 
-
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,6 +23,7 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -32,6 +32,9 @@ public class DestructiveWaterDropEntity extends AbstractHurtingProjectile implem
     private static final EntityDataAccessor<Integer> DAMAGE = SynchedEntityData.defineId(DestructiveWaterDropEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> RADIUS = SynchedEntityData.defineId(DestructiveWaterDropEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> MAX_LIFE = SynchedEntityData.defineId(DestructiveWaterDropEntity.class, EntityDataSerializers.INT);
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private static final RawAnimation ORBIT_ANIMATION = RawAnimation.begin().thenLoop("animation.destructivewater.orbit");
 
     public DestructiveWaterDropEntity(EntityType<? extends DestructiveWaterDropEntity> entityType, Level level) {
         super(entityType, level);
@@ -75,7 +78,6 @@ public class DestructiveWaterDropEntity extends AbstractHurtingProjectile implem
         if (!this.level().isClientSide()) {
             BeyonderUtil.destroyBlocksInSphereNotHittingOwner(this, this.getOnPos(), this.getRadius(), this.getDamage());
         }
-
     }
 
     @Override
@@ -96,7 +98,6 @@ public class DestructiveWaterDropEntity extends AbstractHurtingProjectile implem
         this.entityData.define(RADIUS, 1);
         this.entityData.define(MAX_LIFE, 300);
     }
-
 
     @Override
     protected boolean shouldBurn() {
@@ -119,7 +120,6 @@ public class DestructiveWaterDropEntity extends AbstractHurtingProjectile implem
         this.entityData.set(MAX_LIFE, maxLife);
     }
 
-
     public int getRadius() {
         return this.entityData.get(RADIUS);
     }
@@ -141,7 +141,7 @@ public class DestructiveWaterDropEntity extends AbstractHurtingProjectile implem
             double xSpawn = this.getX() + BeyonderUtil.getRandomInRange((float) damage);
             double ySpawn = this.getY() + BeyonderUtil.getRandomInRange((float) damage);
             double zSpawn = this.getZ() + BeyonderUtil.getRandomInRange((float) damage);
-            //serverLevel.sendParticles(ParticleInit.DESTRUCTIVE_WATER_PARTICLE.get(), xSpawn, ySpawn, zSpawn, 0, 0.0, -0.5, 0.0, 0.2);
+
             for (Entity entity : this.level().getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate(3))) {
                 if (entity instanceof DestructiveWaterDropEntity) {
                     continue;
@@ -158,15 +158,14 @@ public class DestructiveWaterDropEntity extends AbstractHurtingProjectile implem
         }
     }
 
-    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
-
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>(this, "orbit_controller", 0, this::animationPredicate));
     }
 
-    private PlayState predicate(AnimationState<DestructiveWaterDropEntity> animationState) {
-        return PlayState.STOP;
+    private PlayState animationPredicate(AnimationState<DestructiveWaterDropEntity> state) {
+        state.getController().setAnimation(ORBIT_ANIMATION);
+        return PlayState.CONTINUE;
     }
 
     @Override

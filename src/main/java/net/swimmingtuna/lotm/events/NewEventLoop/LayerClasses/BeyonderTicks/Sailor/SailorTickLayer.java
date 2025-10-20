@@ -21,12 +21,13 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.entity.LightningEntity;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.ClientAngerDataS2C;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
-import net.swimmingtuna.lotm.util.ClientData.ClientAngerData;
 import net.swimmingtuna.lotm.util.EntityUtil.BeamEntity;
 
 import java.util.UUID;
@@ -165,38 +166,58 @@ public class SailorTickLayer implements IFunction {
         }
         if (matterTimer >= 1) {
             player.getPersistentData().putInt("matterAccelerationEntitiesTimer", matterTimer - 1);
-            if (!BeyonderUtil.isCreative(player)) {
-                if (player.getPersistentData().getInt("matterAccelerationEntitiesX") != 0) {
-                    int x = player.getPersistentData().getInt("matterAccelerationEntitiesX");
-                    int y = player.getPersistentData().getInt("matterAccelerationEntitiesY");
-                    int z = player.getPersistentData().getInt("matterAccelerationEntitiesZ");
-                    Vec3 matterPos = new Vec3(x, y, z);
-                    int damage = 0;
-                    if (player.tickCount % 2 == 0) {
-                        for (LivingEntity living : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(15))) {
-                            if (living.getPersistentData().getInt("matterAccelerationEntitiesTimer") >= 1 && living != player && player.isAlive()) {
-                                damage++;
-                            }
+            int damage = 0;
+            if (player.tickCount % 2 == 0) {
+                for (Entity entity : player.level().getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(150))) {
+                    if (entity.getPersistentData().getInt("matterAccelerationEntitiesTimer") >= 1 && player.isAlive()) {
+                        if (entity == player) {
+                            continue;
                         }
-                        if (damage != 0) {
-                            player.hurt(player.damageSources().generic(), damage * 0.2f);
-                            player.invulnerableTime = 1;
-                            player.hurtTime = 1;
-                            player.hurtDuration = 1;
+                        damage++;
+                        CompoundTag tag = entity.getPersistentData();
+                        if (tag.getInt("matterAccelerationEntitiesIgnoreCollision") >= 1) {
+                            tag.putInt("matterAccelerationEntitiesIgnoreCollision", tag.getInt("matterAccelerationEntitiesIgnoreCollision") - 1);
+                        }
+                        int matterX = tag.getInt("matterAccelerationEntitiesX");
+                        int matterY = tag.getInt("matterAccelerationEntitiesY");
+                        int matterZ = tag.getInt("matterAccelerationEntitiesZ");
+                        Vec3 targetPos = new Vec3(matterX, matterY, matterZ);
+                        Vec3 currentPos = entity.position();
+                        if (targetPos.distanceTo(currentPos) <= 5) {
+                            entity.teleportTo(targetPos.x(), targetPos.y(), targetPos.z());
+                        } else {
+                            Vec3 direction = targetPos.subtract(currentPos).normalize();
+                            double pullStrength = 6.0;
+                            Vec3 velocity = direction.scale(pullStrength);
+                            entity.setDeltaMovement(velocity);
+                            entity.hurtMarked = true;
+                        }
+                        tag.putInt("matterAccelerationEntitiesTimer", tag.getInt("matterAccelerationEntitiesTimer") - 1);
+                        if (damage != 0 && entity instanceof LivingEntity living) {
+                            living.hurt(BeyonderUtil.genericSource(player, living), damage * 0.2f);
+                            living.invulnerableTime = 1;
+                            living.hurtTime = 1;
+                            living.hurtDuration = 1;
+                        }
+                        entity.getPersistentData().putInt("matterAccelerationEntitiesIgnoreCollision", 3);
+                        if (entity instanceof LivingEntity living) {
+                            EventManager.addToRegularLoop(living, EFunctions.MATTER_ACCELERATION_ENTITIES_TICK.get());
                         }
                     }
-                    Vec3 entityVec3 = player.getOnPos().getCenter();
-                    Vec3 movement = new Vec3(matterPos.x() - entityVec3.x(), matterPos.y() - entityVec3.y(), matterPos.z() - entityVec3.z()).scale(1);
-                    player.setDeltaMovement(movement.x(), movement.y(), movement.z());
-                    player.hurtMarked = true;
-                    for (Projectile projectile : player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(25))) {
-                        if (projectile.getPersistentData().getInt("matterAccelerationEntitiesTimer") >= 1) {
-                            Vec3 projectileVec3 = projectile.getOnPos().getCenter();
-                            Vec3 projectileMovement = new Vec3(matterPos.x() - projectileVec3.x(), matterPos.y() - projectileVec3.y(), matterPos.z() - projectileVec3.z()).scale(1);
-                            projectile.setDeltaMovement(projectileMovement.x(), projectileMovement.y(), projectileMovement.z());
-                            projectile.hurtMarked = true;
-                        }
-                    }
+                }
+            }
+            for (Projectile projectile : player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(200))) {
+                if (projectile.getPersistentData().getInt("matterAccelerationEntitiesTimer") >= 1) {
+                    Vec3 projectileVec3 = projectile.getOnPos().getCenter();
+                    CompoundTag tag = projectile.getPersistentData();
+                    int matterX = tag.getInt("matterAccelerationEntitiesX");
+                    int matterY = tag.getInt("matterAccelerationEntitiesY");
+                    int matterZ = tag.getInt("matterAccelerationEntitiesZ");
+                    Vec3 matterPos = new Vec3(matterX, matterY, matterZ);
+                    Vec3 projectileMovement = new Vec3(matterPos.x() - projectileVec3.x(), matterPos.y() - projectileVec3.y(), matterPos.z() - projectileVec3.z()).scale(1);
+                    projectile.setDeltaMovement(projectileMovement.x(), projectileMovement.y(), projectileMovement.z());
+                    projectile.hurtMarked = true;
+                    projectile.getPersistentData().putInt("matterAccelerationEntitiesTimer", projectile.getPersistentData().getInt("matterAccelerationEntitiesTimer") - 1);
                 }
             }
         }

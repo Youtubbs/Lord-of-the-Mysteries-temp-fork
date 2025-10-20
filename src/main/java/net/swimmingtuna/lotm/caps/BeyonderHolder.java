@@ -102,6 +102,9 @@ public class BeyonderHolder extends PlayerCapability {
     }
 
     public void setPathwayAndSequence(BeyonderClass newClass, int sequence) {
+        if (this.currentClass != newClass) {
+            BeyonderUtil.removeTags(this.player);
+        }
         if (this.currentClass != null) {
             if (newClass == null || newClass != this.currentClass) {
                 this.currentClass.removeAllEvents(this.player);

@@ -55,13 +55,15 @@ public class SpearOfDawn extends SwordItem implements GeoItem {
                 if (!BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.WARRIOR.get(), 6)) {
                     removeItemFromSlot(livingEntity, stack);
                 } else {
-                    if (BeyonderUtil.getSpirituality(livingEntity) >= 25) {
-                        BeyonderUtil.useSpirituality(livingEntity, 25);
-                    } else {
-                        removeItemFromSlot(livingEntity, stack);
-                    }
-                    if (livingEntity instanceof Mob mob && mob.getTarget() == null) {
-                        removeItemFromSlot(livingEntity, stack);
+                    if (livingEntity.getMainHandItem().getItem() == ItemInit.SPEAROFDAWN.get()) {
+                        if (BeyonderUtil.getSpirituality(livingEntity) >= 25) {
+                            BeyonderUtil.useSpirituality(livingEntity, 25);
+                        } else {
+                            removeItemFromSlot(livingEntity, stack);
+                        }
+                        if (livingEntity instanceof Mob mob && mob.getTarget() == null) {
+                            removeItemFromSlot(livingEntity, stack);
+                        }
                     }
                 }
             }

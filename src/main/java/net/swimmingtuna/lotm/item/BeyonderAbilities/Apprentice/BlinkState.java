@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
@@ -39,7 +40,7 @@ public class BlinkState extends SimpleAbilityItem {
 
 
     public BlinkState(Properties properties) {
-        super(properties, BeyonderClassInit.APPRENTICE, 5, 0, 20);
+        super(properties, BeyonderClassInit.APPRENTICE, 4, 0, 20);
     }
 
     @Override
@@ -58,13 +59,12 @@ public class BlinkState extends SimpleAbilityItem {
             CompoundTag tag = player.getPersistentData();
             boolean blinkState = tag.getBoolean("doorBlinkState");
             tag.putBoolean("doorBlinkState", !blinkState);
+            EventManager.addToRegularLoop(player, EFunctions.BLINK_STATE.get());
             if (blinkState) {
                 BeyonderUtil.stopFlying(player);
                 tag.putInt("doorBlinkStateDistance", 0);
-                EventManager.removeFromRegularLoop(player, EFunctions.BLINK_STATE.get());
             } else {
                 BeyonderUtil.startFlying(player, 0.2f, 20);
-                EventManager.addToRegularLoop(player, EFunctions.BLINK_STATE.get());
             }
             if (player instanceof Player pPlayer) {
                 pPlayer.displayClientMessage(Component.literal("Blink State Turned " + (blinkState ? "Off" : "On")).withStyle(ChatFormatting.BOLD, ChatFormatting.BLUE), true);
@@ -110,7 +110,6 @@ public class BlinkState extends SimpleAbilityItem {
                     } else {
                         tag.putBoolean("doorBlinkState", false);
                         BeyonderUtil.stopFlying(livingEntity);
-
                     }
                     if (blinkStateDistance >= 12) {
                         tag.putBoolean("wasInvisibleLastTick", false);

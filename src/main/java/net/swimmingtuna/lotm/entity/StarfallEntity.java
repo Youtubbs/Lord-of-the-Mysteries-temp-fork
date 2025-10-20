@@ -236,7 +236,7 @@ public class StarfallEntity extends AbstractHurtingProjectile {
         if (!this.level().isClientSide()) {
             this.getPersistentData().putInt("ignoreShouldntRender", 4);
             LOTMNetworkHandler.sendToAllPlayers(new ClientShouldntRenderS2C(this.uuid, 3));
-            this.getPersistentData().putInt("matterAccelerationEntitiesTimer", 200);
+            this.getPersistentData().putInt("matterAccelerationEntitiesIgnoreCollision", 200);
             if (this.getCycleFrequency() != 0 && this.tickCount % this.getCycleFrequency() == 0) {
                 this.cycleColorMode();
             }

@@ -43,6 +43,7 @@ public class Configs {
         public ForgeConfigSpec.BooleanValue factionsEnabled;
         public ForgeConfigSpec.BooleanValue beyonderSupppression;
         public ForgeConfigSpec.BooleanValue onlyOneGod;
+        public ForgeConfigSpec.BooleanValue shouldWeakMobsHaveLuckAndCorruption;
         public ForgeConfigSpec.BooleanValue shouldMobsDestroyBlocks;
         public ForgeConfigSpec.BooleanValue shouldHaveProximityChat;
         public ForgeConfigSpec.ConfigValue<List<? extends Integer>> safeSequences;
@@ -80,7 +81,7 @@ public class Configs {
                             "Max of 10, Min of 1.")
                     .define("Proximity Chat", false);
 
-            onlyOneGod = builder
+            shouldMobsDestroyBlocks = builder
                     .comment("If enabled, mobs will be allowed to destroy blocks with abilities.")
                     .define("Mobs Destroy Blocks", false);
 
@@ -123,12 +124,17 @@ public class Configs {
             beyonderSupppression = builder
                     .comment("If enabled, beyonders of higher sequences will deal less damage to beyonders of lower sequences, for example, a Sequence 5 will only deal 15% of their original damage to a Sequence 3. This effect is amplified by those of the same pathway.")
                             .define("Should have Beyonder Suppression", true);
+
             safeSequences = builder
                     .comment("List of sequence numbers (0-9) where players won't drop characteristics or decrement sequence on death.",
                             "Example: [8, 4] means sequences 8 and 4 are protected.",
                             "Leave empty [] to disable this feature.")
                     .defineList("Safe Sequences", Arrays.asList(8, 4),
                             obj -> obj instanceof Integer && (Integer)obj >= 0 && (Integer)obj <= 9);
+
+            shouldWeakMobsHaveLuckAndCorruption = builder
+                    .comment("If enabled, weak mobs will also be able to be under the effects of corruption/luck/misfortune, but at the cost of a bit of lag. Disable if your server is laggy")
+                    .define("Weak Mobs Corruption And Luck", true);
 
 
             builder.pop()

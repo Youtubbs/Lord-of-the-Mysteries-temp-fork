@@ -152,10 +152,8 @@ public class GemDevouringWormEntity extends Animal implements GeoEntity {
                             remainingCount -= dropAmount;
                         }
 
-                        LOTM.LOGGER.info("Worm dropped {} {} ores on death", count, oreName);
                     }
                 } catch (Exception e) {
-                    LOTM.LOGGER.warn("Failed to drop ore {} on worm death: {}", oreName, e.getMessage());
                 }
             }
         }

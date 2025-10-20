@@ -99,7 +99,7 @@ public class WindBladeEntity extends AbstractHurtingProjectile implements GeoEnt
             return;
         }
 
-        if (this.getOwner() instanceof LivingEntity owner) {
+        if (this.getOwner() instanceof LivingEntity owner && entity != owner) {
             int currentLifeCount = this.entityData.get(DATA_LIFE_COUNT);
             int decrease = (BeyonderUtil.getSequence(owner) * 9) + 30;
             currentLifeCount = currentLifeCount - decrease;

@@ -58,6 +58,9 @@ public class DawnArmory extends SimpleAbilityItem {
         if (!livingEntity.level().isClientSide()) {
             CompoundTag persistentData = livingEntity.getPersistentData();
             boolean isDawnArmorOn = persistentData.getBoolean("dawnArmorOn");
+            if (!BeyonderUtil.currentPathwayAndSequenceMatchesNoException(livingEntity, BeyonderClassInit.WARRIOR.get(), 6)) {
+                persistentData.putInt("dawnArmorTimer", 20);
+            }
             if (!isDawnArmorOn) {
                 CompoundTag armorData = new CompoundTag();
                 ListTag armorItems = new ListTag();
@@ -241,8 +244,19 @@ public class DawnArmory extends SimpleAbilityItem {
 
     public static void dawnArmorTickEvent(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.tickCount % 20 == 0 && !entity.level().isClientSide() &&
-                (BeyonderUtil.currentPathwayAndSequenceMatches(entity, BeyonderClassInit.WARRIOR.get(), 6))) {
+        if (entity.tickCount % 20 == 0 && !entity.level().isClientSide()) {
+            boolean shouldCountTimer = !BeyonderUtil.currentPathwayAndSequenceMatchesNoException(entity, BeyonderClassInit.WARRIOR.get(), 6);
+            int dawnArmorTimer = entity.getPersistentData().getInt("dawnArmorTimer");
+            if (shouldCountTimer) {
+                if (dawnArmorTimer >= 1) {
+                    entity.getPersistentData().putInt("dawnArmorTimer", dawnArmorTimer - 1);
+                }
+            }
+            if (shouldCountTimer && dawnArmorTimer == 0) {
+                restoreArmor(entity);
+                removeDawnArmorAttributes(entity);
+                EventManager.removeFromRegularLoop(entity, EFunctions.DAWN_ARMOR_TICK.get());
+            }
             if (hasFullDawnArmor(entity)) {
                 BeyonderUtil.useSpirituality(entity, 40 - (BeyonderUtil.getSequence(entity) * 3));
                 updateDawnArmorAttributes(entity);
@@ -252,7 +266,6 @@ public class DawnArmory extends SimpleAbilityItem {
                 EventManager.removeFromRegularLoop(entity, EFunctions.DAWN_ARMOR_TICK.get());
             }
         }
-        DawnWeaponry.removeDawnArmor(entity);
     }
 
     private static ItemStack createEnchantedArmor(ItemStack armor) {

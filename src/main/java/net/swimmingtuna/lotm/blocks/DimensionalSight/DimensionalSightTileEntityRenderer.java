@@ -146,7 +146,7 @@ public class DimensionalSightTileEntityRenderer implements BlockEntityRenderer<D
                 }
 
             } else if (scryTarget instanceof Player player && !scryTarget.getPersistentData().contains("dimensionalSightRenderData")) {
-                LOTM.LOGGER.info(player.getName().getString() + " doesn't have data");
+
             } else {
                 Vec3 entityDisplayPos = tileEntity.getEntityDisplayPos();
                 Vec3 displayCenter = tileEntity.getDisplayCenter();

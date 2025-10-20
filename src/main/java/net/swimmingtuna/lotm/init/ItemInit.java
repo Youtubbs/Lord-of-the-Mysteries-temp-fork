@@ -743,7 +743,8 @@ public class ItemInit {
     //SPAWN EGGS
     public static final RegistryObject<Item> GEM_DEVOURING_WORM_SPAWN_EGG = ITEMS.register("gem_devouring_worm_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityInit.GEM_DEVOURING_WORM, 0xD57E36, 0x1D0D00, new Item.Properties()));
-
+    public static final RegistryObject<Item> SHADOWLESS_DEMONIC_WOLF_SPAWN_EGG = ITEMS.register("shadowless_demonic_wolf_spawn_egg",
+            () -> new ForgeSpawnEggItem(EntityInit.SHADOWLESS_DEMONIC_WOLF, 0x101010, 0xB0B0B0, new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

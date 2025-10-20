@@ -257,7 +257,6 @@ public abstract class SimpleAbilityItem extends Item implements Ability {
             } else {
                 player.getCooldowns().addCooldown(item, finalCooldown);
             }
-            LOTM.LOGGER.info("Added cooldown of {} ticks for {} to {}", finalCooldown, item.getDescription().getString(), player.getName().getString());
         } else {
             if (livingEntity.getPersistentData().getBoolean("doorBlinkState")) {
                 int distance = livingEntity.getPersistentData().getInt("doorBlinkStateDistance");
@@ -289,7 +288,6 @@ public abstract class SimpleAbilityItem extends Item implements Ability {
             } else {
                 livingEntity.getPersistentData().putInt("abilityCooldownFor" + item.getDescription().getString(), finalCooldown);
             }
-            LOTM.LOGGER.info("Added cooldown of {} ticks for {} to {}", finalCooldown, item.getDescription().getString(), livingEntity.getName().getString());
         }
     }
 

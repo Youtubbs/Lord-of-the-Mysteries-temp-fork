@@ -59,6 +59,7 @@ import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
 import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
+import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
@@ -420,7 +421,6 @@ public class ModEvents {
                 heldItem = player.getOffhandItem();
             }
             if (heldItem.getItem() instanceof DimensionalSight) {
-                LOTM.LOGGER.info("Sending DimensionalSightSeal packet to server");
                 LOTMNetworkHandler.sendToServer(new DimensionalSightSealC2S());
             }
         }
@@ -472,20 +472,33 @@ public class ModEvents {
                 }
             }
             event.getEntity().getCapability(EventsProvider.EVENTS_DATA).ifPresent(cap -> {
-                List<IFunction> listW = new ArrayList<>(cap.getWorldEvents());
-                for (var obj : listW) {
-                    obj.use(event);
+                // Process world events
+                List<IFunction> listW = cap.getWorldEvents();
+                for (int i = 0; i < listW.size(); i++) {
+                    try {
+                        IFunction obj = listW.get(i);
+                        //LOTM.LOGGER.info("Calling world event: {}", obj.toString());
+                        obj.use(event);
+                    } catch (Exception e) {
+                        LOTM.LOGGER.info("ISSUE WITH TICK EVENT");
+                    }
                 }
 
+                // Process regular events
                 if (tag.getInt("inTwilight") == 0 && tag.getInt("cancelTick") == 0) {
-                    List<IFunction> listR = new ArrayList<>(cap.getRegularEvents());
-                    for (var obj : listR) {
-                        obj.use(event);
+                    List<IFunction> listR = cap.getRegularEvents();
+                    for (int i = 0; i < listR.size(); i++) {
+                        try {
+                            IFunction obj = listR.get(i);
+                            //LOTM.LOGGER.info("Calling regular event: {}", obj.toString());
+                            obj.use(event);
+                        } catch (Exception e) {
+                            LOTM.LOGGER.info("ISSUE WITH TICK EVENT");
+                        }
                     }
                 }
                 cap.deleteAllMarked();
             });
-
             CorruptionAndLuckHandler.corruptionAndLuckManagers(serverLevel, livingEntity);
             twilightTick(event);
             SwordOfTwilight.twilightSwordTick(event);
@@ -987,8 +1000,7 @@ public class ModEvents {
                 isValidPlayerAttack = true;
                 if (entityAttacker instanceof LivingEntity livingAttacker) {
                     areAllies = BeyonderUtil.areAllies(livingAttacker, livingEntity);
-                } else if (entityAttacker instanceof Projectile projectile &&
-                        projectile.getOwner() instanceof LivingEntity livingOwner) {
+                } else if (entityAttacker instanceof Projectile projectile && projectile.getOwner() instanceof LivingEntity livingOwner) {
                     areAllies = BeyonderUtil.areAllies(livingOwner, livingEntity);
                 }
             }
@@ -999,11 +1011,8 @@ public class ModEvents {
                 boolean safetyNet = Configs.COMMON.pathwaySafetyNet.get();
                 boolean dropCharacteristic = Configs.COMMON.shouldDropCharacteristic.get();
                 boolean fateReincarnation = livingEntity.getPersistentData().getInt("monsterReincarnationCounter") >= 1;
-
-                // Check if current sequence is in the safe list
                 List<? extends Integer> safeSequences = Configs.COMMON.safeSequences.get();
                 boolean isProtectedSequence = safeSequences.contains(sequence);
-
                 if (dropCharacteristic && (!safetyNet || !isProtectedSequence)) {
                     ItemStack stack = new ItemStack(ItemInit.BEYONDER_CHARACTERISTIC.get());
                     if (fateReincarnation) {
@@ -1107,6 +1116,7 @@ public class ModEvents {
                 }
             }
             if (holder.getCurrentClass() != null && holder.getSequence() != -1) {
+                holder.getCurrentClass().addAllEvents(player, holder.getSequence());
                 holder.getCurrentClass().applyAllModifiers(player, holder.getSequence());
                 player.setHealth(player.getMaxHealth());
             }
@@ -1127,7 +1137,6 @@ public class ModEvents {
     public static void onWorldLoad(LevelEvent.Load event) {
         if (event.getLevel() instanceof Level level && !level.isClientSide()) {
             worldStartTimes.put(level, System.currentTimeMillis());
-            LOTM.LOGGER.info("World loaded, worm spawn timer started for: " + level.dimension().location());
         }
     }
 
@@ -1196,6 +1205,9 @@ public class ModEvents {
                 //if (owner != null) {
                 //    projectile.getPersistentData().putBoolean("inSpiritWorld", owner.getPersistentData().getBoolean("inSpiritWorld"));
                 // }
+            }
+            if (entity instanceof LOTMob mob) {
+                mob.setSpirituality(mob.getMaxSpirituality());
             }
         }
     }

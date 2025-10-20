@@ -23,6 +23,7 @@ import net.swimmingtuna.lotm.entity.GuardianBoxEntity;
 import net.swimmingtuna.lotm.entity.HurricaneOfLightEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
+import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.Renderer.SwordOfDawnRenderer;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
@@ -55,13 +56,15 @@ public class SwordOfDawn extends SwordItem implements GeoItem {
                 if (!BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.WARRIOR.get(), 6)) {
                     removeItemFromSlot(livingEntity, stack);
                 } else {
-                    if (BeyonderUtil.getSpirituality(livingEntity) >= 25) {
-                        BeyonderUtil.useSpirituality(livingEntity, 25);
-                    } else {
-                        removeItemFromSlot(livingEntity, stack);
-                    }
-                    if (livingEntity instanceof Mob mob && mob.getTarget() == null) {
-                        removeItemFromSlot(livingEntity, stack);
+                    if (livingEntity.getMainHandItem().getItem() == ItemInit.SWORDOFDAWN.get()) {
+                        if (BeyonderUtil.getSpirituality(livingEntity) >= 25) {
+                            BeyonderUtil.useSpirituality(livingEntity, 25);
+                        } else {
+                            removeItemFromSlot(livingEntity, stack);
+                        }
+                        if (livingEntity instanceof Mob mob && mob.getTarget() == null) {
+                            removeItemFromSlot(livingEntity, stack);
+                        }
                     }
                 }
             }

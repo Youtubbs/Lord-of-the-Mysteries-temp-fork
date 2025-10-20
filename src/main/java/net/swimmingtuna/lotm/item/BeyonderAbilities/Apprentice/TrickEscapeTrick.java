@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
@@ -35,7 +36,8 @@ import java.util.List;
 import java.util.Random;
 
 public class TrickEscapeTrick extends LeftClickHandlerSkillP {
-    private static final int MIN_TELEPORT_Y = -60;
+    private static final int MIN_TELEPORT_Y = -63;
+    private static final int MAX_Y_OFFSET = 5;
 
     public TrickEscapeTrick(Properties properties) {
         super(properties, BeyonderClassInit.APPRENTICE, 8, 150, 200);
@@ -82,164 +84,72 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
     }
 
     public static void escapeTrickAttackEvent(LivingAttackEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (!entity.level().isClientSide() && entity.getPersistentData().getInt("escapeTrickCount") >= 1) {
-            int range = (int) (float) BeyonderUtil.getDamage(entity).get(ItemInit.TRICKESCAPETRICK.get()) * 10;
+        LivingEntity attacked = event.getEntity();
+        if (!attacked.level().isClientSide() && attacked.getPersistentData().getInt("escapeTrickCount") >= 1) {
+            int range = (int) (float) BeyonderUtil.getDamage(attacked).get(ItemInit.TRICKESCAPETRICK.get()) * 10;
             double distanceMultiplier = 0.4;
             int adjustedRange = (int) (range * distanceMultiplier);
-
-            boolean teleported = tryTeleportToSafeLocation(entity, entity.level(), adjustedRange);
+            boolean teleported = tryTeleportToSafeLocation(attacked, attacked.level(), adjustedRange);
             if (teleported) {
-                entity.getPersistentData().putInt("escapeTrickCount", entity.getPersistentData().getInt("escapeTrickCount") - 1);
+                attacked.getPersistentData().putInt("escapeTrickCount", attacked.getPersistentData().getInt("escapeTrickCount") - 1);
                 event.setCanceled(true);
-                if (entity instanceof Player player) {
+                if (attacked instanceof Player player) {
                     player.displayClientMessage(Component.literal("Remaining Escape Tricks: ").withStyle(BeyonderUtil.getStyle(player)).append(Component.literal("" + player.getPersistentData().getInt("escapeTrickCount")).withStyle(ChatFormatting.WHITE)), true);
                 }
             } else {
-                if (entity instanceof Player player) {
-                    player.displayClientMessage(Component.literal("No safe spaces found").withStyle(BeyonderUtil.getStyle(player)), true);
+                if (attacked instanceof Player && attacked.level() instanceof ServerLevel serverLevel) {
+                    for (int p = 0; p < 10 * BeyonderUtil.getScale(attacked); p++) {
+                        float randomInt = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(attacked));
+                        serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, attacked.getX() + randomInt, attacked.getY() + randomInt, attacked.getZ() + randomInt, 0, 0, 0, 0, 0f);
+                    }
+                    attacked.getPersistentData().putInt("escapeTrickCount", attacked.getPersistentData().getInt("escapeTrickCount") - 1);
+                    event.setCanceled(true);
+                    float randomInt = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(attacked));
+                    serverLevel.sendParticles(ParticleTypes.FLASH, attacked.getX() + randomInt, attacked.getY() + randomInt, attacked.getZ() + randomInt, 0, 0, 0, 0, 0f);
                 }
             }
         }
     }
 
     private static boolean tryTeleportToSafeLocation(LivingEntity entity, Level level, int range) {
-        Vec3 currentPos = entity.position();
-        int currentY = (int) currentPos.y;
-        int worldSurface = level.getHeight();
-        int distanceFromSurface = worldSurface - currentY;
+        BlockPos entityPos = entity.blockPosition();
+        int originalY = entityPos.getY();
+        List<BlockPos> validPositions = new ArrayList<>();
 
-        // Always try to find ground-based teleportation first
-        if (tryGroundBasedTeleportation(entity, level, range)) {
+        // Scan all blocks in spherical range
+        for (int x = -range; x <= range; x++) {
+            for (int y = -MAX_Y_OFFSET; y <= MAX_Y_OFFSET; y++) {
+                for (int z = -range; z <= range; z++) {
+                    // Check if within sphere
+                    double distanceSquared = x * x + y * y + z * z;
+                    if (distanceSquared > range * range) {
+                        continue;
+                    }
+
+                    BlockPos checkPos = entityPos.offset(x, y, z);
+
+                    // Skip if below minimum Y level
+                    if (checkPos.getY() < MIN_TELEPORT_Y) {
+                        continue;
+                    }
+
+                    // Check if this position is air
+                    if (level.getBlockState(checkPos).isAir()) {
+                        validPositions.add(checkPos);
+                    }
+                }
+            }
+        }
+
+        // If we found valid positions, teleport to a random one
+        if (!validPositions.isEmpty()) {
+            Collections.shuffle(validPositions);
+            BlockPos targetPos = validPositions.get(0);
+            Vec3 targetVec = new Vec3(targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5);
+            performTeleport(entity, targetVec);
             return true;
         }
 
-        // If within 10 blocks of surface, try to teleport to surface
-        if (distanceFromSurface <= 10 && distanceFromSurface >= 0) {
-            if (tryTeleportToSurface(entity, level, range)) {
-                return true;
-            }
-        }
-
-        // Fallback to directional teleportation for edge cases
-        return tryDirectionalTeleportation(entity, level, range);
-    }
-
-    private static boolean tryGroundBasedTeleportation(LivingEntity entity, Level level, int range) {
-        Vec3 currentPos = entity.position();
-        Random random = new Random();
-        int maxAttempts = range * 3;
-
-        for (int i = 0; i < maxAttempts; i++) {
-            int xOffset = random.nextInt(range * 2) - range;
-            int zOffset = random.nextInt(range * 2) - range;
-
-            double distanceSq = xOffset*xOffset + zOffset*zOffset;
-            if (distanceSq <= range*range) {
-                int startX = (int) currentPos.x + xOffset;
-                int startZ = (int) currentPos.z + zOffset;
-
-                // Start searching from current Y level downwards, then upwards if needed
-                int startY = (int) currentPos.y;
-
-                // Search downward first (prioritize lower positions)
-                for (int y = startY; y >= Math.max(level.getMinBuildHeight(), MIN_TELEPORT_Y); y--) {
-                    BlockPos checkPos = new BlockPos(startX, y, startZ);
-                    if (!level.getBlockState(checkPos).isAir() && level.getBlockState(checkPos.above()).isAir()) {
-                        BlockPos teleportPos = checkPos.above();
-                        if (teleportPos.getY() >= MIN_TELEPORT_Y && isSafeLocation(teleportPos, level, entity)) {
-                            performTeleport(entity, new Vec3(teleportPos.getX() + 0.5, teleportPos.getY(), teleportPos.getZ() + 0.5));
-                            return true;
-                        }
-                        break;
-                    }
-                }
-
-                // If nothing found below, search upward (but only within range)
-                for (int y = startY + 1; y <= Math.min(startY + range/2, level.getHeight()); y++) {
-                    BlockPos checkPos = new BlockPos(startX, y, startZ);
-                    if (!level.getBlockState(checkPos).isAir() && level.getBlockState(checkPos.above()).isAir()) {
-                        BlockPos teleportPos = checkPos.above();
-                        if (teleportPos.getY() >= MIN_TELEPORT_Y && isSafeLocation(teleportPos, level, entity)) {
-                            performTeleport(entity, new Vec3(teleportPos.getX() + 0.5, teleportPos.getY(), teleportPos.getZ() + 0.5));
-                            return true;
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-        return false;
-    }
-
-    private static boolean tryTeleportToSurface(LivingEntity entity, Level level, int range) {
-        Vec3 currentPos = entity.position();
-        Random random = new Random();
-
-        // Try multiple surface locations
-        for (int attempts = 0; attempts < 20; attempts++) {
-            int xOffset = random.nextInt(range * 2) - range;
-            int zOffset = random.nextInt(range * 2) - range;
-
-            BlockPos surfacePos = new BlockPos((int) currentPos.x + xOffset, level.getHeight(), (int) currentPos.z + zOffset);
-
-            // Find the actual surface (highest solid block)
-            for (int y = level.getHeight(); y >= Math.max(level.getMinBuildHeight(), MIN_TELEPORT_Y); y--) {
-                BlockPos checkPos = new BlockPos(surfacePos.getX(), y, surfacePos.getZ());
-                if (!level.getBlockState(checkPos).isAir() && level.getBlockState(checkPos.above()).isAir()) {
-                    BlockPos teleportPos = checkPos.above();
-                    if (teleportPos.getY() >= MIN_TELEPORT_Y && isSafeLocation(teleportPos, level, entity)) {
-                        performTeleport(entity, new Vec3(teleportPos.getX() + 0.5, teleportPos.getY(), teleportPos.getZ() + 0.5));
-                        return true;
-                    }
-                    break;
-                }
-            }
-        }
-        return false;
-    }
-
-    private static boolean tryDirectionalTeleportation(LivingEntity entity, Level level, int range) {
-        List<Vec3> directions = new ArrayList<>();
-        directions.add(new Vec3(1, 0, 0));   // East
-        directions.add(new Vec3(-1, 0, 0));  // West
-        directions.add(new Vec3(0, 0, 1));   // South
-        directions.add(new Vec3(0, 0, -1));  // North
-        directions.add(new Vec3(1, 0, 1));   // Southeast
-        directions.add(new Vec3(-1, 0, 1));  // Southwest
-        directions.add(new Vec3(1, 0, -1));  // Northeast
-        directions.add(new Vec3(-1, 0, -1)); // Northwest
-        directions.add(new Vec3(0, 1, 0));   // Up
-        directions.add(new Vec3(0, -1, 0));  // Down
-        directions.add(new Vec3(1, 1, 0));   // Up + East
-        directions.add(new Vec3(-1, 1, 0));  // Up + West
-        directions.add(new Vec3(0, 1, 1));   // Up + South
-        directions.add(new Vec3(0, 1, -1));  // Up + North
-        directions.add(new Vec3(1, -1, 0));  // Down + East
-        directions.add(new Vec3(-1, -1, 0)); // Down + West
-        directions.add(new Vec3(0, -1, 1));  // Down + South
-        directions.add(new Vec3(0, -1, -1)); // Down + North
-        Collections.shuffle(directions);
-
-        Vec3 currentPos = entity.position();
-        for (Vec3 dir : directions) {
-            for (int distance = range; distance > range / 2; distance -= 5) {
-                Vec3 normalizedDir = dir.normalize().scale(distance);
-                Vec3 targetVec = currentPos.add(normalizedDir);
-
-                // Ensure the target Y position is not below the minimum teleport level
-                if (targetVec.y < MIN_TELEPORT_Y) {
-                    targetVec = new Vec3(targetVec.x, MIN_TELEPORT_Y, targetVec.z);
-                }
-
-                BlockPos targetPos = new BlockPos((int) Math.floor(targetVec.x), (int) Math.floor(targetVec.y), (int) Math.floor(targetVec.z));
-
-                if (isSafeLocation(targetPos, level, entity)) {
-                    performTeleport(entity, targetVec);
-                    return true;
-                }
-            }
-        }
         return false;
     }
 
@@ -255,64 +165,36 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
         entity.teleportTo(targetVec.x, targetVec.y, targetVec.z);
     }
 
-    private static boolean isSafeLocation(BlockPos pos, Level level, LivingEntity entity) {
-        if (pos.getY() < MIN_TELEPORT_Y) {
-            return false;
-        }
-
-        float scale = BeyonderUtil.getScale(entity);
-        int requiredSpace = Math.max(1, (int) Math.ceil(scale));
-        for (int x = -requiredSpace; x <= requiredSpace; x++) {
-            for (int y = 0; y <= requiredSpace * 2; y++) {
-                for (int z = -requiredSpace; z <= requiredSpace; z++) {
-                    BlockPos checkPos = pos.offset(x, y, z);
-                    if (!level.getBlockState(checkPos).isAir()) {
-                        return false;
-                    }
-                }
-            }
-        }
-        return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
-    }
-
-    private static boolean isAirSafeLocation(BlockPos pos, Level level, LivingEntity entity) {
-        if (pos.getY() < MIN_TELEPORT_Y) {
-            return false;
-        }
-
-        float scale = BeyonderUtil.getScale(entity);
-        int requiredSpace = Math.max(1, (int) Math.ceil(scale));
-        for (int x = -requiredSpace; x <= requiredSpace; x++) {
-            for (int y = 0; y <= requiredSpace * 2; y++) {
-                for (int z = -requiredSpace; z <= requiredSpace; z++) {
-                    BlockPos checkPos = pos.offset(x, y, z);
-                    if (!level.getBlockState(checkPos).isAir()) {
-                        return false;
-                    }
-                }
-            }
-        }
-        return true;
-    }
-
     public static void escapeTrickHurtEvent(LivingHurtEvent event) {
         LivingEntity attacked = event.getEntity();
         if(attacked.getPersistentData().getInt("escapeTrickCount") > 0) {
             if (BeyonderUtil.currentPathwayMatches(attacked, BeyonderClassInit.APPRENTICE.get()) && BeyonderUtil.getSequence(attacked) > 4) {
                 int range = (int) (float) BeyonderUtil.getDamage(attacked).get(ItemInit.TRICKESCAPETRICK.get()) * 2;
                 boolean teleported = tryTeleportToSafeLocation(attacked, attacked.level(), range);
-
                 if (teleported) {
                     attacked.getPersistentData().putInt("escapeTrickCount", attacked.getPersistentData().getInt("escapeTrickCount") - 1);
                     if (BeyonderUtil.getSequence(attacked) > 4) {
                         event.setAmount(event.getAmount() / 2);
+                    } else {
+                        event.setCanceled(true);
                     }
                     if (attacked instanceof Player player) {
                         player.displayClientMessage(Component.literal("Remaining Escape Tricks: ").withStyle(BeyonderUtil.getStyle(player)).append(Component.literal("" + player.getPersistentData().getInt("escapeTrickCount")).withStyle(ChatFormatting.WHITE)), true);
                     }
                 } else {
-                    if (attacked instanceof Player player) {
-                        player.displayClientMessage(Component.literal("No safe spaces found").withStyle(BeyonderUtil.getStyle(player)), true);
+                    if (attacked instanceof Player && attacked.level() instanceof ServerLevel serverLevel) {
+                        for (int p = 0; p < 10 * BeyonderUtil.getScale(attacked); p++) {
+                            float randomInt = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(attacked));
+                            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, attacked.getX() + randomInt, attacked.getY() + randomInt, attacked.getZ() + randomInt, 0, 0, 0, 0, 0f);
+                        }
+                        attacked.getPersistentData().putInt("escapeTrickCount", attacked.getPersistentData().getInt("escapeTrickCount") - 1);
+                        if (BeyonderUtil.getSequence(attacked) > 4) {
+                            event.setAmount(event.getAmount() / 2);
+                        }  else {
+                            event.setCanceled(true);
+                        }
+                        float randomInt = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(attacked));
+                        serverLevel.sendParticles(ParticleTypes.FLASH, attacked.getX() + randomInt, attacked.getY() + randomInt, attacked.getZ() + randomInt, 0, 0, 0, 0, 0f);
                     }
                 }
             }

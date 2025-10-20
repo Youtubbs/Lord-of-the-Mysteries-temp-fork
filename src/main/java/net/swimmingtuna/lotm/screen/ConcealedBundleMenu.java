@@ -24,11 +24,11 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
     private final ItemStackHandler bagInventory;
     private final ItemStack bagStack;
     private final int originalSlot;
+    private final Player player;
 
     private static final Set<Item> BLOCKED_ITEMS = new HashSet<>();
 
     static {
-        // Add items you want to block here
         BLOCKED_ITEMS.add(Items.SHULKER_BOX);
         BLOCKED_ITEMS.add(Items.WHITE_SHULKER_BOX);
         BLOCKED_ITEMS.add(Items.ORANGE_SHULKER_BOX);
@@ -66,8 +66,8 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
         @Override
         public void setChanged() {
             super.setChanged();
-            // Save the inventory immediately
-            saveInventory(menu.bagStack, menu.bagInventory);
+            // Save immediately on any change
+            menu.saveToPlayerInventory();
         }
     }
 
@@ -77,6 +77,7 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
 
     public ConcealedBundleMenu(int windowId, Inventory playerInventory, ItemStack bagStack, int slot, int rows) {
         super(MenuInit.CONCEALED_BUNDLE_MENU.get(), windowId);
+        this.player = playerInventory.player;
         this.bagStack = bagStack;
         this.rows = rows;
         this.slotCount = rows * 9;
@@ -96,7 +97,7 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
         }
 
         // Player inventory
-        int inventoryY = 18 + rows * 18 + 14; // 18: bag slot top offset, rows*18: bag slot height, 14: spacing
+        int inventoryY = 18 + rows * 18 + 14;
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, inventoryY + row * 18));
@@ -104,7 +105,7 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
         }
 
         // Hotbar
-        int hotbarY = inventoryY + 58; // 3 rows * 18 + 4 spacing
+        int hotbarY = inventoryY + 58;
         for (int col = 0; col < 9; ++col) {
             this.addSlot(new Slot(playerInventory, col, 8 + col * 18, hotbarY));
         }
@@ -126,6 +127,15 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
         tag.put("Inventory", handler.serializeNBT());
     }
 
+    private void saveToPlayerInventory() {
+        if (player != null && !player.level().isClientSide) {
+            ItemStack currentStack = player.getInventory().getItem(originalSlot);
+            if (!currentStack.isEmpty() && currentStack.getItem() == bagStack.getItem()) {
+                saveInventory(currentStack, bagInventory);
+            }
+        }
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = this.slots.get(index);
@@ -144,14 +154,12 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
         int hotbarEnd = hotbarStart + 9;
 
         if (index < bagEnd) {
-            // Moving from bag to player inventory
             if (!this.moveItemStackTo(originalStack, playerInvStart, hotbarEnd, true)) {
                 return ItemStack.EMPTY;
             }
         } else {
-            // Moving from player inventory to bag - check if item is allowed
             if (BLOCKED_ITEMS.contains(originalStack.getItem())) {
-                return ItemStack.EMPTY; // Block the transfer
+                return ItemStack.EMPTY;
             }
             if (!this.moveItemStackTo(originalStack, bagStart, bagEnd, false)) {
                 return ItemStack.EMPTY;
@@ -164,6 +172,9 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
             slot.setChanged();
         }
 
+        // Save after shift-click operations
+        saveToPlayerInventory();
+
         return copyStack;
     }
 
@@ -171,7 +182,7 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         if (!player.level().isClientSide) {
-            saveInventory(bagStack, bagInventory);
+            saveToPlayerInventory();
         }
     }
 
@@ -188,6 +199,14 @@ public class ConcealedBundleMenu extends AbstractContainerMenu {
         if (!originalTag.contains("BagUUID") || !currentTag.contains("BagUUID")) return false;
 
         return originalTag.getUUID("BagUUID").equals(currentTag.getUUID("BagUUID"));
+    }
+
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (!player.level().isClientSide) {
+            saveToPlayerInventory();
+        }
     }
 
     public int getRows() {

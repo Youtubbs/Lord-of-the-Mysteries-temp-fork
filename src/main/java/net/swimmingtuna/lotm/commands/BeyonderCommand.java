@@ -26,6 +26,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
@@ -48,6 +49,7 @@ public class BeyonderCommand {
 
     public static void register(CommandBuildContext buildContext, CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("beyonder")
+                .requires(source -> source.hasPermission(2))
                 .then(Commands.argument("pathway", BeyonderClassArgument.beyonderClass())
                         .then(Commands.argument("sequence", IntegerArgumentType.integer(0, 9))
                                 .executes(context -> {
@@ -84,6 +86,7 @@ public class BeyonderCommand {
                                     String sequenceName = result.sequenceNames().get(level);
                                     context.getSource().getPlayerOrException().sendSystemMessage(Component.translatable("item.lotm.beholder_potion.alert", sequenceName)
                                             .withStyle(ChatFormatting.AQUA).withStyle(ChatFormatting.BOLD));
+                                    LOTM.LOGGER.info(context.getSource().getPlayerOrException().getName().getString() + " used the Beyonder command to advance to " + result.sequenceNames().get(level));
                                     return 1;
                                 })
                         )

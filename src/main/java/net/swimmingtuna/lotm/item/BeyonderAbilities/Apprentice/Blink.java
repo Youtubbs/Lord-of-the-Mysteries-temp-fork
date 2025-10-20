@@ -87,7 +87,7 @@ public class Blink extends LeftClickHandlerSkillP {
         super.inventoryTick(stack, level, entity, itemSlot, isSelected);
     }
 
-    public void blink(LivingEntity player) {
+    public static void blink(LivingEntity player) {
         if (!player.level().isClientSide()) {
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(player);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
@@ -106,9 +106,9 @@ public class Blink extends LeftClickHandlerSkillP {
                 player.teleportTo(targetX, targetY, targetZ);
                 BlockPos playerPos = new BlockPos((int) player.getX(), (int) player.getY(), (int) player.getZ());
                 BlockPos playerPos1 = new BlockPos((int) player.getX() + 1, (int) player.getY() + 1, (int) player.getZ() + 1);
-                for (int x = -2; x <= 2; x++) {
-                    for (int y = -2; y <= 2; y++) {
-                        for (int z = -2; z <= 2; z++) {
+                for (int x = -1; x <= 1; x++) {
+                    for (int y = 0; y <= 2; y++) {
+                        for (int z = -1; z <= 1; z++) {
                             BlockPos targetPos = playerPos.offset(x, y, z);
                             BlockPos targetPos1 = playerPos.offset(x + 1, y + 1, z + 1);
                             BlockState blockState = level.getBlockState(targetPos);

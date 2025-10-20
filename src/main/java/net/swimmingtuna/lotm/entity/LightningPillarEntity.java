@@ -134,6 +134,9 @@ public class LightningPillarEntity extends AbstractHurtingProjectile {
         super.tick();
 
         if (!this.level().isClientSide()) {
+            if (this.tickCount >= 300) {
+                this.discard();
+            }
             ServerLevel serverLevel = (ServerLevel) this.level();
             double width = this.entityData.get(WIDTH);
             double height = this.entityData.get(HEIGHT);

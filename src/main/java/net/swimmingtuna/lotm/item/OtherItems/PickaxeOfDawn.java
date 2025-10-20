@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
 
@@ -65,13 +66,15 @@ public class PickaxeOfDawn extends PickaxeItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
         if (entity instanceof LivingEntity livingEntity && !level.isClientSide()) {
             if (livingEntity.tickCount % 20 == 0 && !livingEntity.level().isClientSide()) {
-                if (!BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.WARRIOR.get(), 6)) {
-                    removeItemFromSlot(livingEntity, stack);
-                } else {
-                    if (BeyonderUtil.getSpirituality(livingEntity) >= 25) {
-                        BeyonderUtil.useSpirituality(livingEntity, 25);
-                    } else {
+                if (livingEntity.getMainHandItem().getItem() == ItemInit.PICKAXEOFDAWN.get()) {
+                    if (!BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.WARRIOR.get(), 6)) {
                         removeItemFromSlot(livingEntity, stack);
+                    } else {
+                        if (BeyonderUtil.getSpirituality(livingEntity) >= 25) {
+                            BeyonderUtil.useSpirituality(livingEntity, 25);
+                        } else {
+                            removeItemFromSlot(livingEntity, stack);
+                        }
                     }
                 }
             }

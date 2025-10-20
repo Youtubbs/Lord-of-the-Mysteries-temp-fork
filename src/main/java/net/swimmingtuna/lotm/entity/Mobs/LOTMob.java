@@ -5,7 +5,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
@@ -41,7 +42,7 @@ public abstract class LOTMob extends PathfinderMob {
         this.entityData.define(PATHWAY, "");
         this.entityData.define(MENTAL_STRENGTH, 10);
         this.entityData.define(FLYING, false);
-        this.entityData.define(REGEN_SPIRITUALITY, false);
+        this.entityData.define(REGEN_SPIRITUALITY, true);
         this.entityData.define(SPIRITUALITY, 0);
         this.entityData.define(SPIRITUALITY_REGEN, 0);
         this.entityData.define(MAXSPIRITUALITY, 100);
@@ -61,13 +62,29 @@ public abstract class LOTMob extends PathfinderMob {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (!this.level().isClientSide() && this.tickCount % 20 == 0 && this.level() instanceof ServerLevel serverLevel) {
+            BeyonderClass pathway = BeyonderUtil.getPathway(this);
+            if (pathway != null) {
+                if (BeyonderUtil.getSpirituality(this) < BeyonderUtil.getMaxSpirituality(this)) {
+                    int sequence = BeyonderUtil.getSequence(this);
+                    RandomSource random = this.getRandom();
+                    double increase = ((Mth.nextDouble(random, 0.1, 1.0) * (pathway.spiritualityRegen().get(sequence) * 1.5f)) / 5) * 20.0;
+                    BeyonderUtil.addSpirituality(this, (int) increase);
+                }
+            }
+        }
+    }
+
+    @Override
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setSequence(compound.getInt("Sequence"));
         this.entityData.set(PATHWAY, compound.getString("Pathway"));
         this.setMentalStrength(compound.getInt("MentalStrength"));
         this.setFlying(compound.getBoolean("Flying"));
-        this.setRegenSpirituality(compound.getBoolean("RegenSpirituality"));
+        this.setShouldRegenSpirituality(compound.getBoolean("RegenSpirituality"));
         this.setSpirituality(compound.getInt("Spirituality"));
         this.setSpiritualityRegen(compound.getInt("SpiritualityRegen"));
         this.setMaxSpirituality(compound.getInt("MaxSpirituality"));
@@ -75,6 +92,7 @@ public abstract class LOTMob extends PathfinderMob {
 
     /**
      * Gets the current sequence of this mob
+     *
      * @return The sequence number (9 = lowest, 0 = highest)
      */
     public int getCurrentSequence() {
@@ -83,6 +101,7 @@ public abstract class LOTMob extends PathfinderMob {
 
     /**
      * Sets the sequence of this mob
+     *
      * @param sequence The sequence number to set (9 = lowest, 0 = highest)
      */
     public void setSequence(int sequence) {
@@ -91,6 +110,7 @@ public abstract class LOTMob extends PathfinderMob {
 
     /**
      * Gets the current Beyonder pathway of this mob
+     *
      * @return The BeyonderClass, or null if no pathway is set
      */
     public BeyonderClass getCurrentPathway() {
@@ -144,6 +164,7 @@ public abstract class LOTMob extends PathfinderMob {
 
     /**
      * Sets the Beyonder pathway of this mob
+     *
      * @param pathway The BeyonderClass to set, or null to clear the pathway
      */
     public void setPathway(BeyonderClass pathway) {
@@ -157,7 +178,13 @@ public abstract class LOTMob extends PathfinderMob {
 
     // Mental Strength methods
     public int getMentalStrength() {
-        return this.entityData.get(MENTAL_STRENGTH);
+        if (this.entityData.get(MENTAL_STRENGTH) != 0) {
+            return this.entityData.get(MENTAL_STRENGTH);
+        } else if (this.getCurrentPathway() != null) {
+            return this.getCurrentPathway().mentalStrength().get(this.getCurrentSequence());
+        } else {
+            return 0;
+        }
     }
 
     public void setMentalStrength(int mentalStrength) {
@@ -178,7 +205,7 @@ public abstract class LOTMob extends PathfinderMob {
         return this.entityData.get(REGEN_SPIRITUALITY);
     }
 
-    public void setRegenSpirituality(boolean regen) {
+    public void setShouldRegenSpirituality(boolean regen) {
         this.entityData.set(REGEN_SPIRITUALITY, regen);
     }
 
@@ -214,7 +241,13 @@ public abstract class LOTMob extends PathfinderMob {
 
     // Max Spirituality methods
     public int getMaxSpirituality() {
-        return this.entityData.get(MAXSPIRITUALITY);
+        if (this.entityData.get(MAXSPIRITUALITY) != 0) {
+            return this.entityData.get(MAXSPIRITUALITY);
+        } else if (this.getCurrentPathway() != null) {
+            return this.getCurrentPathway().spiritualityLevels().get(this.getCurrentSequence());
+        } else {
+            return 0;
+        }
     }
 
     public void setMaxSpirituality(int maxSpirituality) {

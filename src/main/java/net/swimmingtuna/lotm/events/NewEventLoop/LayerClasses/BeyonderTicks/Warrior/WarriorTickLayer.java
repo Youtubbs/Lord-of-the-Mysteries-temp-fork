@@ -29,8 +29,6 @@ public class WarriorTickLayer implements IFunction {
         int sequenceLevel = BeyonderUtil.getSequence(player);
 
         if (!player.level().isClientSide()) {
-            Gigantification.gigantificationScale(event);
-            ScaleData scaleData = ScaleTypes.BASE.getScaleData(player);
             boolean isGiant = player.getPersistentData().getBoolean("warriorGiant");
             boolean isHoGGiant = player.getPersistentData().getBoolean("handOfGodGiant");
             boolean isTwilightGiant = player.getPersistentData().getBoolean("twilightGiant");
@@ -59,7 +57,6 @@ public class WarriorTickLayer implements IFunction {
 
                         } else if (pathway == BeyonderClassInit.APPRENTICE.get()) {
                             BeyonderUtil.applyMobEffect(livingEntity, ModEffects.ABILITY_WEAKNESS.get(), 100, 1, true, true);
-
                         } else if (pathway == BeyonderClassInit.MARAUDER.get()) {
 
                         } else if (pathway == BeyonderClassInit.SECRETSSUPPLICANT.get()) {
@@ -154,6 +151,27 @@ public class WarriorTickLayer implements IFunction {
                 } else {
                     applyRandomWeaponEffects(player, sequenceLevel, speed, strength, resistance, regen);
                 }
+            }
+            if (player.tickCount % 200 == 0) {
+                ScaleData scaleData = ScaleTypes.BASE.getScaleData(player);
+                float scale = 1.0f;
+                int sequence = BeyonderUtil.getSequence(player);
+                if (sequence == 6) {
+                    scale = 1.3f;
+                } else if (sequence == 5) {
+                    scale = 1.5f;
+                } else if (sequence == 4) {
+                    scale = 1.5f;
+                } else if (sequence == 3) {
+                    scale = 2.0f;
+                } else if (sequence == 2) {
+                    scale = 2.3f;
+                } else if (sequence == 1) {
+                    scale = 2.3f;
+                } else if (sequence == 0) {
+                    scale = 2.5f;
+                }
+                scaleData.setScale(scale);
             }
         }
     }

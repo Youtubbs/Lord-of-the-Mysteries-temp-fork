@@ -80,7 +80,9 @@ import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
+import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
+import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Ability;
@@ -1331,6 +1333,8 @@ public class BeyonderUtil {
                 return holder.getCurrentClass();
             } else if (living instanceof PlayerMobEntity playerMobEntity) {
                 return playerMobEntity.getCurrentPathway();
+            } else if (living instanceof LOTMob mob) {
+                return mob.getCurrentPathway();
             } else {
                 if (living.level() instanceof ServerLevel serverLevel) {
                     BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);
@@ -1369,6 +1373,11 @@ public class BeyonderUtil {
         if (living != null) {
             if (living instanceof PlayerMobEntity playerMobEntity) {
                 return playerMobEntity.getCurrentSequence();
+            }else if (living instanceof Player player) {
+                BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
+                return holder.getSequence();
+            } else if (living instanceof LOTMob mob) {
+                return mob.getCurrentSequence();
             } else if (living.level() instanceof ServerLevel serverLevel && !(living instanceof Player)) {
                 BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);
                 String pathwayString = mappingData.getStringForEntity(living.getType());
@@ -1384,9 +1393,6 @@ public class BeyonderUtil {
                         }
                     }
                 }
-            } else if (living instanceof Player player) {
-                BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
-                return holder.getSequence();
             }
             float maxHp = living.getMaxHealth();
             if (maxHp <= 119) {
@@ -1588,7 +1594,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.WHISPEROFCORRUPTION.get(), applyAbilityStrengthened(((float) sequence * 1.5f) / abilityWeakness, abilityStrengthened));
 
         // WARRIOR
-        damageMap.put(ItemInit.GIGANTIFICATION.get(), applyAbilityStrengthened((10.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.GIGANTIFICATION.get(), applyAbilityStrengthened((12.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SWORDOFDAWN.get(), applyAbilityStrengthened((225.0f - (sequence * 22.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.SWORDOFSILVER.get(), applyAbilityStrengthened((300.0f - (sequence * 30)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.TWILIGHTSWORD.get(), applyAbilityStrengthened((600.0f - (sequence * 150)) / abilityWeakness, abilityStrengthened));
@@ -1646,7 +1652,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.TRICKFLASH.get(), applyAbilityStrengthened(200.0f - (sequence * 20.0f * abilityWeakness), abilityStrengthened));
         damageMap.put(ItemInit.TRICKFOG.get(), applyAbilityStrengthened((30.0f - sequence * 3) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.TRICKFREEZING.get(), applyAbilityStrengthened((70.0f - (sequence * 8.0f)) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.TRICKLOUDNOISE.get(), applyAbilityStrengthened((300.0f - (270.0f * (8.0f / sequence))) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.TRICKLOUDNOISE.get(), applyAbilityStrengthened((100.0f - (sequence * 10.0f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.TRICKTELEKENISIS.get(), applyAbilityStrengthened((75.0f - (sequence * 9.0f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.TRICKTUMBLE.get(), applyAbilityStrengthened((120.0f - (sequence * 13.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.TRICKWIND.get(), applyAbilityStrengthened((150 - (sequence * 15.0f)) / abilityWeakness, abilityStrengthened));
@@ -1970,6 +1976,7 @@ public class BeyonderUtil {
         // Sailor Potions
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_9_potion ingredients 2 cataclysm:kobolediator_skull mowziesmobs:sol_visage aquamirae:fin arphex:roach_nymph arphex:fly_appendage");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_8_potion ingredients 2 faded_conquest_2:summon_blocknight alexsmobs:warped_muscle alexscaves:sweet_tooth minecraft:prismarine_shard mutantmonsters:endersoul_hand");
+        //executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_8_potion ingredients 2 faded_conquest_2:summon_blocknight alexscaves:heavy_bone alexscaves:sweet_tooth minecraft:prismarine_shard mutantmonsters:endersoul_hand");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_7_potion ingredients 2 eeeabsmobs:heart_of_pagan mowziesmobs:ice_crystal aquamirae:abyssal_amethyst arphex:abyssal_shard faded_conquest_2:keyof_pestilence");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_6_potion ingredients 2 legendary_monsters:chorus_crystal illageandspillage:spellbound_book arphex:oversized_stinger illageandspillage:totem_of_banishment bosses_of_mass_destruction:void_thorn");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_5_potion ingredients 2 soulsweapons:lord_soul_rose aquamirae:frozen_key soulsweapons:darkin_blade arphex:void_geode_shard cataclysm:monstrous_horn");
@@ -2006,6 +2013,7 @@ public class BeyonderUtil {
         executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_7_potion ingredients 2 bosses_of_mass_destruction:blazing_eye mowziesmobs:ice_crystal bosses_of_mass_destruction:ancient_anima arphex:spider_supplement bosses_of_mass_destruction:obsidian_heart");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_6_potion ingredients 2 legendary_monsters:chorus_crystal illageandspillage:spellbound_book bosses_of_mass_destruction:void_thorn born_in_chaos_v1:soul_cutlass illageandspillage:bag_of_horrors");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_5_potion ingredients 2 legendary_monsters:corrupted_soul macabre:rootofinfestation deeperdarker:soul_crystal arphex:time_prism_shard arphex:mantis_machete");
+        //executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_4_potion ingredients 2 cataclysm:ignitium_ingot macabre:baal_heart sleepy_hollows:lootbag alexscaves:immortal_embryo terramity:music_sheet_of_the_gnome_king");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_4_potion ingredients 2 cataclysm:ignitium_ingot macabre:baal_heart sleepy_hollows:lootbag alexsmobs:void_worm_eye terramity:music_sheet_of_the_gnome_king");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_3_potion ingredients 1 terramity:perish_staff arphex:void_geode cataclysm:cursium_ingot");
         executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_2_potion ingredients 1 terramity:fortunes_favor soulsweapons:lord_soul_night_prowler minecraft:warped_door");
@@ -2522,11 +2530,12 @@ public class BeyonderUtil {
 
     public static void useSpirituality(LivingEntity living, int spirituality) { //marked
         if (!living.level().isClientSide()) {
-            LOTM.LOGGER.info("SPIRITUALITY USE IS " + spirituality + " FOR " + living.getName().getString());
             if (living instanceof Player player) {
                 BeyonderHolderAttacher.getHolderUnwrap(player).useSpirituality(spirituality);
             } else if (living instanceof PlayerMobEntity playerMobEntity) {
                 playerMobEntity.useSpirituality(spirituality);
+            } else if (living instanceof LOTMob mob) {
+                mob.useSpirituality(spirituality);
             } else {
                 int spiritualityLevel = living.getPersistentData().getInt("lotmSpirituality");
                 living.getPersistentData().putInt("lotmSpirituality", Math.max(1, spiritualityLevel - spirituality));
@@ -2536,7 +2545,6 @@ public class BeyonderUtil {
 
     public static void addWormOfStar(LivingEntity livingEntity, int wormOfStar) {
         if (!livingEntity.level().isClientSide()) {
-            LOTM.LOGGER.info("WORM OF STAR ADDED IS " + wormOfStar + " FOR " + livingEntity.getName().getString());
             int x = livingEntity.getPersistentData().getInt("wormOfStar");
             livingEntity.getPersistentData().putInt("wormOfStar", x + wormOfStar);
         }
@@ -2544,7 +2552,6 @@ public class BeyonderUtil {
 
     public static void useWormOfStar(LivingEntity livingEntity, int wormOfStar) {
         if (!livingEntity.level().isClientSide()) {
-            LOTM.LOGGER.info("!!!WORM OF STAR USED IS " + wormOfStar + " FOR " + livingEntity.getName().getString() + "!!!");
             int x = livingEntity.getPersistentData().getInt("wormOfStar");
             livingEntity.getPersistentData().putInt("wormOfStar", x - wormOfStar);
         }
@@ -2552,7 +2559,6 @@ public class BeyonderUtil {
 
     public static void setWormOfStar(LivingEntity livingEntity, int wormOfStar) {
         if (!livingEntity.level().isClientSide()) {
-            LOTM.LOGGER.info("???WORM OF STAR SET IS " + wormOfStar + " FOR " + livingEntity.getName().getString() + "???");
             int x = livingEntity.getPersistentData().getInt("wormOfStar");
             livingEntity.getPersistentData().putInt("wormOfStar", wormOfStar);
         }
@@ -2565,6 +2571,8 @@ public class BeyonderUtil {
                 BeyonderHolderAttacher.getHolderUnwrap(player).setSpirituality(getSpirituality(living) + spirituality);
             } else if (living instanceof PlayerMobEntity playerMobEntity) {
                 playerMobEntity.setSpirituality(getSpirituality(playerMobEntity) + spirituality);
+            } else if (living instanceof LOTMob mob) {
+                mob.setSpirituality(getSpirituality(mob) + spirituality);
             } else {
                 if (living.level() instanceof ServerLevel serverLevel) {
                     BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);
@@ -2584,6 +2592,8 @@ public class BeyonderUtil {
                 return (int) BeyonderHolderAttacher.getHolderUnwrap(player).getSpirituality();
             } else if (living instanceof PlayerMobEntity playerMobEntity) {
                 return playerMobEntity.getSpirituality();
+            } else if (living instanceof LOTMob mob) {
+                return mob.getSpirituality();
             } else {
                 if (living.level() instanceof ServerLevel serverLevel) {
                     BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);
@@ -3130,7 +3140,9 @@ public class BeyonderUtil {
                 BeyonderHolderAttacher.getHolderUnwrap(player).setSpirituality(spirituality);
             } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
                 playerMobEntity.setSpirituality(spirituality);
-            } else {
+            } else if (livingEntity instanceof LOTMob mob) {
+                mob.setSpirituality(spirituality);
+            }else {
                 if (livingEntity.level() instanceof ServerLevel serverLevel) {
                     BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);
                     String pathwayString = mappingData.getStringForEntity(livingEntity.getType());
@@ -3157,9 +3169,15 @@ public class BeyonderUtil {
 
     public static void copyAbilities(Level level, LivingEntity living, SimpleAbilityItem ability) { //marked
         int abilitySequence = ability.getRequiredSequence();
-        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, living.getBoundingBox().inflate(50))) {
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, living.getBoundingBox().inflate(30))) {
             if (entity == living) {
                 continue;
+            }
+            if (entity instanceof ShadowlessDemonicWolfEntity && isLookingAt(living, entity, 180)) {
+                if (copyAbilityTest(entity, getSequence(entity), abilitySequence)) {
+                    CompoundTag copiedAbilities = entity.getPersistentData().getCompound("copiedAbilities");
+                    copiedAbilities.putInt(ability.toString(), copiedAbilities.getInt(ability.toString()) + 1);
+                }
             }
             if (BeyonderUtil.isBeyonderCapable(entity)) {
                 if (currentPathwayAndSequenceMatchesNoException(entity, BeyonderClassInit.APPRENTICE.get(), 6)) {
@@ -3645,86 +3663,77 @@ public class BeyonderUtil {
     }
 
     public static int getPercentHealthInt(LivingEntity entity) {
-        return (int) ((entity.getHealth() / entity.getMaxHealth()) * 100);
+        return (int) ((entity.getHealth() * 100) / entity.getMaxHealth());
     }
 
+    public static int getSpiritualityPercentInt(LivingEntity entity) {
+        return (getSpirituality(entity) * 100) / getMaxSpirituality(entity);
+    }
+
+    public static void debugAbility(LivingEntity livingEntity, SimpleAbilityItem simpleAbilityItem) {
+        LOTM.sendMessageToAllPlayers("LIVING IS " + livingEntity.getName());
+        LOTM.sendMessageToAllPlayers("MOB PATHWAY IS " + getPathway(livingEntity) + " AND REQUIRED IS " + simpleAbilityItem.getRequiredPathway());
+        LOTM.sendMessageToAllPlayers("MOB SEQUENCE IS " + getSequence(livingEntity) + " AND REQUIRED IS " + simpleAbilityItem.getRequiredSequence());
+        LOTM.sendMessageToAllPlayers("MOB SPIRITUALITY IS " + getSpirituality(livingEntity) + " AND REQUIRED IS " + simpleAbilityItem.getRequiredSpirituality());
+
+    }
 
     public static boolean useAbilityAsMob(Mob mob, Item item) {
         if (mob.level().isClientSide()) {
             return false;
         }
         if (item instanceof SimpleAbilityItem ability) {
-
-            // Check if mob has a target
             LivingEntity target = mob.getTarget();
-            if (target == null) {
-                return false;
-            }
-
-            // Check if mob can use abilities (stun check, etc.)
             if (BeyonderUtil.hasStun(mob)) {
                 return false;
             }
-
-            // Check ability requirements
-            if (!SimpleAbilityItem.checkAll(mob, ability.getRequiredPathway(),
-                    ability.getRequiredSequence(), ability.getRequiredSpirituality(), false)) {
+            if (!SimpleAbilityItem.checkAll(mob, ability.getRequiredPathway(), ability.getRequiredSequence(), ability.getRequiredSpirituality(), false)) {
+                //debugAbility(mob, ability);
                 return false;
             }
-
-            // Determine which methods are available
             boolean hasEntityInteraction = false;
             boolean hasBlockInteraction = false;
             boolean hasGeneralAbility = false;
-
             try {
-                Method entityMethod = ability.getClass().getDeclaredMethod("useAbilityOnEntity",
-                        ItemStack.class, LivingEntity.class, LivingEntity.class, InteractionHand.class);
-                hasEntityInteraction = !entityMethod.equals(Ability.class.getDeclaredMethod("useAbilityOnEntity",
-                        ItemStack.class, LivingEntity.class, LivingEntity.class, InteractionHand.class));
+                Method entityMethod = ability.getClass().getDeclaredMethod("useAbilityOnEntity", ItemStack.class, LivingEntity.class, LivingEntity.class, InteractionHand.class);
+                hasEntityInteraction = !entityMethod.equals(Ability.class.getDeclaredMethod("useAbilityOnEntity", ItemStack.class, LivingEntity.class, LivingEntity.class, InteractionHand.class));
             } catch (NoSuchMethodException ignored) {
             }
-
             try {
                 Method blockMethod = ability.getClass().getDeclaredMethod("useAbilityOnBlock", UseOnContext.class);
                 hasBlockInteraction = !blockMethod.equals(Ability.class.getDeclaredMethod("useAbilityOnBlock", UseOnContext.class));
             } catch (NoSuchMethodException ignored) {
             }
-
             try {
-                Method generalMethod = ability.getClass().getDeclaredMethod("useAbility",
-                        Level.class, LivingEntity.class, InteractionHand.class);
-                hasGeneralAbility = !generalMethod.equals(Ability.class.getDeclaredMethod("useAbility",
-                        Level.class, LivingEntity.class, InteractionHand.class));
+                Method generalMethod = ability.getClass().getDeclaredMethod("useAbility", Level.class, LivingEntity.class, InteractionHand.class);
+                hasGeneralAbility = !generalMethod.equals(Ability.class.getDeclaredMethod("useAbility", Level.class, LivingEntity.class, InteractionHand.class));
             } catch (NoSuchMethodException ignored) {
             }
-
-            // Build list of available methods
             List<String> availableMethods = new ArrayList<>();
-            if (hasEntityInteraction) availableMethods.add("entity");
-            if (hasBlockInteraction) availableMethods.add("block");
-            if (hasGeneralAbility) availableMethods.add("general");
-
+            if (hasEntityInteraction) {
+                availableMethods.add("entity");
+            }
+            if (hasBlockInteraction) {
+                availableMethods.add("block");
+            }
+            if (hasGeneralAbility) {
+                availableMethods.add("general");
+            }
             if (availableMethods.isEmpty()) {
                 return false;
             }
-
-            // Randomly select a method based on equal probability
             String selectedMethod = availableMethods.get(mob.getRandom().nextInt(availableMethods.size()));
-
             ItemStack heldItem = mob.getItemInHand(InteractionHand.MAIN_HAND);
             double entityReach = ability.getEntityReach();
             double blockReach = ability.getBlockReach();
             boolean success = false;
-
             switch (selectedMethod) {
                 case "entity":
-                    if (target.distanceTo(mob) <= entityReach) {
+                    if (target != null && target.distanceTo(mob) <= entityReach) {
                         InteractionResult result = ability.useAbilityOnEntity(heldItem, mob, target, InteractionHand.MAIN_HAND);
                         success = result != InteractionResult.PASS;
                     }
                     break;
-
                 case "block":
                     Vec3 eyePosition = mob.getEyePosition();
                     Vec3 lookVector = mob.getLookAngle();
@@ -3752,16 +3761,13 @@ public class BeyonderUtil {
                         success = result != InteractionResult.PASS;
                     }
                     break;
-
                 case "general":
                     ability.useAbility(mob.level(), mob, InteractionHand.MAIN_HAND);
                     success = true;
                     break;
             }
-
             if (success) {
-                LOTM.LOGGER.info(mob.getName().getString() + " used " +
-                        ability.getDescription().getString() + " (" + selectedMethod + " method)");
+                LOTM.LOGGER.info(mob.getName().getString() + " used " + ability.getDescription().getString() + " (" + selectedMethod + " method)");
             }
             return success;
         }
@@ -3837,6 +3843,10 @@ public class BeyonderUtil {
             if (!calledBySealedUtils) {
                 SealedUtils.removeAllSeals(livingEntity);
             }
+            tag.putBoolean("twilightGiant", false);
+            tag.putBoolean("handOfGodGiant", false);
+            tag.putBoolean("warriorGiant", false);
+            tag.putBoolean("travelerAfterimage", false);
             tag.putBoolean("sailorLightTransformation", false);
             tag.putInt("prophecyEarthquake", 0);
             tag.putInt("prophecyPlague", 0);
@@ -4008,6 +4018,9 @@ public class BeyonderUtil {
 
 
     public static boolean isEntityAlly(LivingEntity living, Entity possibleAlly) {
+        if (living == null) {
+            return false;
+        }
         if (possibleAlly instanceof LivingEntity livingAlly) {
             return BeyonderUtil.areAllies(living, livingAlly);
         } else if (possibleAlly instanceof Projectile projectile) {

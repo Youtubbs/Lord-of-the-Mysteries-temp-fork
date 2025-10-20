@@ -28,7 +28,7 @@ public enum EFunctions {
     STARFALL_TICK(new StarfallTickLayer()),
     INVISIBLE_HAND_TICK(new InvisibleHandTickLayer()),
     SPATIAL_MAZE_TICK(new SpatialMazeTickLayer()),
-    TRICKMASTER_TELEKENESIS(new TrickmasterTelekenisisPassiveLayer()), //TEST AGAIN
+    TRICKMASTER_TELEKENESIS(new TrickmasterTelekenisisPassiveLayer()),
 
     //SAILOR
     LIGHTNINGREDIRECTION(new LightningRedirectionLayer()), //
@@ -61,8 +61,7 @@ public enum EFunctions {
     WIND_BLADE_TICK(new WindBladeLayer()),
     WRATH_TICK(new WrathLayer()),
     DESTRUCTIVE_WATER_DROP_TICK(new DestructiveWaterDropLayer()),
-
-
+    MATTER_ACCELERATION_ENTITIES_TICK(new MatterAccelerationEntitiesLayer()),
 
 
     //SPECTATOR
@@ -81,6 +80,7 @@ public enum EFunctions {
 
     //WARRIOR
     WARRIOR_TICK(new WarriorTickLayer()),
+    GIGANTIFICATION_TICK(new GigantificationScaleLayer()),
     DIVINE_HAND_COOLDOWN_DECREASE(new DivineHandCooldownDecreaseLayer()),
     WARRIOR_DANGER_SENSE(new WarriorDangerSenseLayer()),
     GLOBE_OF_TWILIGHT_TICK(new GlobeOfTwilightTickLayer()),

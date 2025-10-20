@@ -14,6 +14,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
+import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -57,7 +61,6 @@ public class TestItem extends SimpleAbilityItem {
     public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
         if (!player.level().isClientSide()) {
 
-
         }
         return InteractionResult.SUCCESS;
     }
@@ -74,6 +77,11 @@ public class TestItem extends SimpleAbilityItem {
                     }
                 }
             }
+            livingEntity.getPersistentData().putInt("sailorSeal", 20);
+            EventManager.addToRegularLoop(livingEntity, EFunctions.TSUNAMI_SEAL_TICK.get());
+            livingEntity.getPersistentData().putInt("sailorSealX", (int) livingEntity.getX());
+            livingEntity.getPersistentData().putInt("sailorSeaY", (int) livingEntity.getY());
+            livingEntity.getPersistentData().putInt("sailorSealZ", (int) livingEntity.getZ());
             /*
             MinecraftServer server = livingEntity.getServer();
             if (server != null && livingEntity instanceof Player pPlayer) {

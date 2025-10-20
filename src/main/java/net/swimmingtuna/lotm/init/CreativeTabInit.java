@@ -82,7 +82,7 @@ public class CreativeTabInit {
                     .icon(() -> new ItemStack(ItemInit.GEM_DEVOURING_WORM_SPAWN_EGG.get()))
                     .displayItems((parameters, event) -> {
                         event.accept(ItemInit.GEM_DEVOURING_WORM_SPAWN_EGG.get());
-
+                        event.accept(ItemInit.SHADOWLESS_DEMONIC_WOLF_SPAWN_EGG.get());
                     })
                     .build());
 

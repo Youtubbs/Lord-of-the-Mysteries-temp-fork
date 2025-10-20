@@ -68,6 +68,7 @@ public class Gigantification extends LeftClickHandlerSkill {
     public static void gigantification(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
             EventManager.addToRegularLoop(livingEntity, EFunctions.GIGANTIFICATION_DESTROY_BLOCKS.get());
+            EventManager.addToRegularLoop(livingEntity, EFunctions.GIGANTIFICATION_TICK.get());
             CompoundTag tag = livingEntity.getPersistentData();
             boolean isGiant = tag.getBoolean("warriorGiant");
             boolean isHoGGiant = tag.getBoolean("handOfGodGiant");
@@ -155,33 +156,13 @@ public class Gigantification extends LeftClickHandlerSkill {
             boolean isHoGGiant = tag.getBoolean("handOfGodGiant");
             boolean isTwilightGiant = tag.getBoolean("twilightGiant");
             ScaleData scaleData = ScaleTypes.BASE.getScaleData(livingEntity);
-            float scale = 1.0f;
-            int sequence = BeyonderUtil.getSequence(livingEntity);
-            if (sequence == 6) {
-                scale = 1.3f;
-            } else if (sequence == 5) {
-                scale = 1.5f;
-            } else if (sequence == 4) {
-                scale = 1.5f;
-            } else if (sequence == 3) {
-                scale = 2.0f;
-            } else if (sequence == 2) {
-                scale = 2.3f;
-            } else if (sequence == 1) {
-                scale = 2.3f;
-            } else if (sequence == 0) {
-                scale = 2.5f;
-            }
-
             float scaleToSet = BeyonderUtil.getDamage(livingEntity).get(ItemInit.GIGANTIFICATION.get());
-            if (!isGiant && !isHoGGiant && !isTwilightGiant) {
-                scaleData.setTargetScale(scale);
-            } else if (isGiant && !isHoGGiant && !isTwilightGiant) {
+            if (isGiant && !isHoGGiant && !isTwilightGiant) {
                 scaleData.setTargetScale(scaleToSet);
             } else if (!isGiant && isHoGGiant && !isTwilightGiant) {
                 scaleData.setTargetScale(scaleToSet * 2);
             } else if (!isGiant && !isHoGGiant && isTwilightGiant) {
-                scaleData.setTargetScale(scaleToSet * 3);
+                scaleData.setTargetScale((float) (scaleToSet * 2.8));
             }
             if (isTwilightGiant) {
                 tag.putBoolean("handOfGodGiant", false);
@@ -195,6 +176,8 @@ public class Gigantification extends LeftClickHandlerSkill {
             }
             if (isGiant || isHoGGiant || isTwilightGiant) {
                 BeyonderUtil.applyMobEffect(livingEntity, MobEffects.DAMAGE_RESISTANCE, 40, 1, true, true);
+            } if (!isGiant && !isHoGGiant && !isTwilightGiant) {
+                EventManager.removeFromRegularLoop(livingEntity, EFunctions.GIGANTIFICATION_TICK.get());
             }
         }
     }

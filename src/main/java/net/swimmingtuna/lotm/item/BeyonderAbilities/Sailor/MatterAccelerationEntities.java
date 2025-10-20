@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -20,8 +21,12 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
@@ -97,9 +102,13 @@ public class MatterAccelerationEntities extends LeftClickHandlerSkillP {
         if (!player.level().isClientSide()) {
             for (Entity entity : BeyonderUtil.getNonAllyEntitiesNearby(player, 250)) {
                 if (BeyonderUtil.isBeyonder(player) || entity instanceof Monster) {
+                    if (entity instanceof LivingEntity living) {
+                        EventManager.addToRegularLoop(living, EFunctions.MATTER_ACCELERATION_ENTITIES_TICK.get());
+                    }
                     entity.getPersistentData().putInt("matterAccelerationEntitiesX", (int) player.getX());
                     entity.getPersistentData().putInt("matterAccelerationEntitiesY", (int) player.getY());
                     entity.getPersistentData().putInt("matterAccelerationEntitiesZ", (int) player.getZ());
+                    player.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
                     entity.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
                 }
             }
@@ -108,8 +117,12 @@ public class MatterAccelerationEntities extends LeftClickHandlerSkillP {
 
     public static void matterAccelerationEntitiesTarget(LivingEntity player, BlockPos pos) {
         if (!player.level().isClientSide()) {
+            player.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
             for (Entity entity : BeyonderUtil.getNonAllyEntitiesNearby(player, 250)) {
                 if (BeyonderUtil.isBeyonder(player) || entity instanceof Monster) {
+                    if (entity instanceof LivingEntity living) {
+                        EventManager.addToRegularLoop(living, EFunctions.MATTER_ACCELERATION_ENTITIES_TICK.get());
+                    }
                     entity.getPersistentData().putInt("matterAccelerationEntitiesX", pos.getX());
                     entity.getPersistentData().putInt("matterAccelerationEntitiesY", pos.getY());
                     entity.getPersistentData().putInt("matterAccelerationEntitiesZ", pos.getZ());
@@ -132,6 +145,22 @@ public class MatterAccelerationEntities extends LeftClickHandlerSkillP {
                     }
                 }
             }
+        }
+    }
+
+    public static void matterAccelerationEntityTick (LivingEvent.LivingTickEvent event) {
+        LivingEntity living = event.getEntity();
+        CompoundTag tag = living.getPersistentData();
+        int timer = tag.getInt("matterAccelerationEntitiesTimer");
+        int ignoreCollision = tag.getInt("matterAccelerationEntitiesIgnoreCollision");
+        if (ignoreCollision >= 1) {
+            tag.putInt("matterAccelerationEntitiesIgnoreCollision", ignoreCollision - 1);
+        }
+        if (timer >= 1) {
+            tag.putInt("matterAccelerationEntitiesTimer", timer - 1);
+        }
+        if (timer == 0 && ignoreCollision == 0) {
+            EventManager.removeFromRegularLoop(living, EFunctions.MATTER_ACCELERATION_ENTITIES_TICK.get());
         }
     }
 
@@ -172,7 +201,7 @@ public class MatterAccelerationEntities extends LeftClickHandlerSkillP {
     @Override
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         if (target != null) {
-            return 10;
+            return 30;
         }
         return 0;
     }

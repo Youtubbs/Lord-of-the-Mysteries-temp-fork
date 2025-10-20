@@ -12,7 +12,7 @@ public class EventManager {
     public static void addToRegularLoop(LivingEntity entity, IFunction func) {
         entity.getCapability(EventsProvider.EVENTS_DATA).ifPresent(cap -> {
             if (!cap.getRegularEvents().contains(func)) {
-                LOTM.LOGGER.info("ADDED {}", func.getClass().getSimpleName());
+                //LOTM.LOGGER.info("ADDED {}", func.getClass().getSimpleName());
                 cap.addR(func);
             }
         });
@@ -20,7 +20,7 @@ public class EventManager {
 
     public static void removeFromRegularLoop(LivingEntity entity, IFunction func){
         entity.getCapability(EventsProvider.EVENTS_DATA).ifPresent(cap -> {
-            LOTM.LOGGER.info("REMOVED {}", func.getClass().getSimpleName());
+            //LOTM.LOGGER.info("REMOVED {}", func.getClass().getSimpleName());
             cap.markDeleteR(func);
         });
     }

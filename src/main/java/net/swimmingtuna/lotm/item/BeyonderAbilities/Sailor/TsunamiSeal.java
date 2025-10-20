@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
@@ -114,7 +115,7 @@ public class TsunamiSeal extends LeftClickHandlerSkillP {
                             if (distance <= radius) {
                                 BlockPos blockPos = playerPos.offset(x, y, z);
                                 if (level.getBlockState(blockPos).isAir() && !level.getBlockState(blockPos).is(Blocks.WATER)) {
-                                    BeyonderUtil.setAsBlock(entity, blockPos ,Blocks.WATER);
+                                    BeyonderUtil.setAsBlock(entity, blockPos, Blocks.WATER);
                                 }
                             }
                         }
@@ -139,7 +140,8 @@ public class TsunamiSeal extends LeftClickHandlerSkillP {
                     BeyonderUtil.applyStun(entity, 40);
                 }
             }
-            if (sealCounter == 1) {
+            if (sealCounter <= 2) {
+                tag.putInt("sailorSeal", 0);
                 int sealX = tag.getInt("sailorSealX");
                 int sealY = tag.getInt("sailorSealY");
                 int sealZ = tag.getInt("sailorSealZ");
@@ -160,8 +162,9 @@ public class TsunamiSeal extends LeftClickHandlerSkillP {
                         }
                     }
                 }
-            } else if (sealCounter == 0) {
-                EventManager.addToRegularLoop(entity, EFunctions.SPECTATORPROPHECY.get());
+            }
+            if (sealCounter == 0) {
+                EventManager.removeFromRegularLoop(entity, EFunctions.TSUNAMI_SEAL_TICK.get());
             }
         }
     }
@@ -259,6 +262,7 @@ public class TsunamiSeal extends LeftClickHandlerSkillP {
         }
         return 0;
     }
+
     @Override
     public <T> LeftClickType getleftClickEmpty(T item) {
         return new UpdateItemInHandC2S((Integer) item, new ItemStack(ItemInit.TSUNAMI.get()));

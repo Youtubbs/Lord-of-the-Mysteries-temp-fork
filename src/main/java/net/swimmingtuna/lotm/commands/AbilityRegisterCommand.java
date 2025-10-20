@@ -644,7 +644,6 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput XOOXO lotm:raineyes");
                     excecuteAbilityCommand(context, "/abilityput OXOOX lotm:volcaniceruption");
                     excecuteAbilityCommand(context, "/abilityput XOXOX lotm:lightningballabsorb");
-                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:sailorlightningtravel");
                     excecuteAbilityCommand(context, "/abilityput XXOOO lotm:staroflightning");
                     excecuteAbilityCommand(context, "/abilityput XOXXO lotm:lightningredirection");
                     excecuteAbilityCommand(context, "/abilityput XXXOX lotm:destructive_water_drops");
@@ -664,7 +663,6 @@ public class AbilityRegisterCommand {
                     excecuteAbilityCommand(context, "/abilityput XOOXO lotm:raineyes");
                     excecuteAbilityCommand(context, "/abilityput OXOOX lotm:volcaniceruption");
                     excecuteAbilityCommand(context, "/abilityput XOXOX lotm:lightningballabsorb");
-                    excecuteAbilityCommand(context, "/abilityput OOOXO lotm:sailorlightningtravel");
                     excecuteAbilityCommand(context, "/abilityput XXOOO lotm:staroflightning");
                     excecuteAbilityCommand(context, "/abilityput XOXXO lotm:lightningredirection");
                     excecuteAbilityCommand(context, "/abilityput OXXXX lotm:tyranny");

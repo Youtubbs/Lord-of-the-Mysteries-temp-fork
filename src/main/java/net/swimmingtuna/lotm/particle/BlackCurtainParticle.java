@@ -14,7 +14,8 @@ public class BlackCurtainParticle extends TextureSheetParticle {
         this.xd = xd;
         this.yd = yd;
         this.zd = zd;
-        this.setSize(0.3F, 0.3F);
+        this.quadSize *= 2;
+        this.setSize(0.5F, 0.5F);
         this.pickSprite(spriteSet);
     }
 

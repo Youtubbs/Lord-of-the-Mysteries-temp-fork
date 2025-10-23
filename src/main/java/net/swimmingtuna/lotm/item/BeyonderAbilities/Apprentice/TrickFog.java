@@ -62,7 +62,7 @@ public class TrickFog extends LeftClickHandlerSkillP {
                 for (LivingEntity living : BeyonderUtil.checkEntitiesInLocation(livingEntity, (float) (damage * 2), (float) dimensionalSightTileEntity.getScryTarget().getX(), (float) dimensionalSightTileEntity.getScryTarget().getY(), (float) dimensionalSightTileEntity.getScryTarget().getZ())) {
                     if (living != livingEntity && !BeyonderUtil.areAllies(livingEntity, living)) {
                         if (living instanceof ServerPlayer serverPlayer) {
-                            LOTMNetworkHandler.sendToPlayer(new ClientFogDataS2C(damage * 6), serverPlayer);
+                            LOTMNetworkHandler.sendToPlayer(new ClientFogDataS2C(damage * 12), serverPlayer);
                         } else if (living instanceof Mob mob && mob.getTarget() != null) {
                             if (mob.distanceTo(mob.getTarget()) > 10) {
                                 mob.setTarget(null);

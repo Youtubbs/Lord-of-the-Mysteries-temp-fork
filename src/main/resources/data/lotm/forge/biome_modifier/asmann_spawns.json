@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#minecraft:is_plains",
+  "spawners": {
+    "type": "lotm:asmann",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

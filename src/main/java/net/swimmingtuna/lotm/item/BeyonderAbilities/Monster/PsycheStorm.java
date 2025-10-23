@@ -102,7 +102,7 @@ public class PsycheStorm extends SimpleAbilityItem {
     }
 
 
-    private void psycheStorm(LivingEntity player, Level level, BlockPos targetPos) {
+    public static void psycheStorm(LivingEntity player, Level level, BlockPos targetPos) {
         if (!player.level().isClientSide()) {
             float damage =  BeyonderUtil.getDamage(player).get(ItemInit.PSYCHESTORM.get());
             double radius = damage * 0.4;

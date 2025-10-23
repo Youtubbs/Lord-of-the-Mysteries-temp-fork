@@ -10,6 +10,7 @@ import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.entity.Mobs.AsmannEntity;
 import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
 import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
 import net.swimmingtuna.lotm.init.EntityInit;
@@ -24,6 +25,7 @@ public class AttributeAdder {
     public static void addAttributes(EntityAttributeCreationEvent event) {
         event.put(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormEntity.setAttributes());
         event.put(EntityInit.SHADOWLESS_DEMONIC_WOLF.get(), ShadowlessDemonicWolfEntity.setAttributes());
+        event.put(EntityInit.ASMANN.get(), AsmannEntity.setAttributes());
     }
 
 
@@ -31,6 +33,10 @@ public class AttributeAdder {
     public static void entitySpawnRestriction(SpawnPlacementRegisterEvent event) {
         event.register(EntityInit.GEM_DEVOURING_WORM.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 GemDevouringWormEntity::checkUndergroundSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(EntityInit.SHADOWLESS_DEMONIC_WOLF.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ShadowlessDemonicWolfEntity::checkEndIslandSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(EntityInit.ASMANN.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                AsmannEntity::checkAsmannSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
 

@@ -61,6 +61,9 @@ public class WindManipulationBlade extends LeftClickHandlerSkillP {
                     return InteractionResult.FAIL;
                 } else {
                     windManipulationBlade(player);
+                    addCooldown(player);
+                    useSpirituality(player);
+                    return InteractionResult.SUCCESS;
                 }
             }
             addCooldown(player, this, 600);

@@ -425,6 +425,15 @@ public abstract class SimpleAbilityItem extends Item implements Ability {
         return this.requiredClass.get();
     }
 
+    public static boolean isOnCooldown(LivingEntity livingEntity, Item item) {
+        if (livingEntity instanceof Player player) {
+            return player.getCooldowns().isOnCooldown(item);
+        } else {
+            CompoundTag tag = livingEntity.getPersistentData();
+            String cooldownKey = "abilityCooldownFor" + item.getDescription().getString();
+            return tag.getInt(cooldownKey) > 0;
+        }
+    }
 
     public boolean checkIfCanUseAbility(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {

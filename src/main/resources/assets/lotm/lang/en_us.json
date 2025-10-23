@@ -531,6 +531,8 @@
   "entity.lotm.player_mob": "Player Mob",
   "entity.lotm.gem_devouring_worm": "Gem Devouring Worm",
   "entity.lotm.shadowless_demonic_wolf": "Shadowless Demonic Wolf",
+  "entity.lotm.asmann": "Asmann",
+
 
   "item.lotm.gem_devouring_worm": "Gem Devouring Worm",
   "item.lotm.shadowless_demonic_wolf_heart": "Shadowless Demonic Wolf Heart",
@@ -588,5 +590,8 @@
   "item.lotm.recipes.apprentice_0_recipe": "Door Recipe",
 
   "item.lotm.gem_devouring_worm_spawn_egg": "Gem Devouring Worm Spawn Egg",
+  "item.lotm.shadowless_demonic_wolf_spawn_egg": "Shadowless Demonic Wolf Spawn Egg",
+  "item.lotm.asmann_spawn_egg": "Asmann Spawn Egg",
+
   "creativetab.mobs_tab": "LOTM Mobs"
 }

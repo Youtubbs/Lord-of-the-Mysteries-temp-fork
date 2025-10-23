@@ -80,6 +80,7 @@ import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
+import net.swimmingtuna.lotm.entity.Mobs.AsmannEntity;
 import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
@@ -1264,7 +1265,6 @@ public class BeyonderUtil {
 
     public static void leftClick(Player pPlayer) {
         if (FMLEnvironment.dist != Dist.CLIENT) return;
-        System.out.println("[DEBUG] Left click from: " + pPlayer.getName().getString() + " on side: " + (pPlayer.level().isClientSide() ? "CLIENT" : "SERVER"));
         ItemStack heldItem = pPlayer.getMainHandItem();
         Item item = heldItem.getItem();
         int activeSlot = pPlayer.getInventory().selected;
@@ -3173,7 +3173,7 @@ public class BeyonderUtil {
             if (entity == living) {
                 continue;
             }
-            if (entity instanceof ShadowlessDemonicWolfEntity && isLookingAt(living, entity, 180)) {
+            if ((entity instanceof ShadowlessDemonicWolfEntity || entity instanceof AsmannEntity) && isLookingAt(living, entity, 180)) {
                 if (copyAbilityTest(entity, getSequence(entity), abilitySequence)) {
                     CompoundTag copiedAbilities = entity.getPersistentData().getCompound("copiedAbilities");
                     copiedAbilities.putInt(ability.toString(), copiedAbilities.getInt(ability.toString()) + 1);

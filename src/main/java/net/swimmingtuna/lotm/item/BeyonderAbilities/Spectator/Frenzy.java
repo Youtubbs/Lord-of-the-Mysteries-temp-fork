@@ -101,7 +101,7 @@ public class Frenzy extends SimpleAbilityItem {
         return InteractionResult.SUCCESS;
     }
 
-    private void frenzy(LivingEntity player, Level level, BlockPos targetPos) {
+    public static void frenzy(LivingEntity player, Level level, BlockPos targetPos) {
         if (!player.level().isClientSide()) {
             int sequence = BeyonderUtil.getSequence(player);
             if (sequence <= 4) {

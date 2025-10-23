@@ -10,6 +10,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.*;
+import net.swimmingtuna.lotm.entity.Mobs.AsmannEntity;
 import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
@@ -194,6 +195,13 @@ public class EntityInit {
                     .sized(5.0F, 4.0F)
                     .clientTrackingRange(150)
                     .build(new ResourceLocation(LOTM.MOD_ID, "shadowless_demonic_wolf").toString())
+    );
+
+    public static final RegistryObject<EntityType<AsmannEntity>> ASMANN = ENTITIES.register("asmann", () ->
+            EntityType.Builder.<AsmannEntity>of(AsmannEntity::new, MobCategory.CREATURE)
+                    .sized(3.0F, 3.0F)
+                    .clientTrackingRange(150)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "asmann").toString())
     );
 
 

@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -23,6 +24,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.LOTM;
@@ -144,7 +147,7 @@ public class ShadowlessDemonicWolfEntity extends LOTMob implements GeoEntity {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(2, new DemonicWolfTrackTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, this::canAttack));
+        //this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, this::canAttack));
     }
 
     @Override
@@ -213,7 +216,6 @@ public class ShadowlessDemonicWolfEntity extends LOTMob implements GeoEntity {
                         }
                     }
                 }
-                this.forceLookAtEntity(this.getTarget());
                 if (!this.isLunging() && !this.isHowling()) {
                     double distance = this.distanceTo(target);
                     if (distance <= 7 && this.tickCount % 30 == 0 && !this.isLunging()) {
@@ -508,4 +510,25 @@ public class ShadowlessDemonicWolfEntity extends LOTMob implements GeoEntity {
         this.yHeadRot = desiredYaw;
     }
 
+    public static boolean checkEndIslandSpawnRules(EntityType<? extends ShadowlessDemonicWolfEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        if (level.getLevel().dimension() != Level.END) {
+            return false;
+        }
+
+        BlockPos centerPos = new BlockPos(0, pos.getY(), 0);
+        double distanceFromCenter = Math.sqrt(pos.distSqr(centerPos));
+        if (distanceFromCenter < 1000.0) {
+            return false;
+        }
+
+        if (level.getRawBrightness(pos, 0) > 8) {
+            return false;
+        }
+
+        BlockState blockBelow = level.getBlockState(pos.below());
+        if (!blockBelow.isValidSpawn(level, pos.below(), entityType)) {
+            return false;
+        }
+        return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
+    }
 }

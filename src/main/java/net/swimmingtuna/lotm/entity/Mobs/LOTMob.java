@@ -4,10 +4,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
 import net.swimmingtuna.lotm.beyonder.*;
@@ -30,6 +30,7 @@ public abstract class LOTMob extends PathfinderMob {
     protected static final EntityDataAccessor<Integer> SPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> SPIRITUALITY_REGEN = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> MAXSPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> GO_TO_TARGET = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
 
     protected LOTMob(EntityType<? extends PathfinderMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -46,6 +47,7 @@ public abstract class LOTMob extends PathfinderMob {
         this.entityData.define(SPIRITUALITY, 0);
         this.entityData.define(SPIRITUALITY_REGEN, 0);
         this.entityData.define(MAXSPIRITUALITY, 100);
+        this.entityData.define(GO_TO_TARGET, true);
     }
 
     @Override
@@ -55,6 +57,7 @@ public abstract class LOTMob extends PathfinderMob {
         compound.putString("Pathway", this.entityData.get(PATHWAY));
         compound.putInt("MentalStrength", this.getMentalStrength());
         compound.putBoolean("Flying", this.isFlying());
+        compound.putBoolean("GoToTarget", this.goToTarget());
         compound.putBoolean("RegenSpirituality", this.shouldRegenSpirituality());
         compound.putInt("Spirituality", this.getSpirituality());
         compound.putInt("SpiritualityRegen", this.getSpiritualityRegen());
@@ -64,14 +67,21 @@ public abstract class LOTMob extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide() && this.tickCount % 20 == 0 && this.level() instanceof ServerLevel serverLevel) {
-            BeyonderClass pathway = BeyonderUtil.getPathway(this);
-            if (pathway != null) {
-                if (BeyonderUtil.getSpirituality(this) < BeyonderUtil.getMaxSpirituality(this)) {
-                    int sequence = BeyonderUtil.getSequence(this);
-                    RandomSource random = this.getRandom();
-                    double increase = ((Mth.nextDouble(random, 0.1, 1.0) * (pathway.spiritualityRegen().get(sequence) * 1.5f)) / 5) * 20.0;
-                    BeyonderUtil.addSpirituality(this, (int) increase);
+        if (!this.level().isClientSide()) {
+            if (this.tickCount % 20 == 0) {
+                BeyonderClass pathway = BeyonderUtil.getPathway(this);
+                if (pathway != null) {
+                    if (BeyonderUtil.getSpirituality(this) < BeyonderUtil.getMaxSpirituality(this)) {
+                        int sequence = BeyonderUtil.getSequence(this);
+                        RandomSource random = this.getRandom();
+                        double increase = ((Mth.nextDouble(random, 0.1, 1.0) * (pathway.spiritualityRegen().get(sequence) * 1.5f)) / 5) * 20.0;
+                        BeyonderUtil.addSpirituality(this, (int) increase);
+                    }
+                }
+            }
+            if (this.goToTarget()) {
+                if (this.getTarget() != null) {
+
                 }
             }
         }
@@ -81,6 +91,7 @@ public abstract class LOTMob extends PathfinderMob {
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setSequence(compound.getInt("Sequence"));
+        this.setGoToTarget(compound.getBoolean("goToTarget"));
         this.entityData.set(PATHWAY, compound.getString("Pathway"));
         this.setMentalStrength(compound.getInt("MentalStrength"));
         this.setFlying(compound.getBoolean("Flying"));
@@ -200,6 +211,14 @@ public abstract class LOTMob extends PathfinderMob {
         this.entityData.set(FLYING, flying);
     }
 
+    public boolean goToTarget() {
+        return this.entityData.get(GO_TO_TARGET);
+    }
+
+    public void setGoToTarget(boolean goToTarget) {
+        this.entityData.set(GO_TO_TARGET, goToTarget);
+    }
+
     // Spirituality Regeneration methods
     public boolean shouldRegenSpirituality() {
         return this.entityData.get(REGEN_SPIRITUALITY);
@@ -252,5 +271,17 @@ public abstract class LOTMob extends PathfinderMob {
 
     public void setMaxSpirituality(int maxSpirituality) {
         this.entityData.set(MAXSPIRITUALITY, maxSpirituality);
+    }
+
+    public void forceLookAtEntity(LivingEntity target) {
+        if (target == null || !target.isAlive()) {
+            return;
+        }
+        double dx = target.getX() - this.getX();
+        double dz = target.getZ() - this.getZ();
+        float desiredYaw = (float) (Mth.atan2(dz, dx) * (180F / Math.PI)) - 90F;
+        this.setYRot(desiredYaw);
+        this.yBodyRot = desiredYaw;
+        this.yHeadRot = desiredYaw;
     }
 }

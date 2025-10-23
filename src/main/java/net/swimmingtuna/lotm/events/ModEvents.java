@@ -58,9 +58,7 @@ import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
-import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
-import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
-import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
+import net.swimmingtuna.lotm.entity.Mobs.*;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsProvider;
@@ -1174,6 +1172,9 @@ public class ModEvents {
                         }
                     }
                 }
+            }
+            if (entity instanceof AsmannEntity && !event.isCanceled()) {
+                LOTM.LOGGER.info("SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
             }
             DreamWeaving.vexRemover(event);
             PlayerMobSequenceData.onEntityJoinLevel(event);

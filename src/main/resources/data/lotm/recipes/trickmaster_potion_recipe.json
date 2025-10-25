@@ -1,0 +1,20 @@
+{
+  "type": "lotm:potion_cauldron",
+  "pathway": "apprentice",
+  "sequence": 8,
+
+  "flask": {
+    "item": "lotm:pure_water"
+  },
+
+  "main": [
+    { "item": "lotm:spirit_eater_stomach_pouch" },
+    { "item": "lotm:deep_sea_marlins_blood" }
+  ],
+
+  "supplementary": [
+    { "item": "lotm:hornbeam_essentials_oil" },
+    { "item": "lotm:string_grass_powder" },
+    { "item": "lotm:red_chestnut_flower" }
+  ]
+}

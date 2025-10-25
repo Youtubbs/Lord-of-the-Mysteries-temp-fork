@@ -170,6 +170,7 @@
   "block.lotm.mindscape_block": "Mindscape Block",
   "block.lotm.mindscape_outside": "Mindscape Outside",
   "block.lotm.potion_cauldron": "Potion Cauldron",
+  "block.lotm.condensation_chamber": "Condensation Chamber",
 
   "item.lotm.misfortunemanipulation": "Misfortune Manipulation",
   "item.lotm.providencedomain": "Domain of Providence",
@@ -589,6 +590,13 @@
   "item.lotm.recipes.apprentice_1_recipe": "Key of Stars Recipe",
   "item.lotm.recipes.apprentice_0_recipe": "Door Recipe",
 
+  "item.lotm.goat_beard_strand": "Goat's Beard strand",
+  "item.lotm.goat_beard_hydrosol": "Goat's Beard Hydrosol",
+  "item.lotm.illusion_crystal": "Illusion Crystal",
+  "block.lotm.illusion_crystal_ore": "Illusion Crystal Ore",
+  "item.lotm.ancient_well_water": "Ancient Well Water",
+  "item.lotm.spirit_world_soil": "Spirit World Contaminated Soil",
+  "item.lotm.pure_water": "Pure Water",
   "item.lotm.gem_devouring_worm_spawn_egg": "Gem Devouring Worm Spawn Egg",
   "item.lotm.shadowless_demonic_wolf_spawn_egg": "Shadowless Demonic Wolf Spawn Egg",
   "item.lotm.asmann_spawn_egg": "Asmann Spawn Egg",

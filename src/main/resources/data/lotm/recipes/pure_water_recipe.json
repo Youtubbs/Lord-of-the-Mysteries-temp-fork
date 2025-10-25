@@ -1,0 +1,21 @@
+{
+  "type": "lotm:condensation_chamber",
+  "ingredients": [
+    {
+      "empty": true
+    },
+    {
+      "item": "minecraft:water_bucket"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "output": {
+    "item": "lotm:pure_water"
+  },
+  "liquid_output": {
+    "item": "minecraft:bucket"
+  },
+  "duration": 100
+}

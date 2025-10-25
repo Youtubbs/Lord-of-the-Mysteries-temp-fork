@@ -8,9 +8,10 @@ import net.minecraftforge.registries.RegistryObject;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
 import net.swimmingtuna.lotm.blocks.MonsterDomainBlockEntity;
-import net.swimmingtuna.lotm.blocks.PotionCauldronBlockEntity;
 import net.swimmingtuna.lotm.blocks.RealVoidBlockEntity;
 import net.swimmingtuna.lotm.blocks.spectator_blocks.CathedralBlockEntity;
+import net.swimmingtuna.lotm.blocks.stations.condensation_chamber.block.CondensationChamberBlockEntity;
+import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.block.PotionCauldronBlockEntity;
 
 public class BlockEntityInit {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
@@ -24,6 +25,11 @@ public class BlockEntityInit {
     public static final RegistryObject<BlockEntityType<PotionCauldronBlockEntity>> POTION_CAULDRON_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("potion_cauldron_entity",
                     () -> BlockEntityType.Builder.of(PotionCauldronBlockEntity::new, BlockInit.POTION_CAULDRON.get())
+                            .build(null));
+
+    public static final RegistryObject<BlockEntityType<CondensationChamberBlockEntity>> CONDENSATION_CHAMBER_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("condensation_chamber_entity",
+                    () -> BlockEntityType.Builder.of(CondensationChamberBlockEntity::new, BlockInit.CONDENSATION_CHAMBER.get())
                             .build(null));
 
     public static final RegistryObject<BlockEntityType<MonsterDomainBlockEntity>> MONSTER_DOMAIN_BLOCK_ENTITY =

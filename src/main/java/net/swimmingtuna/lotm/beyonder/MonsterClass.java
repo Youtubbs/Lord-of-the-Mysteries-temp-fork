@@ -459,7 +459,7 @@ public class MonsterClass implements BeyonderClass {
             CompoundTag tag = interactionTarget.getPersistentData();
             double luck = tag.getDouble("luck");
             double misfortune = tag.getDouble("misfortune");
-            double beneficialEffectBlocker = BeyonderUtil.getDamage(player).get(ItemInit.MONSTER_8_POTION.get()) / 5;
+            double beneficialEffectBlocker = BeyonderUtil.getDamage(player).get(ItemInit.MONSTER_8_RECIPE.get()) / 5;
             double damage = BeyonderUtil.getDamage(player).get(ItemInit.MONSTERREBOOT.get());
             EventManager.addToRegularLoop(interactionTarget, EFunctions.LUCK_DENIAL.get());
             if (BeyonderUtil.getSequence(player) <= 2) {
@@ -476,7 +476,7 @@ public class MonsterClass implements BeyonderClass {
 
     private static void misfortuneRedirection(LivingEntity interactionTarget, LivingEntity player) {
         if (!player.level().isClientSide() && !interactionTarget.level().isClientSide()) {
-            for (LivingEntity livingEntity : interactionTarget.level().getEntitiesOfClass(LivingEntity.class, interactionTarget.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.MONSTER_9_POTION.get())))) {
+            for (LivingEntity livingEntity : interactionTarget.level().getEntitiesOfClass(LivingEntity.class, interactionTarget.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.MONSTER_9_RECIPE.get())))) {
                 CompoundTag tag = livingEntity.getPersistentData();
                 int enhancement = 1;
                 Level level = player.level();

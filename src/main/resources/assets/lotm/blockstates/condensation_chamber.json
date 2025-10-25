@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lotm:block/condensation_chamber"
+    },
+    "facing=south": {
+      "model": "lotm:block/condensation_chamber",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lotm:block/condensation_chamber",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "lotm:block/condensation_chamber",
+      "y": 90
+    }
+  }
+}

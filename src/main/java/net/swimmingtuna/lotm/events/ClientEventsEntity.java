@@ -3,6 +3,7 @@ package net.swimmingtuna.lotm.events;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
@@ -15,6 +16,8 @@ import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntityRenderer;
 import net.swimmingtuna.lotm.blocks.RealVoidBlockRenderer;
+import net.swimmingtuna.lotm.blocks.stations.condensation_chamber.block.CondensationChamberBlockRenderer;
+import net.swimmingtuna.lotm.commands.BeyonderRecipeCommand;
 import net.swimmingtuna.lotm.entity.Model.*;
 import net.swimmingtuna.lotm.entity.Renderers.*;
 import net.swimmingtuna.lotm.entity.Renderers.MobRenderers.PlayerMobRenderer.PlayerMobRenderer;
@@ -22,6 +25,7 @@ import net.swimmingtuna.lotm.init.BlockEntityInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.init.ParticleInit;
+import net.swimmingtuna.lotm.item.BeyonderPotions.BeyonderPotion;
 import net.swimmingtuna.lotm.particle.*;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.ClassModelLoader;
@@ -89,8 +93,10 @@ public class ClientEventsEntity {
         event.registerEntityRenderer(EntityInit.WIND_BLADE_ENTITY.get(), WindBladeRenderer::new);
         event.registerEntityRenderer(EntityInit.WIND_CUSHION_ENTITY.get(), WindCushionRenderer::new);
         event.registerEntityRenderer(EntityInit.CUSTOM_FALLING_BLOCK_ENTITY.get(), CustomFallingBlockRenderer::new);
+        event.registerEntityRenderer(EntityType.GOAT, CustomGoatRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityInit.REAL_VOID_BLOCK_ENTITY.get(), RealVoidBlockRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityInit.DIMENSIONAL_SIGHT_ENTITY.get(), DimensionalSightTileEntityRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityInit.CONDENSATION_CHAMBER_BLOCK_ENTITY.get(), CondensationChamberBlockRenderer::new);
 
     }
 
@@ -164,6 +170,21 @@ public class ClientEventsEntity {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         ItemProperties.register(ItemInit.BEYONDER_CHARACTERISTIC.get(), new ResourceLocation("random_beyonder"), (stack, level, entity, seed) -> stack.hasTag() ? (float) stack.getTag().getInt("texture") : 0.0F);
+    }
+
+    @SubscribeEvent
+    public static void registerPotionTexture(FMLClientSetupEvent event){
+        ItemProperties.register(ItemInit.POTION.get(),
+                new ResourceLocation("sequence"),
+                (stack, level, entity, seed) -> BeyonderPotion.getSequence(stack));
+
+        ItemProperties.register(ItemInit.POTION.get(),
+                new ResourceLocation("pathway"),
+                (stack, level, entity, seed) -> {
+                    var pathway = BeyonderPotion.getPathway(stack);
+                    if (pathway == null) return 0f;
+                    return BeyonderRecipeCommand.validPathwayNames.indexOf(pathway.sequenceNames().get(9).toLowerCase().replace(" ", "_"));
+                });
     }
 
     @SubscribeEvent

@@ -209,9 +209,6 @@ public class AbilityRegisterCommand {
 
     private static int loadBeyonderAbilities(CommandContext<CommandSourceStack> context) {
         try {
-            ServerLevel level = context.getSource().getLevel();
-            BeyonderRecipeData recipeData = BeyonderRecipeData.getInstance(level);
-            recipeData.clearRecipes();
             loadAbilities(context);
             context.getSource().sendSuccess(() -> Component.literal("Successfully registered all available beyonder abilities!")
                     .withStyle(ChatFormatting.GREEN), true);

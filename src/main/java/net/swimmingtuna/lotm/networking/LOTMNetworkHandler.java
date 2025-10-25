@@ -355,22 +355,6 @@ public class LOTMNetworkHandler {
                 .encoder(ClientShouldntRenderS2C::encode)
                 .consumerMainThread(ClientShouldntRenderS2C::handle)
                 .add();
-        INSTANCE.messageBuilder(ClientRecipesJEISyncS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(ClientRecipesJEISyncS2C::decode)
-                .encoder(ClientRecipesJEISyncS2C::encode)
-                .consumerMainThread(ClientRecipesJEISyncS2C::handle)
-                .add();
-        INSTANCE.messageBuilder(BeyonderRecipeDataAndScreenRenderRequestC2S.class, id(), NetworkDirection.PLAY_TO_SERVER)
-                .decoder(BeyonderRecipeDataAndScreenRenderRequestC2S::decode)
-                .encoder(BeyonderRecipeDataAndScreenRenderRequestC2S::encode)
-                .consumerMainThread(BeyonderRecipeDataAndScreenRenderRequestC2S::handle)
-                .add();
-        INSTANCE.messageBuilder(ClientRecipeUnlockScreenRenderS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(ClientRecipeUnlockScreenRenderS2C::decode)
-                .encoder(ClientRecipeUnlockScreenRenderS2C::encode)
-                .consumerMainThread(ClientRecipeUnlockScreenRenderS2C::handle)
-                .add();
-
     }
 
 

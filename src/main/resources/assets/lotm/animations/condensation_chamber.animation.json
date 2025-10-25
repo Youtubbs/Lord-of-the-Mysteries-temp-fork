@@ -1,0 +1,73 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"lit": {
+			"loop": true,
+			"bones": {
+				"working_face": {
+					"position": {
+						"vector": [0, 0, -1.01]
+					}
+				}
+			}
+		},
+		"water": {
+			"loop": true,
+			"bones": {
+				"water": {
+					"position": {
+						"vector": [0, 14.1, 0]
+					}
+				}
+			}
+		},
+		"flask": {
+			"loop": true,
+			"bones": {
+				"flask_no_liquid": {
+					"position": {
+						"vector": [16, 13.1, 0]
+					}
+				}
+			}
+		},
+		"flask_liquid": {
+			"loop": true,
+			"bones": {
+				"flask_liquid": {
+					"position": {
+						"vector": [16, 13.1, 0]
+					}
+				}
+			}
+		},
+		"working": {
+			"loop": true,
+			"animation_length": 1,
+			"bones": {
+				"particle": {
+					"position": {
+						"0.0": {
+							"vector": [16, 0, 0]
+						},
+						"0.5833": {
+							"vector": [16, -4, 0]
+						}
+					},
+					"scale": {
+						"0.0": {
+							"vector": [1, 1, 1]
+						},
+						"0.5833": {
+							"vector": [0.0667, 0.0667, 0.0667]
+						},
+						"0.625": {
+							"vector": [0, 0, 0]
+						}
+					}
+				}
+			}
+		}
+	},
+	"geckolib_format_version": 2
+}

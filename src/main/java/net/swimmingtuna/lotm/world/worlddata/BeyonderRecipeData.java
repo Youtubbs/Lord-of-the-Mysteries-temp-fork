@@ -6,14 +6,10 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.swimmingtuna.lotm.capabilities.unlocked_recipes.UnlockedRecipesUtils;
 import net.swimmingtuna.lotm.compat.JEI.BeyonderJEIRecipe;
-import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
-import net.swimmingtuna.lotm.networking.packet.ClientRecipesJEISyncS2C;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -79,18 +75,6 @@ public class BeyonderRecipeData extends SavedData {
 
         beyonderRecipes.put(potion.copy(), new RecipeIngredients(mainCopy, suppCopy));
         setDirty();
-        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-            LOTMNetworkHandler.sendToPlayer(
-                    new ClientRecipesJEISyncS2C(List.of(
-                            new BeyonderJEIRecipe(potion.copy(),
-                                    mainCopy,
-                                    suppCopy
-                            )
-                    ),
-                            UnlockedRecipesUtils.getUnlockedRecipesNames(player)
-                    ), player
-            );
-        }
         return true;
     }
 

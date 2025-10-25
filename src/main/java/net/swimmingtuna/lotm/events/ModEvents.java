@@ -8,6 +8,8 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -16,11 +18,13 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -52,7 +56,6 @@ import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
 import net.swimmingtuna.lotm.capabilities.concealed_space.ConcealedSpaceUtils;
 import net.swimmingtuna.lotm.capabilities.doll_data.DollUtils;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedUtils;
-import net.swimmingtuna.lotm.capabilities.unlocked_recipes.UnlockedRecipesUtils;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
@@ -147,7 +150,6 @@ public class ModEvents {
         if (!player.level().isClientSide()) {
             Sequence0Data.sequence0DataLogin(event);
             if (player instanceof ServerPlayer serverPlayer) {
-                LOTMNetworkHandler.sendToPlayer(new ClientRecipesJEISyncS2C(BeyonderRecipeData.getInstance((serverPlayer).serverLevel()).getRecipesAsJEIRecipeFormat(), UnlockedRecipesUtils.getUnlockedRecipesNames(player)), (ServerPlayer) player);
                 BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
                 if (holder.getCurrentClass() != null) {
                     LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), holder.getCurrentClass()), serverPlayer);
@@ -378,6 +380,16 @@ public class ModEvents {
                     event.setCanceled(true);
                     event.setCancellationResult(InteractionResult.SUCCESS);
                 }
+            }
+        }
+        if (player.getMainHandItem().getItem() == Items.SHEARS && event.getTarget() instanceof Goat goat){
+            if(!goat.getPersistentData().getBoolean("hasBeenSheared")){
+                ItemStack beard = new ItemStack(ItemInit.GOAT_BEARD_STRAND.get(), 1 + player.getRandom().nextInt(2));
+                goat.spawnAtLocation(beard);
+                goat.level().playSound(null, goat, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+                goat.getPersistentData().putBoolean("hasBeenSheared", true);
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
             }
         }
         if (!player.level().isClientSide()) {

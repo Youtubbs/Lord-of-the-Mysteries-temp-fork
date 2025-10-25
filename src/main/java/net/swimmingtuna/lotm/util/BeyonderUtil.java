@@ -1565,7 +1565,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.FATEREINCARNATION.get(), applyAbilityStrengthened((0.0f), abilityStrengthened));
         damageMap.put(ItemInit.FORTUNEAPPROPIATION.get(), applyAbilityStrengthened((300.0f - (sequence * 60)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCKCHANNELING.get(), applyAbilityStrengthened((150.0f - (sequence * 37.5f)) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.MONSTER_8_POTION.get(), applyAbilityStrengthened((2700.0f - (sequence * 225)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.MONSTER_8_RECIPE.get(), applyAbilityStrengthened((2700.0f - (sequence * 225)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCKFUTURETELLING.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCKGIFTING.get(), applyAbilityStrengthened((151.5f - (sequence * 7.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCK_MANIPULATION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
@@ -1573,7 +1573,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.MISFORTUNEBESTOWAL.get(), applyAbilityStrengthened((90.0f - (sequence * 10.5f) + (enhancement * 15)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MISFORTUNEIMPLOSION.get(), applyAbilityStrengthened((375.0f - (sequence * 150) + (enhancement * 75)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MISFORTUNEMANIPULATION.get(), applyAbilityStrengthened((22.5f - sequence * 3) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.MONSTER_9_POTION.get(), applyAbilityStrengthened((450.0f - (sequence * 75)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.MONSTER_9_RECIPE.get(), applyAbilityStrengthened((450.0f - (sequence * 75)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.CALAMITYINCARNATION.get(), applyAbilityStrengthened((12.0f - sequence * 1.5f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MONSTERDANGERSENSE.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MONSTERCALAMITYATTRACTION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
@@ -3560,6 +3560,34 @@ public class BeyonderUtil {
 
     public static BeyonderClass getPathwayByName(String name) {
         return NAME_TO_BEYONDER.getOrDefault(name, new SeerClass());
+    }
+
+    public static BeyonderClass getPathwayFromName(String name){
+        switch (name.toLowerCase()) {
+            case "monster" -> { return BeyonderClassInit.MONSTER.get(); }
+            case "spectator" -> { return BeyonderClassInit.SPECTATOR.get(); }
+            case "sailor" -> { return BeyonderClassInit.SAILOR.get(); }
+            case "seer" -> { return BeyonderClassInit.SEER.get(); }
+            case "apprentice" -> { return BeyonderClassInit.APPRENTICE.get(); }
+            case "marauder" -> { return BeyonderClassInit.MARAUDER.get(); }
+            case "secrets_supplicant" -> { return BeyonderClassInit.SECRETSSUPPLICANT.get(); }
+            case "bard" -> { return BeyonderClassInit.BARD.get(); }
+            case "reader" -> { return BeyonderClassInit.READER.get(); }
+            case "sleepless" -> { return BeyonderClassInit.SLEEPLESS.get(); }
+            case "warrior" -> { return BeyonderClassInit.WARRIOR.get(); }
+            case "hunter" -> { return BeyonderClassInit.HUNTER.get(); }
+            case "assassin" -> { return BeyonderClassInit.ASSASSIN.get(); }
+            case "savant" -> { return BeyonderClassInit.SAVANT.get(); }
+            case "mystery_pryer" -> { return BeyonderClassInit.MYSTERYPRYER.get(); }
+            case "corpse_collector" -> { return BeyonderClassInit.CORPSECOLLECTOR.get(); }
+            case "lawyer" -> { return BeyonderClassInit.LAWYER.get(); }
+            case "apothecary" -> { return BeyonderClassInit.APOTHECARY.get(); }
+            case "planter" -> { return BeyonderClassInit.PLANTER.get(); }
+            case "arbiter" -> { return BeyonderClassInit.ARBITER.get(); }
+            case "prisoner" -> { return BeyonderClassInit.PRISONER.get(); }
+            case "criminal" -> { return BeyonderClassInit.CRIMINAL.get(); }
+            default -> { return BeyonderClassInit.SEER.get(); } // fallback
+        }
     }
 
     public static void useAvailableAbilityAsMob(LivingEntity livingEntity) {

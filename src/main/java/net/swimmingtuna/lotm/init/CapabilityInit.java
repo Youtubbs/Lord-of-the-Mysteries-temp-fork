@@ -22,6 +22,9 @@ import net.swimmingtuna.lotm.capabilities.doll_data.IDollDataCapability;
 import net.swimmingtuna.lotm.capabilities.is_concealed_data.IIsConcealedCapability;
 import net.swimmingtuna.lotm.capabilities.is_concealed_data.IsConcealedCapability;
 import net.swimmingtuna.lotm.capabilities.is_concealed_data.IsConcealedProvider;
+import net.swimmingtuna.lotm.capabilities.potion_recipes_data.IPotionRecipesCapability;
+import net.swimmingtuna.lotm.capabilities.potion_recipes_data.PotionRecipesCapability;
+import net.swimmingtuna.lotm.capabilities.potion_recipes_data.PotionRecipesProvider;
 import net.swimmingtuna.lotm.capabilities.replicated_entity.IReplicatedEntityCapability;
 import net.swimmingtuna.lotm.capabilities.replicated_entity.ReplicatedEntityCapability;
 import net.swimmingtuna.lotm.capabilities.replicated_entity.ReplicatedEntityProvider;
@@ -31,9 +34,6 @@ import net.swimmingtuna.lotm.capabilities.scribed_abilities.ScribedAbilitiesProv
 import net.swimmingtuna.lotm.capabilities.sealed_data.ISealedDataCapability;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedDataCapability;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedDataProvider;
-import net.swimmingtuna.lotm.capabilities.unlocked_recipes.IUnlockedRecipesDataCapability;
-import net.swimmingtuna.lotm.capabilities.unlocked_recipes.UnlockedRecipesDataCapability;
-import net.swimmingtuna.lotm.capabilities.unlocked_recipes.UnlockedRecipesDataProvider;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsCapabilityData;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsProvider;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IEventsCapabilityData;
@@ -52,7 +52,7 @@ public class CapabilityInit {
         event.register(IDollDataCapability.class);
         event.register(IReplicatedEntityCapability.class);
         event.register(ISealedDataCapability.class);
-        event.register(IUnlockedRecipesDataCapability.class);
+        event.register(IPotionRecipesCapability.class);
         event.register(IEventsCapabilityData.class);
     }
 
@@ -112,10 +112,10 @@ public class CapabilityInit {
                         new ReplicatedEntityProvider()
                 );
             }
-            if (!player.getCapability(UnlockedRecipesDataProvider.UNLOCKED_DATA).isPresent()) {
+            if (!player.getCapability(PotionRecipesProvider.POTION_RECIPES).isPresent()) {
                 event.addCapability(
-                        new ResourceLocation(MOD_ID, "unlocked_recipe_data"),
-                        new UnlockedRecipesDataProvider()
+                        new ResourceLocation(MOD_ID, "potion_recipes_data"),
+                        new PotionRecipesProvider()
                 );
             }
         }
@@ -134,11 +134,6 @@ public class CapabilityInit {
         original.getCapability(EventsProvider.EVENTS_DATA).ifPresent(oldData -> {
             clone.getCapability(EventsProvider.EVENTS_DATA).ifPresent(newData -> {
                 ((EventsCapabilityData) newData).copyFrom((EventsCapabilityData) oldData);
-            });
-        });
-        original.getCapability(UnlockedRecipesDataProvider.UNLOCKED_DATA).ifPresent(oldData -> {
-            clone.getCapability(UnlockedRecipesDataProvider.UNLOCKED_DATA).ifPresent(newData -> {
-                ((UnlockedRecipesDataCapability) newData).copyFrom((UnlockedRecipesDataCapability) oldData);
             });
         });
         original.getCapability(ConcealedDataProvider.CONCEALED_DATA).ifPresent(oldData -> {
@@ -169,6 +164,11 @@ public class CapabilityInit {
         original.getCapability(ReplicatedEntityProvider.REPLICATED_ENTITY).ifPresent(oldData -> {
             clone.getCapability(ReplicatedEntityProvider.REPLICATED_ENTITY).ifPresent(newData -> {
                 ((ReplicatedEntityCapability) newData).copyFrom((ReplicatedEntityCapability) oldData);
+            });
+        });
+        original.getCapability(PotionRecipesProvider.POTION_RECIPES).ifPresent(oldData -> {
+            clone.getCapability(PotionRecipesProvider.POTION_RECIPES).ifPresent(newData -> {
+                ((PotionRecipesCapability) newData).copyFrom((PotionRecipesCapability) oldData);
             });
         });
     }

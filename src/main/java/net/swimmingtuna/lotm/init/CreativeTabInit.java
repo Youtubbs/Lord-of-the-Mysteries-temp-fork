@@ -9,6 +9,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.item.BeyonderPotions.BeyonderPotion;
 
 public class CreativeTabInit {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
@@ -16,7 +17,7 @@ public class CreativeTabInit {
 
 
     public static final RegistryObject<CreativeModeTab> RECIPE_TAB = CREATIVE_MODE_TABS.register("potion_recipe_tab",
-            () -> CreativeModeTab.builder().icon(() -> new ItemStack(ItemInit.SAILOR_0_POTION.get()))
+            () -> CreativeModeTab.builder().icon(() -> new ItemStack(ItemInit.SPECTATOR_9_RECIPE.get().getDefaultInstance().getItem()))
                     .title(Component.translatable("creativetab.potion_recipes_tab"))
                     .displayItems(((pParameters, pOutput) -> {
                         pOutput.accept(ItemInit.SPECTATOR_9_RECIPE.get());
@@ -86,6 +87,67 @@ public class CreativeTabInit {
                         event.accept(ItemInit.ASMANN_SPAWN_EGG.get());
                     })
                     .build());
+
+    public static final RegistryObject<CreativeModeTab> POTION_TAB = CREATIVE_MODE_TABS.register("potion_tab",
+            () -> CreativeModeTab.builder().icon(() -> BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 0))
+                    .title(Component.translatable("creativetab.potion_tab"))
+                    .displayItems(((pParameters, pOutput) -> {
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 9));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 8));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 7));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 6));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 5));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 4));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 3));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 2));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 1));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SPECTATOR.get(), 0));
+
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 9));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 8));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 7));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 6));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 5));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 4));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 3));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 2));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 1));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.WARRIOR.get(), 0));
+
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 9));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 8));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 7));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 6));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 5));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 4));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 3));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 2));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 1));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.APPRENTICE.get(), 0));
+
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 9));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 8));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 7));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 6));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 5));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 4));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 3));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 2));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 1));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.SAILOR.get(), 0));
+
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 9));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 8));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 7));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 6));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 5));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 4));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 3));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 2));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 1));
+                        pOutput.accept(BeyonderPotion.createPotion(BeyonderClassInit.MONSTER.get(), 0));
+                    })).build()
+    );
 
 
     public static final RegistryObject<CreativeModeTab> ABILITIES_TAB = CREATIVE_MODE_TABS.register("abilities_tab",

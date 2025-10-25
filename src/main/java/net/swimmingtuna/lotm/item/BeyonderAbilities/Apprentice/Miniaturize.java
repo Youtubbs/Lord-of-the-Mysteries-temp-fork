@@ -58,6 +58,7 @@ public class Miniaturize extends SimpleAbilityItem {
         BLOCKED_BLOCKS.add(Blocks.BEDROCK);
         BLOCKED_BLOCKS.add(BlockInit.VOID_BLOCK.get());
         BLOCKED_BLOCKS.add(BlockInit.REAL_VOID_BLOCK.get());
+        BLOCKED_BLOCKS.add(BlockInit.CONDENSATION_CHAMBER.get());
     }
 
     public Miniaturize(Properties properties) {

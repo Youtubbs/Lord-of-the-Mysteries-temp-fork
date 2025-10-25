@@ -9,6 +9,7 @@ import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.*;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 public class BeyonderClassInit {
@@ -37,6 +38,11 @@ public class BeyonderClassInit {
     public static final RegistryObject<ArbiterClass> ARBITER = BEYONDER_CLASS.register("arbiter", ArbiterClass::new);
     public static final RegistryObject<PrisonerClass> PRISONER = BEYONDER_CLASS.register("prisoner", PrisonerClass::new);
     public static final RegistryObject<CriminalClass> CRIMINAL = BEYONDER_CLASS.register("criminal", CriminalClass::new);
+
+    public static Optional<BeyonderClass> getBeyonderClassByName(String name) {
+        ResourceLocation id = new ResourceLocation(LOTM.MOD_ID, name.toLowerCase());
+        return Optional.ofNullable(getRegistry().getValue(id));
+    }
 
     public static IForgeRegistry<BeyonderClass> getRegistry() {
         return SUPPLIER.get();

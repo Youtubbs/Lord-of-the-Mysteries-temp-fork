@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.gui.PotionCauldronMenu;
 
 public class PotionCauldronScreen extends AbstractContainerScreen<PotionCauldronMenu> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(LOTM.MOD_ID, "textures/gui/potion_cauldron_station.png");

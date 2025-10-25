@@ -1,0 +1,21 @@
+{
+  "type": "lotm:condensation_chamber",
+  "ingredients": [
+    {
+      "item": "lotm:goat_beard_strand"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "output": {
+    "item": "lotm:goat_beard_hydrosol"
+  },
+  "liquid_output": {
+    "item": "minecraft:bucket"
+  },
+  "duration": 300
+}

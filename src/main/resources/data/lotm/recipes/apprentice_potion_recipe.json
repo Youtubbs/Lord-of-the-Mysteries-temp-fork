@@ -1,0 +1,20 @@
+{
+  "type": "lotm:potion_cauldron",
+  "pathway": "apprentice",
+  "sequence": 9,
+
+  "flask": {
+    "item": "lotm:ancient_well_water"
+  },
+
+  "main": [
+    { "item": "lotm:gem_devouring_worm" },
+    { "item": "lotm:illusion_crystal" }
+  ],
+
+  "supplementary": [
+    { "item": "minecraft:wither_rose" },
+    { "item": "lotm:spirit_world_soil" },
+    { "item": "lotm:goat_beard_hydrosol" }
+  ]
+}

@@ -11,15 +11,14 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.blocks.*;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightBE;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightBlock;
-import net.swimmingtuna.lotm.blocks.MonsterDomainBlock;
-import net.swimmingtuna.lotm.blocks.PotionCauldron;
-import net.swimmingtuna.lotm.blocks.RealVoidBlock;
-import net.swimmingtuna.lotm.blocks.VoidGlass;
 import net.swimmingtuna.lotm.blocks.glass_pane.LOTMGlassPane;
 import net.swimmingtuna.lotm.blocks.glass_pane.LOTMStainedGlassPane;
 import net.swimmingtuna.lotm.blocks.spectator_blocks.*;
+import net.swimmingtuna.lotm.blocks.stations.condensation_chamber.block.CondensationChamberBlock;
+import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.block.PotionCauldron;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -27,6 +26,11 @@ import java.util.function.Supplier;
 public class BlockInit {
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, LOTM.MOD_ID);
+
+    public static final RegistryObject<Block> WELL_SAND = registerBlock("well_sand",
+            () -> new WellSand(BlockBehaviour.Properties.copy(Blocks.SAND)));
+    public static final RegistryObject<Block> ILLUSION_CRYSTAL_ORE = registerBlock("illusion_crystal_ore",
+            () -> new IllusionCrystalOre(BlockBehaviour.Properties.of().strength(3f, 3f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
 
     public static final RegistryObject<Block> VISIONARY_BARRIER_BLOCK = registerBlock("visionary_barrier_block",
             () -> new VisionaryBB(BlockBehaviour.Properties.copy(Blocks.GLASS)
@@ -227,6 +231,9 @@ public class BlockInit {
                     .noLootTable()
                     .requiresCorrectToolForDrops()
                     .lightLevel(state -> 15)));
+
+    public static final RegistryObject<Block> CONDENSATION_CHAMBER = BLOCKS.register("condensation_chamber",
+            () -> new CondensationChamberBlock(BlockBehaviour.Properties.copy(Blocks.FURNACE).noOcclusion()));
 
     public static final RegistryObject<Block> VOID_GLASS = registerBlock("void_glass",
             VoidGlass::new);

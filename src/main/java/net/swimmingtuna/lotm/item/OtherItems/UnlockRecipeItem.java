@@ -15,8 +15,6 @@ import net.swimmingtuna.lotm.capabilities.potion_recipes_data.PotionRecipesUtil;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 
-import java.util.function.Supplier;
-
 
 public class UnlockRecipeItem extends Item {
 

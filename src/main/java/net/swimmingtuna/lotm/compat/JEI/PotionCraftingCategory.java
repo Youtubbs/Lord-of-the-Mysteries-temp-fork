@@ -11,14 +11,11 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.recipe.PotionCauldronRecipe;
 import net.swimmingtuna.lotm.init.BlockInit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.*;
 
 public class PotionCraftingCategory implements IRecipeCategory<PotionCauldronRecipe> {
     public static final ResourceLocation UID = new ResourceLocation(LOTM.MOD_ID, "potion_crafting");

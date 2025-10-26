@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,13 +23,10 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
+import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.gui.PotionCauldronMenu;
 import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.recipe.PotionCauldronRecipe;
 import net.swimmingtuna.lotm.capabilities.potion_recipes_data.PotionRecipesUtil;
-import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.BlockEntityInit;
-import net.swimmingtuna.lotm.init.ItemInit;
-import net.swimmingtuna.lotm.item.BeyonderPotions.BeyonderPotion;
-import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.gui.PotionCauldronMenu;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,7 +39,7 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
     private static final int INPUT_SLOT_2 = 2;
     private static final int INPUT_SLOT_3 = 3;
     private static final int INPUT_SLOT_4 = 4;
-    private static final int FLAKS_SLOT = 5;
+    private static final int FLASK_SLOT = 5;
     private static final int OUTPUT_SLOT = 6;
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
     protected final ContainerData data;
@@ -130,6 +126,9 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
         if(hasRecipe()){
             craftItem();
         }
+        //if (level1.getGameTime() % 50 == 0) {
+            //debugPrintRecipes();
+        //}
 
         boolean hasItems = false;
         for (int i = INPUT_SLOT_0; i <= OUTPUT_SLOT; i++) {
@@ -145,6 +144,28 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
         if (hasItems) {
             spawnAshParticles(level, pos);
         }
+    }
+
+    public void debugPrintRecipes() {
+        if (level == null || level.isClientSide()) return;
+
+        var recipeManager = level.getRecipeManager();
+        var allRecipes = recipeManager.getAllRecipesFor(PotionCauldronRecipe.Type.INSTANCE);
+
+        System.out.println("=== POTION CAULDRON RECIPES DEBUG ===");
+        System.out.println("Total recipes found: " + allRecipes.size());
+
+        for (PotionCauldronRecipe recipe : allRecipes) {
+            System.out.println("\n--- Recipe ---");
+            System.out.println("ID: " + recipe.getId());
+            //System.out.println("Pathway: " + recipe.getPathway());
+            //System.out.println("Sequence: " + recipe.getSequence());
+            System.out.println("Flask: " + recipe.getFlask());
+            System.out.println("Main ingredients: " + recipe.getMainIngredients().size());
+            System.out.println("Supplementary ingredients: " + recipe.getSupplementaryIngredients().size());
+            System.out.println("Result: " + recipe.getResultItem(null));
+        }
+        System.out.println("=== END RECIPES DEBUG ===\n");
     }
 
     private void spawnAshParticles(Level level, BlockPos pos) {
@@ -183,7 +204,7 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
         itemHandler.extractItem(INPUT_SLOT_2, 1, false);
         itemHandler.extractItem(INPUT_SLOT_3, 1, false);
         itemHandler.extractItem(INPUT_SLOT_4, 1, false);
-        itemHandler.extractItem(FLAKS_SLOT, 1, false);
+        itemHandler.extractItem(FLASK_SLOT, 1, false);
 
         itemHandler.setStackInSlot(OUTPUT_SLOT, result);
     }

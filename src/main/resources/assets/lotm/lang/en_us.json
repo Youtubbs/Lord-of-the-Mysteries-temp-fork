@@ -596,10 +596,15 @@
   "block.lotm.illusion_crystal_ore": "Illusion Crystal Ore",
   "item.lotm.ancient_well_water": "Ancient Well Water",
   "item.lotm.spirit_world_soil": "Spirit World Contaminated Soil",
+  "item.lotm.string_grass_powder": "String Grass Powder",
+  "item.lotm.hornbeam_essentials_oil": "Hornbeam Essentials Oil",
+  "item.lotm.red_chestnut_flower": "Red Chestnut Flower",
   "item.lotm.pure_water": "Pure Water",
   "item.lotm.gem_devouring_worm_spawn_egg": "Gem Devouring Worm Spawn Egg",
   "item.lotm.shadowless_demonic_wolf_spawn_egg": "Shadowless Demonic Wolf Spawn Egg",
   "item.lotm.asmann_spawn_egg": "Asmann Spawn Egg",
 
-  "creativetab.mobs_tab": "LOTM Mobs"
+  "creativetab.mobs_tab": "LOTM Mobs",
+  "creativetab.potion_tab": "LOTM Potions"
+
 }

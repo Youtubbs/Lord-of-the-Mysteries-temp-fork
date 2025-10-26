@@ -1,7 +1,6 @@
 package net.swimmingtuna.lotm.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -10,10 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.swimmingtuna.lotm.LOTM;
-import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.util.ClientData.ClientAngerData;
 import net.swimmingtuna.lotm.util.ClientData.ClientSequenceData;
-import net.swimmingtuna.lotm.util.ClientData.ClientWormOfStarData;
 
 public class AngerOverlay implements IGuiOverlay {
     public static final AngerOverlay INSTANCE = new AngerOverlay();

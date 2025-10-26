@@ -26,10 +26,6 @@ import net.swimmingtuna.lotm.item.OtherItems.*;
 import net.swimmingtuna.lotm.item.SealedArtifacts.*;
 import net.swimmingtuna.lotm.util.ModArmorMaterials;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Supplier;
-
 public class ItemInit {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, LOTM.MOD_ID);
     static {

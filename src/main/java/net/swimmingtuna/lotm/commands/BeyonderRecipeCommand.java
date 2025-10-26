@@ -344,8 +344,11 @@ public class BeyonderRecipeCommand {
 
     private static int clearAllRecipes(CommandContext<CommandSourceStack> context) {
         try {
-            Path gameDir = Paths.get(".");
-            Path recipesDir = gameDir.resolve("data/lotm/recipes");
+            ServerLevel level = context.getSource().getLevel();
+
+            // Get the correct datapack directory
+            Path worldDir = level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR);
+            Path recipesDir = worldDir.resolve("lotm_custom_recipes/data/lotm/recipes");
 
             if (Files.exists(recipesDir)) {
                 Files.walk(recipesDir)
@@ -354,12 +357,21 @@ public class BeyonderRecipeCommand {
                         .forEach(path -> {
                             try {
                                 Files.delete(path);
-                            } catch (IOException ignored) {
+                                context.getSource().sendSuccess(() ->
+                                        Component.literal("Deleted: " + path.getFileName())
+                                                .withStyle(ChatFormatting.GRAY), false);
+                            } catch (IOException e) {
+                                context.getSource().sendFailure(
+                                        Component.literal("Failed to delete: " + path.getFileName())
+                                                .withStyle(ChatFormatting.RED));
                             }
                         });
 
                 context.getSource().sendSuccess(() -> Component.literal("Successfully cleared all recipe files")
                         .withStyle(ChatFormatting.GREEN), true);
+
+                context.getSource().sendSuccess(() -> Component.literal("Use /reload to apply changes")
+                        .withStyle(ChatFormatting.YELLOW), false);
             } else {
                 context.getSource().sendSuccess(() -> Component.literal("No recipes directory found")
                         .withStyle(ChatFormatting.YELLOW), false);
@@ -368,7 +380,8 @@ public class BeyonderRecipeCommand {
             return 1;
 
         } catch (Exception e) {
-            context.getSource().sendFailure(Component.literal("Error clearing recipes: " + e.getMessage()).withStyle(ChatFormatting.RED));
+            context.getSource().sendFailure(Component.literal("Error clearing recipes: " + e.getMessage())
+                    .withStyle(ChatFormatting.RED));
             return 0;
         }
     }

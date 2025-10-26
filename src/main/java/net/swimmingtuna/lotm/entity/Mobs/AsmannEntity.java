@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -549,8 +550,8 @@ public class AsmannEntity extends LOTMob implements GeoEntity {
         if (level.getLevel().dimension() != Level.OVERWORLD) {
             return false;
         }
-
-        if (level.getRawBrightness(pos, 0) > 8) {
+        int blockLight = level.getBrightness(LightLayer.BLOCK, pos);
+        if (blockLight > 7) {
             return false;
         }
 
@@ -558,6 +559,7 @@ public class AsmannEntity extends LOTMob implements GeoEntity {
         if (!blockBelow.isValidSpawn(level, pos.below(), entityType)) {
             return false;
         }
+
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
     }
 }

@@ -1183,13 +1183,13 @@ public class ModEvents {
                         if (newPos != null) {
                             entity.teleportTo(newPos.getX() + 0.5, newPos.getY(), newPos.getZ() + 0.5);
                         } else {
-                            entity.discard();
+                            event.setCanceled(true);
                         }
                     }
                 }
             }
             if (entity instanceof AsmannEntity && !event.isCanceled()) {
-                LOTM.LOGGER.info("SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
+                //LOTM.LOGGER.info("SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
             }
             DreamWeaving.vexRemover(event);
             PlayerMobSequenceData.onEntityJoinLevel(event);

@@ -1963,61 +1963,61 @@ public class BeyonderUtil {
 
     public static void registerAllRecipes(CommandContext<CommandSourceStack> server) {
         // Monster Potions
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_9_potion ingredients 2 mowziesmobs:sol_visage legendary_monsters:nature_crystal minecraft:gunpowder alexscaves:charred_remnant bosses_of_mass_destruction:soul_star");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_8_potion ingredients 2 legendary_monsters:crystal_of_sandstorm legendary_monsters:frozen_rune alexscaves:sweet_tooth minecraft:netherite_scrap mutantmonsters:mutant_skeleton_skull");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_7_potion ingredients 2 alexscaves:pure_darkness legendary_monsters:anchor_handle arphex:giant_spinneret macabre:mortis_essence faded_conquest_2:key_of_death");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_6_potion ingredients 2 illageandspillage:spellbound_book awakened_bosses:herobrine_nugget minecraft:nether_star bosses_of_mass_destruction:void_thorn illageandspillage:bag_of_horrors");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_5_potion ingredients 2 soulsweapons:chaos_crown cataclysm:monstrous_horn cataclysm:gauntlet_of_guard arphex:crusher_claw soulsweapons:darkin_blade");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_4_potion ingredients 2 macabre:gargamaw_heart cataclysm:ignitium_ingot legendary_monsters:air_rune alexscaves:immortal_embryo cataclysm:remnant_skull");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_3_potion ingredients 1 terramity:pocket_universe cataclysm:cursium_ingot arphex:void_geode");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_2_potion ingredients 1 terramity:music_sheet_of_the_legendary_super_sniffer soulsweapons:lord_soul_night_prowler minecraft:iron_ingot");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:monster_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:netherite_block");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 9 minecraft:glass_bottle 2 mowziesmobs:sol_visage legendary_monsters:nature_crystal minecraft:gunpowder alexscaves:charred_remnant bosses_of_mass_destruction:soul_star");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 8 minecraft:glass_bottle 2 legendary_monsters:crystal_of_sandstorm legendary_monsters:frozen_rune alexscaves:sweet_tooth minecraft:netherite_scrap mutantmonsters:mutant_skeleton_skull");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 7 minecraft:glass_bottle 2 alexscaves:pure_darkness legendary_monsters:anchor_handle arphex:giant_spinneret macabre:mortis_essence faded_conquest_2:key_of_death");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 6 minecraft:glass_bottle 2 illageandspillage:spellbound_book awakened_bosses:herobrine_nugget minecraft:nether_star bosses_of_mass_destruction:void_thorn illageandspillage:bag_of_horrors");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 5 minecraft:glass_bottle 2 soulsweapons:chaos_crown cataclysm:monstrous_horn cataclysm:gauntlet_of_guard arphex:crusher_claw soulsweapons:darkin_blade");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 4 minecraft:glass_bottle 2 macabre:gargamaw_heart cataclysm:ignitium_ingot legendary_monsters:air_rune alexscaves:immortal_embryo cataclysm:remnant_skull");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 3 minecraft:glass_bottle 1 terramity:pocket_universe cataclysm:cursium_ingot arphex:void_geode");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 2 minecraft:glass_bottle 1 terramity:music_sheet_of_the_legendary_super_sniffer soulsweapons:lord_soul_night_prowler minecraft:iron_ingot");
+        executeRecipeCommand(server, "/beyonderrecipe add monster 1 minecraft:glass_bottle 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:netherite_block");
 
         // Sailor Potions
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_9_potion ingredients 2 cataclysm:kobolediator_skull mowziesmobs:sol_visage aquamirae:fin arphex:roach_nymph arphex:fly_appendage");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_8_potion ingredients 2 faded_conquest_2:summon_blocknight alexsmobs:warped_muscle alexscaves:sweet_tooth minecraft:prismarine_shard mutantmonsters:endersoul_hand");
-        //executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_8_potion ingredients 2 faded_conquest_2:summon_blocknight alexscaves:heavy_bone alexscaves:sweet_tooth minecraft:prismarine_shard mutantmonsters:endersoul_hand");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_7_potion ingredients 2 eeeabsmobs:heart_of_pagan mowziesmobs:ice_crystal aquamirae:abyssal_amethyst arphex:abyssal_shard faded_conquest_2:keyof_pestilence");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_6_potion ingredients 2 legendary_monsters:chorus_crystal illageandspillage:spellbound_book arphex:oversized_stinger illageandspillage:totem_of_banishment bosses_of_mass_destruction:void_thorn");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_5_potion ingredients 2 soulsweapons:lord_soul_rose aquamirae:frozen_key soulsweapons:darkin_blade arphex:void_geode_shard cataclysm:monstrous_horn");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_4_potion ingredients 2 macabre:morphegor_heart alexscaves:tectonic_shard cataclysm:abyssal_egg alexscaves:immortal_embryo sleepy_hollows:lootbag");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_3_potion ingredients 1 born_in_chaos_v1:soulbane arphex:void_geode cataclysm:essence_of_the_storm");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_2_potion ingredients 1 terramity:music_sheet_of_the_legendary_super_sniffer soulsweapons:lord_soul_day_stalker minecraft:lightning_rod");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:sailor_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:diamond_block");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 9 minecraft:glass_bottle 2 cataclysm:kobolediator_skull mowziesmobs:sol_visage aquamirae:fin arphex:roach_nymph arphex:fly_appendage");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 8 minecraft:glass_bottle 2 faded_conquest_2:summon_blocknight alexsmobs:warped_muscle alexscaves:sweet_tooth minecraft:prismarine_shard mutantmonsters:endersoul_hand");
+        //executeRecipeCommand(server, "/beyonderrecipe add sailor 8 minecraft:glass_bottle 2 faded_conquest_2:summon_blocknight alexscaves:heavy_bone alexscaves:sweet_tooth minecraft:prismarine_shard mutantmonsters:endersoul_hand");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 7 minecraft:glass_bottle 2 eeeabsmobs:heart_of_pagan mowziesmobs:ice_crystal aquamirae:abyssal_amethyst arphex:abyssal_shard faded_conquest_2:keyof_pestilence");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 6 minecraft:glass_bottle 2 legendary_monsters:chorus_crystal illageandspillage:spellbound_book arphex:oversized_stinger illageandspillage:totem_of_banishment bosses_of_mass_destruction:void_thorn");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 5 minecraft:glass_bottle 2 soulsweapons:lord_soul_rose aquamirae:frozen_key soulsweapons:darkin_blade arphex:void_geode_shard cataclysm:monstrous_horn");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 4 minecraft:glass_bottle 2 macabre:morphegor_heart alexscaves:tectonic_shard cataclysm:abyssal_egg alexscaves:immortal_embryo sleepy_hollows:lootbag");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 3 minecraft:glass_bottle 1 born_in_chaos_v1:soulbane arphex:void_geode cataclysm:essence_of_the_storm");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 2 minecraft:glass_bottle 1 terramity:music_sheet_of_the_legendary_super_sniffer soulsweapons:lord_soul_day_stalker minecraft:lightning_rod");
+        executeRecipeCommand(server, "/beyonderrecipe add sailor 1 minecraft:glass_bottle 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:diamond_block");
 
         // Spectator Potions
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_9_potion ingredients 2 cataclysm:kobolediator_skull legendary_monsters:dinosaur_bone born_in_chaos_v1:nightmare_claw macabre:eye arphex:venomous_appendage");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_8_potion ingredients 2 faded_conquest_2:stormclasher_katana alexscaves:heavy_bone born_in_chaos_v1:seedof_chaos born_in_chaos_v1:spider_mandible mutantmonsters:endersoul_hand");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_7_potion ingredients 2 legendary_monsters:anchor_handle animatedmobsmod:ender_spectre bosses_of_mass_destruction:ancient_anima arphex:mangled_spider_flesh legendary_monsters:withered_bone");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_6_potion ingredients 2 awakened_bosses:herobrine_nugget faded_conquest_2:war_claymore born_in_chaos_v1:lifestealer_bone minecraft:nether_star legendary_monsters:lava_eaters_skin");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_5_potion ingredients 2 soulsweapons:essence_of_eventide macabre:rootofinfestation aquamirae:frozen_key arphex:crusher_claw arphex:void_geode_shard");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_4_potion ingredients 2 macabre:gomoria_heart cataclysm:ignitium_ingot arphex:entropy_matrix_shard eeeabsmobs:guardian_core cataclysm:remnant_skull");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_3_potion ingredients 1 soulsweapons:essence_of_luminescence arphex:fire_opal cataclysm:cursium_ingot");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_2_potion ingredients 1 terramity:fortunes_favor soulsweapons:lord_soul_night_prowler minecraft:spyglass");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:spectator_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:emerald_block");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 9 minecraft:glass_bottle 2 cataclysm:kobolediator_skull legendary_monsters:dinosaur_bone born_in_chaos_v1:nightmare_claw macabre:eye arphex:venomous_appendage");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 8 minecraft:glass_bottle 2 faded_conquest_2:stormclasher_katana alexscaves:heavy_bone born_in_chaos_v1:seedof_chaos born_in_chaos_v1:spider_mandible mutantmonsters:endersoul_hand");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 7 minecraft:glass_bottle 2 legendary_monsters:anchor_handle animatedmobsmod:ender_spectre bosses_of_mass_destruction:ancient_anima arphex:mangled_spider_flesh legendary_monsters:withered_bone");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 6 minecraft:glass_bottle 2 awakened_bosses:herobrine_nugget faded_conquest_2:war_claymore born_in_chaos_v1:lifestealer_bone minecraft:nether_star legendary_monsters:lava_eaters_skin");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 5 minecraft:glass_bottle 2 soulsweapons:essence_of_eventide macabre:rootofinfestation aquamirae:frozen_key arphex:crusher_claw arphex:void_geode_shard");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 4 minecraft:glass_bottle 2 macabre:gomoria_heart cataclysm:ignitium_ingot arphex:entropy_matrix_shard eeeabsmobs:guardian_core cataclysm:remnant_skull");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 3 minecraft:glass_bottle 1 soulsweapons:essence_of_luminescence arphex:fire_opal cataclysm:cursium_ingot");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 2 minecraft:glass_bottle 1 terramity:fortunes_favor soulsweapons:lord_soul_night_prowler minecraft:spyglass");
+        executeRecipeCommand(server, "/beyonderrecipe add spectator 1 minecraft:glass_bottle 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:emerald_block");
 
         // Warrior Potions
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_9_potion ingredients 2 mowziesmobs:sol_visage zoniex:deathly_onyx mowziesmobs:wrought_axe macabre:rattails born_in_chaos_v1:fangofthe_hound_leader");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_8_potion ingredients 2 aether:silver_dungeon_key alexscaves:heavy_bone terramity:spiteful_soul mutantmonsters:hulk_hammer macabre:blindbaloon_item");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_7_potion ingredients 2 aether:gold_dungeon_key bosses_of_mass_destruction:blazing_eye macabre:mortis_essence arphex:scarab_seal bosses_of_mass_destruction:obsidian_heart");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_6_potion ingredients 2 awakened_bosses:herobrine_nugget faded_conquest_2:war_claymore legendary_monsters:lava_eaters_skin born_in_chaos_v1:soul_cutlass illageandspillage:totem_of_banishment");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_5_potion ingredients 2 cataclysm:witherite_ingot macabre:rootofinfestation deeperdarker:soul_crystal arphex:time_prism_shard arphex:mantis_machete");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_4_potion ingredients 2 alexscaves:tectonic_shard macabre:valamon_heart arphex:entropy_matrix_shard arphex:fire_opal_shard terramity:music_sheet_of_the_gnome_king");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_3_potion ingredients 1 terramity:perish_staff arphex:fire_opal cataclysm:essence_of_the_storm");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_2_potion ingredients 1 terramity:fortunes_favor soulsweapons:lord_soul_day_night_prowler minecraft:clock");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:warrior_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:gold_block");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 9 minecraft:glass_bottle 2 mowziesmobs:sol_visage zoniex:deathly_onyx mowziesmobs:wrought_axe macabre:rattails born_in_chaos_v1:fangofthe_hound_leader");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 8 minecraft:glass_bottle 2 aether:silver_dungeon_key alexscaves:heavy_bone terramity:spiteful_soul mutantmonsters:hulk_hammer macabre:blindbaloon_item");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 7 minecraft:glass_bottle 2 aether:gold_dungeon_key bosses_of_mass_destruction:blazing_eye macabre:mortis_essence arphex:scarab_seal bosses_of_mass_destruction:obsidian_heart");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 6 minecraft:glass_bottle 2 awakened_bosses:herobrine_nugget faded_conquest_2:war_claymore legendary_monsters:lava_eaters_skin born_in_chaos_v1:soul_cutlass illageandspillage:totem_of_banishment");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 5 minecraft:glass_bottle 2 cataclysm:witherite_ingot macabre:rootofinfestation deeperdarker:soul_crystal arphex:time_prism_shard arphex:mantis_machete");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 4 minecraft:glass_bottle 2 alexscaves:tectonic_shard macabre:valamon_heart arphex:entropy_matrix_shard arphex:fire_opal_shard terramity:music_sheet_of_the_gnome_king");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 3 minecraft:glass_bottle 1 terramity:perish_staff arphex:fire_opal cataclysm:essence_of_the_storm");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 2 minecraft:glass_bottle 1 terramity:fortunes_favor soulsweapons:lord_soul_day_night_prowler minecraft:clock");
+        executeRecipeCommand(server, "/beyonderrecipe add warrior 1 minecraft:glass_bottle 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:gold_block");
 
         // Apprentice Potions
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_9_potion ingredients 2 legendary_monsters:warped_mushroom_cap_part born_in_chaos_v1:sea_terror_stomach lotm:gem_devouring_worm macabre:drenched_door minecraft:ender_eye");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_8_potion ingredients 2 legendary_monsters:large_shulker_shell aether:silver_dungeon_key born_in_chaos_v1:spider_mandible terramity:conjuror_helmet mutantmonsters:endersoul_hand");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_7_potion ingredients 2 bosses_of_mass_destruction:blazing_eye mowziesmobs:ice_crystal bosses_of_mass_destruction:ancient_anima arphex:spider_supplement bosses_of_mass_destruction:obsidian_heart");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_6_potion ingredients 2 legendary_monsters:chorus_crystal illageandspillage:spellbound_book bosses_of_mass_destruction:void_thorn born_in_chaos_v1:soul_cutlass illageandspillage:bag_of_horrors");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_5_potion ingredients 2 legendary_monsters:corrupted_soul macabre:rootofinfestation deeperdarker:soul_crystal arphex:time_prism_shard arphex:mantis_machete");
-        //executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_4_potion ingredients 2 cataclysm:ignitium_ingot macabre:baal_heart sleepy_hollows:lootbag alexscaves:immortal_embryo terramity:music_sheet_of_the_gnome_king");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_4_potion ingredients 2 cataclysm:ignitium_ingot macabre:baal_heart sleepy_hollows:lootbag alexsmobs:void_worm_eye terramity:music_sheet_of_the_gnome_king");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_3_potion ingredients 1 terramity:perish_staff arphex:void_geode cataclysm:cursium_ingot");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_2_potion ingredients 1 terramity:fortunes_favor soulsweapons:lord_soul_night_prowler minecraft:warped_door");
-        executeRecipeCommand(server, "/beyonderrecipe add lotm:apprentice_1_potion ingredients 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:iron_block");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 9 minecraft:glass_bottle 2 legendary_monsters:warped_mushroom_cap_part born_in_chaos_v1:sea_terror_stomach lotm:gem_devouring_worm macabre:drenched_door minecraft:ender_eye");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 8 minecraft:glass_bottle 2 legendary_monsters:large_shulker_shell aether:silver_dungeon_key born_in_chaos_v1:spider_mandible terramity:conjuror_helmet mutantmonsters:endersoul_hand");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 7 minecraft:glass_bottle 2 bosses_of_mass_destruction:blazing_eye mowziesmobs:ice_crystal bosses_of_mass_destruction:ancient_anima arphex:spider_supplement bosses_of_mass_destruction:obsidian_heart");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 6 minecraft:glass_bottle 2 legendary_monsters:chorus_crystal illageandspillage:spellbound_book bosses_of_mass_destruction:void_thorn born_in_chaos_v1:soul_cutlass illageandspillage:bag_of_horrors");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 5 minecraft:glass_bottle 2 legendary_monsters:corrupted_soul macabre:rootofinfestation deeperdarker:soul_crystal arphex:time_prism_shard arphex:mantis_machete");
+        //executeRecipeCommand(server, "/beyonderrecipe add apprentice 4 minecraft:glass_bottle 2 cataclysm:ignitium_ingot macabre:baal_heart sleepy_hollows:lootbag alexscaves:immortal_embryo terramity:music_sheet_of_the_gnome_king");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 4 minecraft:glass_bottle 2 cataclysm:ignitium_ingot macabre:baal_heart sleepy_hollows:lootbag alexsmobs:void_worm_eye terramity:music_sheet_of_the_gnome_king");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 3 minecraft:glass_bottle 1 terramity:perish_staff arphex:void_geode cataclysm:cursium_ingot");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 2 minecraft:glass_bottle 1 terramity:fortunes_favor soulsweapons:lord_soul_night_prowler minecraft:warped_door");
+        executeRecipeCommand(server, "/beyonderrecipe add apprentice 1 minecraft:glass_bottle 1 terramity:music_sheet_of_the_omnipotent_ultra_sniffer minecraft:iron_block");
     }
 
     public static void registerAbilities(Player player, MinecraftServer server) {

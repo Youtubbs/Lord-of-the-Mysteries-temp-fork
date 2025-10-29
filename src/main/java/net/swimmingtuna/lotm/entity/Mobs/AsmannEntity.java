@@ -441,11 +441,10 @@ public class AsmannEntity extends LOTMob implements GeoEntity {
         return 9.0D;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     protected void dropCustomDeathLoot(@NotNull DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
-        //this.spawnAtLocation(ItemInit.SHADOWLESS_DEMONIC_WOLF_HEART.get());
+        this.spawnAtLocation(ItemInit.ASMANN_BRAIN.get());
     }
 
     @Override

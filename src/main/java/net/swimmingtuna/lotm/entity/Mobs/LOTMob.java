@@ -31,6 +31,8 @@ public abstract class LOTMob extends PathfinderMob {
     protected static final EntityDataAccessor<Integer> SPIRITUALITY_REGEN = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> MAXSPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> GO_TO_TARGET = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Float> FLY_SPEED = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.FLOAT);
+    protected static final EntityDataAccessor<Integer> DISTANCE_FROM_TARGET = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
 
     protected LOTMob(EntityType<? extends PathfinderMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -48,6 +50,8 @@ public abstract class LOTMob extends PathfinderMob {
         this.entityData.define(SPIRITUALITY_REGEN, 0);
         this.entityData.define(MAXSPIRITUALITY, 100);
         this.entityData.define(GO_TO_TARGET, true);
+        this.entityData.define(FLY_SPEED, 0.1F);
+        this.entityData.define(DISTANCE_FROM_TARGET, 10);
     }
 
     @Override
@@ -56,18 +60,33 @@ public abstract class LOTMob extends PathfinderMob {
         compound.putInt("Sequence", this.getCurrentSequence());
         compound.putString("Pathway", this.entityData.get(PATHWAY));
         compound.putInt("MentalStrength", this.getMentalStrength());
-        compound.putBoolean("Flying", this.isFlying());
+        compound.putBoolean("Flying", this.getIsFlying());
         compound.putBoolean("GoToTarget", this.goToTarget());
         compound.putBoolean("RegenSpirituality", this.shouldRegenSpirituality());
         compound.putInt("Spirituality", this.getSpirituality());
         compound.putInt("SpiritualityRegen", this.getSpiritualityRegen());
         compound.putInt("MaxSpirituality", this.getMaxSpirituality());
+        compound.putFloat("FlySpeed", this.getFlySpeed());
+        compound.putInt("DistanceFromTarget", this.getIdealDistanceFromTarget());
     }
 
     @Override
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()) {
+            if (this.getIsFlying()) {
+                this.fallDistance = 0.0F;
+                LivingEntity target = this.getTarget();
+                if (target != null) {
+                    handleFlyingWithTarget(target);
+                } else {
+                    if (this.getDeltaMovement().y < 0) {
+                        this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 0.5, 1.0));
+                        this.hurtMarked = true;
+                    }
+                }
+            }
+
             if (this.tickCount % 20 == 0) {
                 BeyonderClass pathway = BeyonderUtil.getPathway(this);
                 if (pathway != null) {
@@ -79,12 +98,57 @@ public abstract class LOTMob extends PathfinderMob {
                     }
                 }
             }
+
             if (this.goToTarget()) {
                 if (this.getTarget() != null) {
-
                 }
             }
         }
+    }
+
+    public void handleFlyingWithTarget(LivingEntity target) {
+        this.getNavigation().stop();
+        double idealDistance = this.getIdealDistanceFromTarget();
+        double currentDistance = this.distanceTo(target);
+
+        double deltaX = this.getX() - target.getX();
+        double deltaY = this.getY() - target.getY();
+        double deltaZ = this.getZ() - target.getZ();
+        double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+        if (distance > 0.1) {
+            deltaX /= distance;
+            deltaY /= distance;
+            deltaZ /= distance;
+            double targetX = target.getX() + deltaX * idealDistance;
+            double targetY = target.getY() + deltaY * idealDistance + 3.0;
+            double targetZ = target.getZ() + deltaZ * idealDistance;
+            double moveStrength = this.getFlySpeed();
+            if (Math.abs(currentDistance - idealDistance) > 1.0) {
+                double moveX = (targetX - this.getX()) * moveStrength;
+                double moveY = (targetY - this.getY()) * moveStrength;
+                double moveZ = (targetZ - this.getZ()) * moveStrength;
+                this.setDeltaMovement(this.getDeltaMovement().add(moveX, moveY, moveZ));
+                this.hurtMarked = true;
+            }
+        }
+        if (distance >= 10) {
+            forceLookAtEntity(target);
+        }
+    }
+
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, @NotNull net.minecraft.world.level.block.state.BlockState state, @NotNull net.minecraft.core.BlockPos pos) {
+        if (!this.getIsFlying()) {
+            super.checkFallDamage(y, onGround, state, pos);
+        }
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, @NotNull net.minecraft.world.damagesource.DamageSource source) {
+        if (this.getIsFlying()) {
+            return false;
+        }
+        return super.causeFallDamage(fallDistance, multiplier, source);
     }
 
     @Override
@@ -94,11 +158,13 @@ public abstract class LOTMob extends PathfinderMob {
         this.setGoToTarget(compound.getBoolean("goToTarget"));
         this.entityData.set(PATHWAY, compound.getString("Pathway"));
         this.setMentalStrength(compound.getInt("MentalStrength"));
-        this.setFlying(compound.getBoolean("Flying"));
+        this.setIsFlying(compound.getBoolean("Flying"));
         this.setShouldRegenSpirituality(compound.getBoolean("RegenSpirituality"));
         this.setSpirituality(compound.getInt("Spirituality"));
         this.setSpiritualityRegen(compound.getInt("SpiritualityRegen"));
         this.setMaxSpirituality(compound.getInt("MaxSpirituality"));
+        this.setFlySpeed(compound.getFloat("FlySpeed"));
+        this.setIdealDistanceFromTarget(compound.getInt("DistanceFromTarget"));
     }
 
     /**
@@ -203,12 +269,28 @@ public abstract class LOTMob extends PathfinderMob {
     }
 
     // Flying methods
-    public boolean isFlying() {
+    public boolean getIsFlying() {
         return this.entityData.get(FLYING);
     }
 
-    public void setFlying(boolean flying) {
+    public void setIsFlying(boolean flying) {
         this.entityData.set(FLYING, flying);
+    }
+
+    public float getFlySpeed() {
+        return this.entityData.get(FLY_SPEED);
+    }
+
+    public void setFlySpeed(float speed) {
+        this.entityData.set(FLY_SPEED, speed);
+    }
+
+    public int getIdealDistanceFromTarget() {
+        return this.entityData.get(DISTANCE_FROM_TARGET);
+    }
+
+    public void setIdealDistanceFromTarget(int distance) {
+        this.entityData.set(DISTANCE_FROM_TARGET, distance);
     }
 
     public boolean goToTarget() {

@@ -435,6 +435,8 @@ public class ItemInit {
             () -> new Item(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> SHADOWLESS_DEMONIC_WOLF_HEART = ITEMS.register("shadowless_demonic_wolf_heart",
             () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> ASMANN_BRAIN = ITEMS.register("asmann_brain",
+            () -> new Item(new Item.Properties().stacksTo(16)));
 
 
     //UTIL
@@ -654,6 +656,8 @@ public class ItemInit {
             () -> new ForgeSpawnEggItem(EntityInit.SHADOWLESS_DEMONIC_WOLF, 0x101010, 0xB0B0B0, new Item.Properties()));
     public static final RegistryObject<Item> ASMANN_SPAWN_EGG = ITEMS.register("asmann_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityInit.ASMANN, 0xF5F5F5, 0x808080, new Item.Properties()));
+    public static final RegistryObject<Item> DRAGON_SPAWN_EGG = ITEMS.register("dragon_spawn_egg",
+            () -> new ForgeSpawnEggItem(EntityInit.DRAGON, 0xB22222, 0xFF8C00, new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

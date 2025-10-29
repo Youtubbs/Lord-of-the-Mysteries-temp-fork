@@ -40,6 +40,7 @@ import net.swimmingtuna.lotm.client.ClientConfigs;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.entity.Renderers.*;
 import net.swimmingtuna.lotm.entity.Renderers.MobRenderers.AsmannRenderer;
+import net.swimmingtuna.lotm.entity.Renderers.MobRenderers.DragonRenderer;
 import net.swimmingtuna.lotm.entity.Renderers.MobRenderers.GemDevouringWormRenderer;
 import net.swimmingtuna.lotm.entity.Renderers.MobRenderers.ShadowlessDemonicWolfRenderer;
 import net.swimmingtuna.lotm.events.ClientEvents;
@@ -446,6 +447,7 @@ public class LOTM {
         public static void onClientSetup(FMLClientSetupEvent event) {
             EntityRenderers.register(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormRenderer::new);
             EntityRenderers.register(EntityInit.ASMANN.get(), AsmannRenderer::new);
+            EntityRenderers.register(EntityInit.DRAGON.get(), DragonRenderer::new);
             EntityRenderers.register(EntityInit.SHADOWLESS_DEMONIC_WOLF.get(), ShadowlessDemonicWolfRenderer::new);
             EntityRenderers.register(EntityInit.LUCK_BOTTLE_ENTITY.get(), ThrownItemRenderer::new);
             ItemBlockRenderTypes.setRenderLayer(BlockInit.VISIONARY_BARRIER_BLOCK.get(), RenderType.cutout());

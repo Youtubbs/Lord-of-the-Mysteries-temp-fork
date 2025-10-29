@@ -85,6 +85,7 @@ public class CreativeTabInit {
                         event.accept(ItemInit.GEM_DEVOURING_WORM_SPAWN_EGG.get());
                         event.accept(ItemInit.SHADOWLESS_DEMONIC_WOLF_SPAWN_EGG.get());
                         event.accept(ItemInit.ASMANN_SPAWN_EGG.get());
+                        event.accept(ItemInit.DRAGON_SPAWN_EGG.get());
                     })
                     .build());
 
@@ -343,6 +344,7 @@ public class CreativeTabInit {
                         event.accept(ItemInit.RED_CHESTNUT_FLOWER.get());
                         event.accept(ItemInit.GEM_DEVOURING_WORM.get());
                         event.accept(ItemInit.SHADOWLESS_DEMONIC_WOLF_HEART.get());
+                        event.accept(ItemInit.ASMANN_BRAIN.get());
                     })
                     .build());
 

@@ -10,10 +10,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.*;
-import net.swimmingtuna.lotm.entity.Mobs.AsmannEntity;
-import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
-import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
-import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
+import net.swimmingtuna.lotm.entity.Mobs.*;
 
 public class EntityInit {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, LOTM.MOD_ID);
@@ -202,6 +199,13 @@ public class EntityInit {
                     .sized(3.0F, 3.0F)
                     .clientTrackingRange(150)
                     .build(new ResourceLocation(LOTM.MOD_ID, "asmann").toString())
+    );
+
+    public static final RegistryObject<EntityType<DragonEntity>> DRAGON = ENTITIES.register("dragon", () ->
+            EntityType.Builder.<DragonEntity>of(DragonEntity::new, MobCategory.CREATURE)
+                    .sized(8.0F, 7.0F)
+                    .clientTrackingRange(300)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "dragon").toString())
     );
 
 

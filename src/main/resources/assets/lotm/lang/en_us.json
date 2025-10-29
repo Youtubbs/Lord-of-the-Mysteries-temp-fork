@@ -533,6 +533,8 @@
   "entity.lotm.gem_devouring_worm": "Gem Devouring Worm",
   "entity.lotm.shadowless_demonic_wolf": "Shadowless Demonic Wolf",
   "entity.lotm.asmann": "Asmann",
+  "entity.lotm.Dragon": "Dragon",
+
 
 
   "item.lotm.gem_devouring_worm": "Gem Devouring Worm",
@@ -603,6 +605,8 @@
   "item.lotm.gem_devouring_worm_spawn_egg": "Gem Devouring Worm Spawn Egg",
   "item.lotm.shadowless_demonic_wolf_spawn_egg": "Shadowless Demonic Wolf Spawn Egg",
   "item.lotm.asmann_spawn_egg": "Asmann Spawn Egg",
+  "item.lotm.dragon_spawn_egg": "Dragon Spawn Egg",
+
 
   "creativetab.mobs_tab": "LOTM Mobs",
   "creativetab.potion_tab": "LOTM Potions"

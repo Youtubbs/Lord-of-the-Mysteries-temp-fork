@@ -1,38 +1,58 @@
 package net.swimmingtuna.lotm.entity.Mobs;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.*;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-/**
- * Base class for LOTM mobs with Beyonder pathway and sequence support
- */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import static net.swimmingtuna.lotm.util.BeyonderUtil.useAvailableAbilityAsMob;
+
 public abstract class LOTMob extends PathfinderMob {
 
     protected static final EntityDataAccessor<Integer> SEQUENCE = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<String> PATHWAY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.STRING);
     protected static final EntityDataAccessor<Integer> MENTAL_STRENGTH = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
-    protected static final EntityDataAccessor<Boolean> REGEN_SPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Boolean> USE_ABILITIES = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Integer> SPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> SPIRITUALITY_REGEN = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> MAXSPIRITUALITY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> GO_TO_TARGET = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Float> FLY_SPEED = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> DISTANCE_FROM_TARGET = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> USE_CUSTOM_ABILITIES = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
+
+    // Store custom abilities as a list (will be saved/loaded via NBT)
+    private List<Item> customAbilities = new ArrayList<>();
 
     protected LOTMob(EntityType<? extends PathfinderMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -45,13 +65,14 @@ public abstract class LOTMob extends PathfinderMob {
         this.entityData.define(PATHWAY, "");
         this.entityData.define(MENTAL_STRENGTH, 10);
         this.entityData.define(FLYING, false);
-        this.entityData.define(REGEN_SPIRITUALITY, true);
+        this.entityData.define(USE_ABILITIES, false);
         this.entityData.define(SPIRITUALITY, 0);
         this.entityData.define(SPIRITUALITY_REGEN, 0);
         this.entityData.define(MAXSPIRITUALITY, 100);
         this.entityData.define(GO_TO_TARGET, true);
         this.entityData.define(FLY_SPEED, 0.1F);
         this.entityData.define(DISTANCE_FROM_TARGET, 10);
+        this.entityData.define(USE_CUSTOM_ABILITIES, false);
     }
 
     @Override
@@ -62,12 +83,56 @@ public abstract class LOTMob extends PathfinderMob {
         compound.putInt("MentalStrength", this.getMentalStrength());
         compound.putBoolean("Flying", this.getIsFlying());
         compound.putBoolean("GoToTarget", this.goToTarget());
-        compound.putBoolean("RegenSpirituality", this.shouldRegenSpirituality());
+        compound.putBoolean("UseAbilties", this.shouldUseAbilities());
         compound.putInt("Spirituality", this.getSpirituality());
         compound.putInt("SpiritualityRegen", this.getSpiritualityRegen());
         compound.putInt("MaxSpirituality", this.getMaxSpirituality());
         compound.putFloat("FlySpeed", this.getFlySpeed());
         compound.putInt("DistanceFromTarget", this.getIdealDistanceFromTarget());
+        compound.putBoolean("UseCustomAbilities", this.hasCustomAbilities());
+
+        // Save custom abilities
+        if (!customAbilities.isEmpty()) {
+            ListTag abilitiesList = new ListTag();
+            for (Item item : customAbilities) {
+                ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(item);
+                if (itemId != null) {
+                    abilitiesList.add(StringTag.valueOf(itemId.toString()));
+                }
+            }
+            compound.put("CustomAbilities", abilitiesList);
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.setSequence(compound.getInt("Sequence"));
+        this.setGoToTarget(compound.getBoolean("goToTarget"));
+        this.entityData.set(PATHWAY, compound.getString("Pathway"));
+        this.setMentalStrength(compound.getInt("MentalStrength"));
+        this.setIsFlying(compound.getBoolean("Flying"));
+        this.setShouldUseAbilities(compound.getBoolean("UseAbilities"));
+        this.setSpirituality(compound.getInt("Spirituality"));
+        this.setSpiritualityRegen(compound.getInt("SpiritualityRegen"));
+        this.setMaxSpirituality(compound.getInt("MaxSpirituality"));
+        this.setFlySpeed(compound.getFloat("FlySpeed"));
+        this.setIdealDistanceFromTarget(compound.getInt("DistanceFromTarget"));
+        this.setUseCustomAbilities(compound.getBoolean("UseCustomAbilities"));
+
+        // Load custom abilities
+        if (compound.contains("CustomAbilities")) {
+            customAbilities.clear();
+            ListTag abilitiesList = compound.getList("CustomAbilities", Tag.TAG_STRING);
+            for (int i = 0; i < abilitiesList.size(); i++) {
+                String itemId = abilitiesList.getString(i);
+                ResourceLocation resourceLocation = new ResourceLocation(itemId);
+                Item item = ForgeRegistries.ITEMS.getValue(resourceLocation);
+                if (item != null) {
+                    customAbilities.add(item);
+                }
+            }
+        }
     }
 
     @Override
@@ -95,15 +160,52 @@ public abstract class LOTMob extends PathfinderMob {
                         RandomSource random = this.getRandom();
                         double increase = ((Mth.nextDouble(random, 0.1, 1.0) * (pathway.spiritualityRegen().get(sequence) * 1.5f)) / 5) * 20.0;
                         BeyonderUtil.addSpirituality(this, (int) increase);
+                        if (this.shouldUseAbilities()) {
+                            this.selectAndUseAbility(this);
+                        }
                     }
                 }
             }
-
-            if (this.goToTarget()) {
-                if (this.getTarget() != null) {
-                }
-            }
         }
+    }
+
+    public List<Item> getAbilities() {
+        if (hasCustomAbilities() && !customAbilities.isEmpty()) {
+            return new ArrayList<>(customAbilities);
+        }
+        return BeyonderUtil.getAbilities(this);
+    }
+
+    public void setCustomAbilities(List<Item> abilities) {
+        this.customAbilities = new ArrayList<>(abilities);
+        this.setUseCustomAbilities(!abilities.isEmpty());
+    }
+
+    public void addCustomAbility(Item ability) {
+        if (!this.customAbilities.contains(ability)) {
+            this.customAbilities.add(ability);
+            this.setUseCustomAbilities(true);
+        }
+    }
+
+    public void removeCustomAbility(Item ability) {
+        this.customAbilities.remove(ability);
+        if (this.customAbilities.isEmpty()) {
+            this.setUseCustomAbilities(false);
+        }
+    }
+
+    public void clearCustomAbilities() {
+        this.customAbilities.clear();
+        this.setUseCustomAbilities(false);
+    }
+
+    public boolean hasCustomAbilities() {
+        return this.entityData.get(USE_CUSTOM_ABILITIES);
+    }
+
+    public void setUseCustomAbilities(boolean useCustom) {
+        this.entityData.set(USE_CUSTOM_ABILITIES, useCustom);
     }
 
     public void handleFlyingWithTarget(LivingEntity target) {
@@ -131,7 +233,7 @@ public abstract class LOTMob extends PathfinderMob {
                 this.hurtMarked = true;
             }
         }
-        if (distance >= 10) {
+        if (distance >= 7) {
             forceLookAtEntity(target);
         }
     }
@@ -151,45 +253,19 @@ public abstract class LOTMob extends PathfinderMob {
         return super.causeFallDamage(fallDistance, multiplier, source);
     }
 
-    @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setSequence(compound.getInt("Sequence"));
-        this.setGoToTarget(compound.getBoolean("goToTarget"));
-        this.entityData.set(PATHWAY, compound.getString("Pathway"));
-        this.setMentalStrength(compound.getInt("MentalStrength"));
-        this.setIsFlying(compound.getBoolean("Flying"));
-        this.setShouldRegenSpirituality(compound.getBoolean("RegenSpirituality"));
-        this.setSpirituality(compound.getInt("Spirituality"));
-        this.setSpiritualityRegen(compound.getInt("SpiritualityRegen"));
-        this.setMaxSpirituality(compound.getInt("MaxSpirituality"));
-        this.setFlySpeed(compound.getFloat("FlySpeed"));
-        this.setIdealDistanceFromTarget(compound.getInt("DistanceFromTarget"));
-    }
-
-    /**
-     * Gets the current sequence of this mob
-     *
-     * @return The sequence number (9 = lowest, 0 = highest)
-     */
     public int getCurrentSequence() {
         return this.entityData.get(SEQUENCE);
     }
 
-    /**
-     * Sets the sequence of this mob
-     *
-     * @param sequence The sequence number to set (9 = lowest, 0 = highest)
-     */
     public void setSequence(int sequence) {
         this.entityData.set(SEQUENCE, sequence);
     }
 
-    /**
-     * Gets the current Beyonder pathway of this mob
-     *
-     * @return The BeyonderClass, or null if no pathway is set
-     */
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
     public BeyonderClass getCurrentPathway() {
         if (BeyonderUtil.getPathwayByName(entityData.get(PATHWAY)) instanceof SpectatorClass) {
             return BeyonderClassInit.SPECTATOR.get();
@@ -301,13 +377,12 @@ public abstract class LOTMob extends PathfinderMob {
         this.entityData.set(GO_TO_TARGET, goToTarget);
     }
 
-    // Spirituality Regeneration methods
-    public boolean shouldRegenSpirituality() {
-        return this.entityData.get(REGEN_SPIRITUALITY);
+    public boolean shouldUseAbilities() {
+        return this.entityData.get(USE_ABILITIES);
     }
 
-    public void setShouldRegenSpirituality(boolean regen) {
-        this.entityData.set(REGEN_SPIRITUALITY, regen);
+    public void setShouldUseAbilities(boolean regen) {
+        this.entityData.set(USE_ABILITIES, regen);
     }
 
     // Spirituality methods
@@ -359,11 +434,126 @@ public abstract class LOTMob extends PathfinderMob {
         if (target == null || !target.isAlive()) {
             return;
         }
-        double dx = target.getX() - this.getX();
-        double dz = target.getZ() - this.getZ();
-        float desiredYaw = (float) (Mth.atan2(dz, dx) * (180F / Math.PI)) - 90F;
+        Vec3 fromPos = this.position().add(0, this.getEyeHeight(), 0);
+        Vec3 toPos = target.position().add(0, target.getEyeHeight() * 0.5, 0);
+        Vec3 lookDirection = toPos.subtract(fromPos).normalize();
+        double distance = fromPos.distanceTo(toPos);
+        if (distance < 0.01) {
+            return;
+        }
+        float desiredYaw = (float) (Math.atan2(-lookDirection.x, lookDirection.z) * (180.0 / Math.PI));
+        float desiredPitch = (float) (Math.asin(-lookDirection.y) * (180.0 / Math.PI));
+        desiredPitch = Mth.clamp(desiredPitch, -90.0f, 90.0f);
+
         this.setYRot(desiredYaw);
+        this.setXRot(desiredPitch);
         this.yBodyRot = desiredYaw;
         this.yHeadRot = desiredYaw;
+        this.yRotO = desiredYaw;
+        this.xRotO = desiredPitch;
+        this.yHeadRotO = desiredYaw;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
+        this.setPersistenceRequired();
+        return result;
+    }
+
+    public void selectAndUseAbility(Mob mob) {
+        List<Item> availableAbilities = this.getAbilities();
+        if (availableAbilities.isEmpty()) {
+            return;
+        }
+        List<WeightedAbility> weightedAbilities = new ArrayList<>();
+        int currentSpirituality = BeyonderUtil.getSpirituality(mob);
+        for (Item item : availableAbilities) {
+            if (item instanceof SimpleAbilityItem abilityItem) {
+                String cooldownKey = "abilityCooldownFor" + abilityItem.getDescription().getString();
+                int currentCooldown = mob.getPersistentData().getInt(cooldownKey);
+                if (currentCooldown == 0 && currentSpirituality >= abilityItem.getRequiredSpirituality()) {
+                    int priority = abilityItem.getPriority(mob, mob.getTarget());
+                    if (priority > 0) {
+                        weightedAbilities.add(new WeightedAbility(abilityItem, priority));
+                    }
+                }
+            }
+        }
+
+        if (weightedAbilities.isEmpty()) {
+            return;
+        }
+
+        SimpleAbilityItem selectedAbility = this.selectWeightedAbility(weightedAbilities);
+        if (selectedAbility != null) {
+            int totalPriority = 0;
+            for (WeightedAbility ability : weightedAbilities) {
+                totalPriority += ability.weight;
+            }
+
+            Level level = mob.level();
+            if (level instanceof ServerLevel) {
+                String entityName = mob.getName().getString();
+                String abilityName = selectedAbility.getDescription().getString();
+                int abilityPriority = 0;
+                for (WeightedAbility ability : weightedAbilities) {
+                    if (ability.abilityItem == selectedAbility) {
+                        abilityPriority = ability.weight;
+                        break;
+                    }
+                }
+                LOTM.LOGGER.info("{} chose ability {} with a {}/{} probability. Current spirituality is {}/{}. Used Spirituality of ability is {}", entityName, abilityName, abilityPriority, totalPriority, BeyonderUtil.getSpirituality(mob), BeyonderUtil.getMaxSpirituality(mob), selectedAbility.getSpirituality());
+            }
+            ItemStack originalMainHand = mob.getMainHandItem().copy();
+            if (!originalMainHand.isEmpty()) {
+                CompoundTag originalItemTag = new CompoundTag();
+                originalMainHand.save(originalItemTag);
+                mob.getPersistentData().put("originalMainHandItem", originalItemTag);
+            }
+            mob.setItemInHand(InteractionHand.MAIN_HAND, selectedAbility.getDefaultInstance());
+            useAvailableAbilityAsMob(mob);
+            BeyonderUtil.useSpirituality(mob, selectedAbility.getSpirituality());
+            ItemStack originalItem = mob.getPersistentData().contains("originalMainHandItem") ? ItemStack.of(mob.getPersistentData().getCompound("originalMainHandItem")) : ItemStack.EMPTY;
+            if (!originalItem.isEmpty()) {
+                mob.setItemInHand(InteractionHand.MAIN_HAND, originalItem);
+                mob.getPersistentData().remove("originalMainHandItem");
+            } else {
+                mob.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    public static class WeightedAbility {
+        final SimpleAbilityItem abilityItem;
+        final int weight;
+
+        WeightedAbility(SimpleAbilityItem abilityItem, int weight) {
+            this.abilityItem = abilityItem;
+            this.weight = weight;
+        }
+    }
+
+    public SimpleAbilityItem selectWeightedAbility(List<WeightedAbility> weightedAbilities) {
+        int totalWeight = 0;
+        for (WeightedAbility ability : weightedAbilities) {
+            totalWeight += ability.weight;
+        }
+        if (totalWeight <= 0) {
+            return null;
+        }
+
+        Random random = new Random();
+        int randomValue = random.nextInt(totalWeight);
+        int currentWeight = 0;
+
+        for (WeightedAbility ability : weightedAbilities) {
+            currentWeight += ability.weight;
+            if (randomValue < currentWeight) {
+                return ability.abilityItem;
+            }
+        }
+        return weightedAbilities.get(0).abilityItem;
     }
 }

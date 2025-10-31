@@ -2640,7 +2640,7 @@ public class BeyonderUtil {
     }
 
     public static boolean inCombat(LivingEntity living) {
-        return living.getPersistentData().getBoolean("LOTMinCombat");
+        return living.getPersistentData().getInt("LOTMinCombat") >= 1;
     }
 
     public static void createSphereOfParticlesFromCenter(ServerLevel level, Vec3 center, ParticleOptions particleOptions, int particleCount, double travelDistance, float speed) {
@@ -3469,7 +3469,7 @@ public class BeyonderUtil {
         return (random * 2 * range) - range;
     }
 
-    public static float getPositiveRandomInRange(float range) { //If I put 4, it can return 0,1,2,3,3.9999
+    public static float getPositiveRandomInRange(float range) {
         float random = (float) Math.random();
         return (range * random);
     }

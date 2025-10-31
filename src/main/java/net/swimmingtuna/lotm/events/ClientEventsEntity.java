@@ -26,6 +26,7 @@ import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.init.ParticleInit;
 import net.swimmingtuna.lotm.item.BeyonderPotions.BeyonderPotion;
+import net.swimmingtuna.lotm.networking.LargeSlashParticle;
 import net.swimmingtuna.lotm.particle.*;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.ClassModelLoader;
@@ -107,6 +108,8 @@ public class ClientEventsEntity {
         event.registerSpriteSet(ParticleInit.SPARKLE_PARTICLE.get(), SparkleParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.AQUA_FLASH_PARTICLE.get(), AquaFlashParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.DESTRUCTIVE_WATER_PARTICLE.get(), DestructiveWaterParticle.Provider::new);
+        event.registerSpriteSet(ParticleInit.SLASH_PARTICLE.get(), SlashParticle.Provider::new);
+        event.registerSpriteSet(ParticleInit.LARGE_SLASH_PARTICLE.get(), LargeSlashParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.PURPLE_FLASH_PARTICLE.get(), PurpleFlashParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.YELLOW_FLASH_PARTICLE.get(), YellowFlashParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.WHITE_FLASH_PARTICLE.get(), WhiteFlashParticle.Provider::new);

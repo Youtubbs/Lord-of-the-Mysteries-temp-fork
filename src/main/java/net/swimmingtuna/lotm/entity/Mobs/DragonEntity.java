@@ -4,6 +4,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -14,17 +16,19 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.LOTM;
-import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.entity.DragonBreathEntity;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonAttackGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonRandomFlyGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonTrackTargetGoal;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.DragonBreath;
+import net.swimmingtuna.lotm.init.ParticleInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,6 +39,10 @@ import software.bernie.geckolib.core.animatable.instance.SingletonAnimatableInst
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.core.object.PlayState;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 public class DragonEntity extends LOTMob implements GeoEntity {
 
@@ -111,26 +119,53 @@ public class DragonEntity extends LOTMob implements GeoEntity {
 
     @Override
     public float getFlySpeed() {
-        return 1.65f;
-    }
-
-    @Override
-    public int getCurrentSequence() {
-        return this.getDragonSequence();
+        float flySpeed = 0.8f;
+        if (this.getCurrentSequence() == 5) {
+            flySpeed = 0.9f;
+        }
+        if (this.getCurrentSequence() == 4) {
+            flySpeed = 1.2f;
+        }
+        if (this.getCurrentSequence() == 3) {
+            flySpeed = 1.4f;
+        }
+        return flySpeed;
     }
 
     @Override
     public int getIdealDistanceFromTarget() {
-        return 4;
+        int distance = 4;
+        if (this.getAttackCooldown() == 0) {
+            return 10 + (40 - (this.getCurrentSequence() * 5));
+        }
+        if (this.getCurrentSequence() == 5) {
+            distance = 15;
+        }
+        if (this.getCurrentSequence() == 4) {
+            distance = 25;
+        }
+        if (this.getCurrentSequence() == 3) {
+            distance = 40;
+        }
+        return distance;
     }
 
     @Override
-    public BeyonderClass getCurrentPathway() {
-        if (this.getIsSpectator()) {
-            return BeyonderClassInit.SPECTATOR.get();
-        } else {
-            return null;
+    public double getEyeY() {
+        double amount = 2;
+        if (this.getCurrentSequence() == 5) {
+            amount = 4.2;
+        } else if (this.getCurrentSequence() == 4) {
+            amount = 7.0;
+        } else if (this.getCurrentSequence() == 3) {
+            amount = 12.0;
         }
+        return this.getY() + amount;
+    }
+
+    @Override
+    public final Vec3 getEyePosition() {
+        return new Vec3(this.getX(), this.getEyeY(), this.getZ());
     }
 
     @Override
@@ -153,6 +188,19 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                 this.getY() + 3000,
                 this.getZ() + 3000
         );
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity pTarget) {
+        if (pTarget == this) {
+            StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();
+            for (int i = 2; i < Math.min(stackTrace.length, 15); i++) {
+                LOTM.LOGGER.info("  at " + stackTrace[i].toString());
+            }
+            return;
+        }
+
+        super.setTarget(pTarget);
     }
 
     @Override
@@ -181,10 +229,11 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                 this.hurtMarked = true;
             }
         }
-        if (distance >= 10) {
+        if (distance >= 7) {
             forceLookAtEntity(target);
         }
     }
+
 
     @Override
     public void tick() {
@@ -192,19 +241,42 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         if (!this.level().isClientSide()) {
             if (BeyonderUtil.inCombat(this)) {
                 LivingEntity attacker = this.getLastAttacker();
-                if (attacker != null && attacker.distanceTo(this) < 40) {
+                if (attacker != null && attacker.distanceTo(this) < 40 && attacker != this) {
                     this.setTarget(attacker);
+                }
+            }
+            if (this.getTarget() != null && this.tickCount % 20 == 0 && this.getBiteTicks() == 0 && this.getSlashTicks() == 0) {
+                for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(6.0 + (10 - this.getCurrentSequence())))) {
+                    if (entity instanceof DragonEntity) continue;
+                    if (BeyonderUtil.isLookingAt(this, entity, 90)) {
+                        entity.hurt(this.level().damageSources().mobAttack(this), 70.0F);
+                    }
                 }
             }
             int fireTickCounter = this.getFireTicks();
             int slashTickCounter = this.getSlashTicks();
             int biteTickCounter = this.getBiteTicks();
-            if (fireTickCounter == 40) {
-                LOTM.sendMessageToAllPlayers("TRIGGERED");
-                DragonBreath.dragonbreath(this);
+            if (fireTickCounter == 53) {
+                dragonBreath();
             }
+            if (slashTickCounter == 21) {
+                performSlashAttack();
+            }
+            if (biteTickCounter == 25) {
+                for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(12.0 + (20 - this.getCurrentSequence() * 2)))) {
+                    if (entity instanceof DragonEntity) continue;
+                    if (BeyonderUtil.isLookingAt(this, entity, 90)) {
+                        entity.hurt(this.level().damageSources().mobAttack(this), 180.0F + (90 - this.getCurrentSequence() * 15));
+                        BeyonderUtil.applyParalysis(entity, 40);
+                    }
+                }
+            }
+
             if (this.tickCount % 12000 == 0 && this.tickCount >= 1) {
                 this.setIsResting(true);
+            }
+            if (this.getAttackCooldown() >= 1) {
+                this.setAttackCooldown(this.getAttackCooldown() - 1);
             }
             if (this.getIsResting()) {
                 this.setRestTime(this.getRestTime() + 1);
@@ -217,18 +289,16 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                 double distance = this.getTarget().distanceTo(this);
                 if (distance <= 32.0D && !this.getIsFlying()) {
                     this.getNavigation().moveTo(this.getTarget(), 1.4D);
-                }
-                else if (this.getIsFlying()) {
+                } else if (this.getIsFlying()) {
                     this.forceLookAtEntity(this.getTarget());
                 }
             } else {
-                if (this.onGround()) {
+                if (this.onGround() && !BeyonderUtil.inCombat(this)) {
                     this.setIsFlying(false);
                 }
             }
             int fireTicks = getFireTicks();
             if (fireTicks > 0) {
-                LOTM.sendMessageToAllPlayers("FIRE TICKS ARE " + fireTicks);
                 fireTicks--;
                 setFireTicks(fireTicks);
                 if (fireTicks == 0) {
@@ -277,8 +347,138 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         }
     }
 
+    @Override
+    public boolean fireImmune() {
+        return true;
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource pSource) {
+        if (pSource.is(DamageTypeTags.IS_FIRE)) {
+            return true;
+        }
+        return super.isInvulnerableTo(pSource);
+    }
+
+    private void performSlashAttack() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(20.0 + (20 - this.getCurrentSequence() * 2)))) {
+            if (entity instanceof DragonEntity) continue;
+            if (BeyonderUtil.isLookingAt(this, entity, 90)) {
+                entity.hurt(this.level().damageSources().mobAttack(this), 120.0F + (100 - this.getCurrentSequence() * 15));
+                BeyonderUtil.applyBleeding(entity, 200, 7 - this.getCurrentSequence());
+            }
+        }
+
+        double slashDistance = 20.0;
+        double spacing = 3.0;
+        if (this.getCurrentSequence() == 5) {
+            slashDistance += 5;
+            spacing += 1;
+        } else if (this.getCurrentSequence() == 4) {
+            slashDistance += 12;
+            spacing += 5;
+        }  else if (this.getCurrentSequence() == 3) {
+            slashDistance += 25;
+            spacing += 10;
+        }
+        Vec3 lookVec = this.getLookAngle();
+        Vec3 rightVec = new Vec3(-lookVec.z, 0, lookVec.x).normalize();
+        Vec3 centerPos = this.position().add(lookVec.x * slashDistance, this.getEyeHeight() / 2, lookVec.z * slashDistance);
+        Vec3 slash1 = centerPos.add(rightVec.scale(-spacing * 1.5));
+        if (this.getCurrentSequence() >= 5) {
+            serverLevel.sendParticles(ParticleInit.SLASH_PARTICLE.get(), slash1.x, slash1.y, slash1.z, 1, 0, 0, 0, 0);
+        } else {
+            serverLevel.sendParticles(ParticleInit.LARGE_SLASH_PARTICLE.get(), slash1.x, slash1.y, slash1.z, 1, 0, 0, 0, 0);
+        }
+        Vec3 slash2 = centerPos.add(rightVec.scale(-spacing * 0.5));
+        if (this.getCurrentSequence() >= 5) {
+            serverLevel.sendParticles(ParticleInit.SLASH_PARTICLE.get(), slash2.x, slash2.y, slash2.z, 1, 0, 0, 0, 0);
+        } else {
+            serverLevel.sendParticles(ParticleInit.LARGE_SLASH_PARTICLE.get(), slash2.x, slash2.y, slash2.z, 1, 0, 0, 0, 0);
+        }
+        Vec3 slash3 = centerPos.add(rightVec.scale(spacing * 0.5));
+        if (this.getCurrentSequence() >= 5) {
+            serverLevel.sendParticles(ParticleInit.SLASH_PARTICLE.get(), slash3.x, slash3.y, slash3.z, 1, 0, 0, 0, 0);
+        } else {
+            serverLevel.sendParticles(ParticleInit.LARGE_SLASH_PARTICLE.get(), slash3.x, slash3.y, slash3.z, 1, 0, 0, 0, 0);
+        }
+        Vec3 slash4 = centerPos.add(rightVec.scale(spacing * 1.5));
+        if (this.getCurrentSequence() >= 5) {
+            serverLevel.sendParticles(ParticleInit.SLASH_PARTICLE.get(), slash4.x, slash4.y, slash4.z, 1, 0, 0, 0, 0);
+        } else {
+            serverLevel.sendParticles(ParticleInit.LARGE_SLASH_PARTICLE.get(), slash4.x, slash4.y, slash4.z, 1, 0, 0, 0, 0);
+        }
+    }
+
+
+    public void dragonBreath() {
+        DragonBreathEntity dragonBreath = new DragonBreathEntity(this, 7 - this.getCurrentSequence());
+        dragonBreath.setDestroyBlocks(false);
+        Vec3 lookVec = this.getLookAngle();
+        float scaleFactor = 3.0f;
+        if (this.getCurrentSequence() == 5) {
+            scaleFactor = 4.2f;
+        } else if (this.getCurrentSequence() == 4) {
+            scaleFactor = 6.0f;
+        } else if (this.getCurrentSequence() == 3) {
+            scaleFactor = 10.0f;
+        }
+        LOTM.sendMessageToAllPlayers("DRAGON POS IS " + this.getX() + " " + this.getY() + " " + this.getZ());
+        double heightMultiplier = 1.4 * scaleFactor;
+        double forwardDistance = 3.0 * scaleFactor;
+        double baseHeight = 10 - this.getCurrentSequence();
+        double spawnX = this.getX() + (lookVec.x * forwardDistance);
+        double spawnY = this.getY() + (baseHeight * heightMultiplier);
+        double spawnZ = this.getZ() + (lookVec.z * forwardDistance);
+        LOTM.sendMessageToAllPlayers("SPAWN POS IS " + spawnX + " " + spawnY + " " + spawnZ);
+        dragonBreath.teleportTo(spawnX, spawnY, spawnZ);
+        dragonBreath.setCharge(25);
+        dragonBreath.setDamage(24 - (this.getCurrentSequence() * 2));
+        dragonBreath.setSize(9 - this.getCurrentSequence());
+        dragonBreath.setFrenzyTime((int) (float) BeyonderUtil.getDamage(this).get(ItemInit.DRAGON_BREATH.get()));
+        dragonBreath.setDuration(10);
+        dragonBreath.setRange(150);
+        this.level().addFreshEntity(dragonBreath);
+    }
+
+
+
     public int getAttackCooldown() {
         return this.entityData.get(ATTACK_COOLDOWN);
+    }
+
+    // Add this to LOTMob class
+    protected EntityDataAccessor<Integer> getSequenceDataAccessor() {
+        return SEQUENCE;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (key.equals(this.getSequenceDataAccessor())) {
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
+    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+        if (!this.isBaby()) {
+            int sequence = this.getCurrentSequence();
+            float scale = 1.0f;
+            if (sequence == 5) {
+                scale = 1.4f;
+            } else if (sequence == 4) {
+                scale = 2.0f;
+            } else if (sequence == 3) {
+                scale = 3.3f;
+            }
+            EntityDimensions baseDimensions = super.getDimensions(pose);
+            return baseDimensions.scale(scale);
+        }
+        return super.getDimensions(pose);
     }
 
     public void setAttackCooldown(int cooldown) {
@@ -290,7 +490,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         return 16.0D;
     }
 
-    // Fire animation methods
     public void triggerFire() {
         setFireTicks(FIRE_DURATION);
         setIsFiring(true);
@@ -433,22 +632,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         return DragonAnimationState.fromId(this.entityData.get(ANIMATION_STATE));
     }
 
-    public void setDragonSequence(int dragonSequence) {
-        this.entityData.set(DRAGON_SEQUENCE, dragonSequence);
-    }
-
-    public int getDragonSequence() {
-        return this.entityData.get(DRAGON_SEQUENCE);
-    }
-
-    public boolean getIsSpectator() {
-        return this.entityData.get(IS_SPECTATOR);
-    }
-
-    public void setIsSpectator(boolean spectator) {
-        this.entityData.set(IS_SPECTATOR, spectator);
-    }
-
     public void setAnimationState(DragonAnimationState state) {
         this.entityData.set(ANIMATION_STATE, state.getId());
     }
@@ -459,7 +642,11 @@ public class DragonEntity extends LOTMob implements GeoEntity {
 
     @Override
     protected void actuallyHurt(DamageSource pDamageSource, float pDamageAmount) {
-        if (pDamageSource.getEntity() instanceof LivingEntity living && this.getTarget() != null) {
+        if (this.getTarget() == null || !this.getIsFlying()) {
+            this.getDeltaMovement().add(0, 0.5, 0);
+            this.setIsFlying(true);
+        }
+        if (pDamageSource.getEntity() instanceof LivingEntity living && this.getTarget() != null && living != this) {
             this.setIsFlying(true);
             this.setTarget(living);
         }
@@ -473,7 +660,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         super.defineSynchedData();
         this.entityData.define(ATTACK_COOLDOWN, 0);
         this.entityData.define(DRAGON_SEQUENCE, 6);
-        this.entityData.define(REST_TIME,0);
+        this.entityData.define(REST_TIME, 0);
         this.entityData.define(IS_SPECTATOR, false);
         this.entityData.define(ANIMATION_STATE, DragonAnimationState.IDLE.getId());
 
@@ -494,8 +681,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putBoolean("IsSpectator", this.getIsSpectator());
-        compound.putInt("DragonSequence", this.getDragonSequence());
         compound.putInt("AnimationState", getCurrentAnimationState().getId());
         compound.putInt("FireTicks", getFireTicks());
         compound.putInt("BiteTicks", getBiteTicks());
@@ -508,8 +693,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setDragonSequence(compound.getInt("DragonSequence"));
-        this.setIsSpectator(compound.getBoolean("IsSpectator"));
         setAnimationState(DragonAnimationState.fromId(compound.getInt("AnimationState")));
         setFireTicks(compound.getInt("FireTicks"));
         setBiteTicks(compound.getInt("BiteTicks"));
@@ -580,9 +763,85 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     }
 
     @Override
+    public boolean shouldUseAbilities() {
+        return true;
+    }
+
+    @Override
+    public void setShouldUseAbilities(boolean regen) {
+        super.setShouldUseAbilities(regen);
+    }
+
+    @Override
+    public boolean hasCustomAbilities() {
+        return true;
+    }
+
+    @Override
+    public void selectAndUseAbility(Mob mob) {
+        if (!Objects.equals(this.getCurrentAnimation(), "walk") || !Objects.equals(this.getCurrentAnimation(), "fly")) {
+            LOTM.LOGGER.info("CURRENT ANIMATION IS " + this.getCurrentAnimation());
+            return;
+        }
+        super.selectAndUseAbility(mob);
+    }
+
+    @Override
+    public List<Item> getAbilities() {
+        if (this.getCurrentPathway() == BeyonderClassInit.SPECTATOR.get()) {
+            List<Item> abilityNames = new ArrayList<>();
+            int sequence = this.getCurrentSequence();
+            if (sequence <= 7) {
+                abilityNames.add(ItemInit.AWE.get());
+                abilityNames.add(ItemInit.PLACATE.get());
+            }
+            if (sequence == 7 || sequence == 6 || sequence == 5) {
+                abilityNames.add(ItemInit.FRENZY.get());
+            }
+            if (sequence <= 6) {
+                abilityNames.add(ItemInit.BATTLE_HYPNOTISM.get());
+            }
+            if (sequence <= 5) {
+                abilityNames.add(ItemInit.GUIDANCE.get());
+                abilityNames.add(ItemInit.ALTERATION.get());
+                abilityNames.add(ItemInit.NIGHTMARE.get());
+                abilityNames.add(ItemInit.DREAM_WALKING.get());
+            }
+            if (sequence <= 4) {
+                abilityNames.add(ItemInit.PSYCHOLOGICAL_INVISIBILITY.get());
+                abilityNames.add(ItemInit.APPLY_MANIPULATION.get());
+                abilityNames.add(ItemInit.MANIPULATE_FONDNESS.get());
+                abilityNames.add(ItemInit.MANIPULATE_EMOTION.get());
+                abilityNames.add(ItemInit.MIND_STORM.get());
+            }
+            if (sequence <= 3) {
+                abilityNames.add(ItemInit.CONSCIOUSNESS_STROLL.get());
+                abilityNames.add(ItemInit.PLAGUE_STORM.get());
+                abilityNames.add(ItemInit.DREAM_WEAVING.get());
+            }
+            return abilityNames;
+        }
+        return BeyonderUtil.getAbilities(this);
+    }
+
+    @Override
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
-        super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
+        if (Math.random() > 0.5) {
+            this.setPathway(BeyonderClassInit.SPECTATOR.get());
+            int random = (int) BeyonderUtil.getPositiveRandomInRange(100);
+            if (random <= 50) {
+                this.setSequence(6);
+            } else if (random <= 85) {
+                this.setSequence(5);
+            } else if (random <= 98) {
+                this.setSequence(4);
+            } else {
+                this.setSequence(3);
+            }
+        } else {
+            this.setSequence(6);
+        }
         return result;
     }
 

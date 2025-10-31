@@ -135,6 +135,11 @@ public class ShadowlessDemonicWolfEntity extends LOTMob implements GeoEntity {
     }
 
     @Override
+    public boolean fireImmune() {
+        return true;
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new DemonicWolfAttackGoal(this));
@@ -216,7 +221,7 @@ public class ShadowlessDemonicWolfEntity extends LOTMob implements GeoEntity {
                 if (!this.isLunging() && !this.isHowling()) {
                     double distance = this.distanceTo(target);
                     if (distance <= 7 && this.tickCount % 30 == 0 && !this.isLunging()) {
-                        this.getTarget().hurt(this.level().damageSources().mobAttack(this), 35.0F);
+                        target.hurt(this.level().damageSources().mobAttack(this), 35.0F);
                     }
                     if (distance <= 16.0D) {
                         this.getNavigation().moveTo(target, 1.4D);

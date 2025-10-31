@@ -2,7 +2,9 @@ package net.swimmingtuna.lotm.entity.EntityGoals;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
+import net.swimmingtuna.lotm.util.BeyonderUtil;
 
 import java.util.EnumSet;
 
@@ -40,26 +42,21 @@ public class DragonAttackGoal extends Goal {
             return false;
         }
 
-        // Check if cooldown is ready
         if (this.dragon.getAttackCooldown() > 0) {
             return false;
         }
-
-        float distanceToTarget = this.dragon.distanceTo(this.target);
-
-        // Determine which attack to use based on distance
-        if (distanceToTarget < MAX_BITE_DISTANCE) {
-            this.currentAttackType = AttackType.BITE;
-            return true;
-        } else if (distanceToTarget >= MIN_SLASH_DISTANCE && distanceToTarget <= MAX_SLASH_DISTANCE) {
-            this.currentAttackType = AttackType.SLASH;
-            return true;
-        } else if (distanceToTarget >= MIN_FIRE_DISTANCE) {
+        int random = (int) BeyonderUtil.getPositiveRandomInRange(100);
+        if (random <= 15) {
+            LOTM.sendMessageToAllPlayers("CHOSE BREATH CUZ " + random);
             this.currentAttackType = AttackType.FIRE_BREATH;
             return true;
+        } else if (random <= 60) {
+            this.currentAttackType = AttackType.SLASH;
+            return true;
+        } else {
+            this.currentAttackType = AttackType.BITE;
+            return true;
         }
-
-        return false;
     }
 
     @Override
@@ -69,11 +66,8 @@ public class DragonAttackGoal extends Goal {
 
     @Override
     public void start() {
-        // Stop navigation and face the target
         this.dragon.getNavigation().stop();
         this.dragon.forceLookAtEntity(this.target);
-
-        // Trigger appropriate attack based on type
         switch (this.currentAttackType) {
             case FIRE_BREATH:
                 this.dragon.triggerFire();

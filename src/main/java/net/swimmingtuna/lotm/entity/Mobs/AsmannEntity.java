@@ -160,7 +160,7 @@ public class AsmannEntity extends LOTMob implements GeoEntity {
 
     @Override
     protected void actuallyHurt(DamageSource pDamageSource, float pDamageAmount) {
-        if (pDamageSource.getEntity() instanceof LivingEntity living && this.getTarget() != null) {
+        if (pDamageSource.getEntity() instanceof LivingEntity living && this.getTarget() != null && living != this) {
             this.setTarget(living);
         }
         super.actuallyHurt(pDamageSource, pDamageAmount);
@@ -186,7 +186,7 @@ public class AsmannEntity extends LOTMob implements GeoEntity {
         if (!this.level().isClientSide()) {
             if (BeyonderUtil.inCombat(this)) {
                 LivingEntity attacker = this.getLastAttacker();
-                if (attacker != null && attacker.distanceTo(this) < 40) {
+                if (attacker != null && attacker.distanceTo(this) < 40 && attacker != this) {
                     this.setTarget(attacker);
                 }
             }

@@ -17,6 +17,10 @@ public class ParticleInit {
             PARTICLE_TYPES.register("aqua_flash_particle", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> DESTRUCTIVE_WATER_PARTICLE =
             PARTICLE_TYPES.register("destructive_water_particle", () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> SLASH_PARTICLE =
+            PARTICLE_TYPES.register("slash_particle", () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> LARGE_SLASH_PARTICLE =
+            PARTICLE_TYPES.register("large_slash_particle", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> WHITE_FLASH_PARTICLE =
             PARTICLE_TYPES.register("white_flash_particle", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> YELLOW_FLASH_PARTICLE =

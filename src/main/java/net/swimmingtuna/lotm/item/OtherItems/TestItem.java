@@ -60,7 +60,11 @@ public class TestItem extends SimpleAbilityItem {
     public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
         if (!player.level().isClientSide()) {
             if (interactionTarget instanceof DragonEntity dragonEntity) {
-                dragonEntity.triggerFire();
+                if (!player.isShiftKeyDown()) {
+                    dragonEntity.triggerFire();
+                } else {
+                    dragonEntity.triggerSlash();
+                }
             }
         }
         return InteractionResult.SUCCESS;
@@ -78,11 +82,6 @@ public class TestItem extends SimpleAbilityItem {
                     }
                 }
             }
-            livingEntity.getPersistentData().putInt("sailorSeal", 20);
-            EventManager.addToRegularLoop(livingEntity, EFunctions.TSUNAMI_SEAL_TICK.get());
-            livingEntity.getPersistentData().putInt("sailorSealX", (int) livingEntity.getX());
-            livingEntity.getPersistentData().putInt("sailorSeaY", (int) livingEntity.getY());
-            livingEntity.getPersistentData().putInt("sailorSealZ", (int) livingEntity.getZ());
             /*
             MinecraftServer server = livingEntity.getServer();
             if (server != null && livingEntity instanceof Player pPlayer) {

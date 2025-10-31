@@ -25,7 +25,18 @@ public class DragonRenderer extends GeoEntityRenderer<DragonEntity> {
     @Override
     public void render(DragonEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         if (!entity.isBaby()) {
-            poseStack.scale(3.0f, 3.0f, 3.0f);
+            int sequence = entity.getCurrentSequence();
+            float scaleAmount = 3.0f;
+            if (sequence == 5) {
+                scaleAmount = 4.2f;
+            }
+            if (sequence == 4) {
+                scaleAmount = 6.0f;
+            }
+            if (sequence == 3) {
+                scaleAmount = 10.0f;
+            }
+            poseStack.scale(scaleAmount, scaleAmount, scaleAmount);
         }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }

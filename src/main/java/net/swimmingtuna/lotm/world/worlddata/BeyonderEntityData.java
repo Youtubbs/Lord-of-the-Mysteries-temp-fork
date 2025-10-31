@@ -329,7 +329,7 @@ public class BeyonderEntityData extends SavedData {
 
 
 
-    private static class WeightedAbility {
+    public static class WeightedAbility {
         final SimpleAbilityItem abilityItem;
         final int weight;
 

@@ -8,6 +8,7 @@ import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
 import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
+import net.swimmingtuna.lotm.util.BeyonderUtil;
 
 import java.util.EnumSet;
 
@@ -73,7 +74,7 @@ public class DragonRandomFlyGoal extends Goal {
         this.flyTime = this.maxFlyTime;
         this.dragon.setIsFlying(true);
 
-        LOTM.sendMessageToAllPlayers("Dragon starting flight session for " + (this.maxFlyTime / 20) + " seconds");
+        //LOTM.sendMessageToAllPlayers("Dragon starting flight session for " + (this.maxFlyTime / 20) + " seconds");
         return true;
     }
 
@@ -99,15 +100,13 @@ public class DragonRandomFlyGoal extends Goal {
 
     @Override
     public void stop() {
-        // TURN OFF FLYING STATE
-        this.dragon.setIsFlying(false);
-
-        // Set cooldown when flight session ends
+        if (!BeyonderUtil.inCombat(this.dragon)) {
+            this.dragon.setIsFlying(false);
+        }
         this.cooldownTicks = this.dragon.getRandom().nextInt(MAX_COOLDOWN - MIN_COOLDOWN) + MIN_COOLDOWN;
         this.targetPosition = null;
         this.flyTime = 0;
 
-        LOTM.sendMessageToAllPlayers("Dragon landed. Cooldown: " + (this.cooldownTicks / 20) + " seconds");
     }
 
     @Override

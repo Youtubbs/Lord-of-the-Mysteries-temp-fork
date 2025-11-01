@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -28,6 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
+import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.TrickFreezing;
@@ -93,6 +96,12 @@ public class AsmannEntity extends LOTMob implements GeoEntity {
 
     public AsmannEntity(EntityType<AsmannEntity> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
+        moveControl = new MMEntityMoveHelper(this, 7);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level world) {
+        return new MMPathNavigateGround(this, world);
     }
 
     @Override

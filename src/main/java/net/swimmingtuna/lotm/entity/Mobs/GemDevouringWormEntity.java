@@ -23,6 +23,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +33,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.swimmingtuna.lotm.entity.EntityGoals.DevourOreGoal;
+import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
+import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -56,6 +59,12 @@ public class GemDevouringWormEntity extends Animal implements GeoEntity {
 
     public GemDevouringWormEntity(EntityType<? extends Animal> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
+        moveControl = new MMEntityMoveHelper(this, 7);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level world) {
+        return new MMPathNavigateGround(this, world);
     }
 
     @Override

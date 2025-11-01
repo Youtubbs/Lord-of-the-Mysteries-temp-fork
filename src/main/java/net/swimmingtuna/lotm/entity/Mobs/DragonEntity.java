@@ -16,10 +16,12 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.LOTM;
@@ -27,6 +29,9 @@ import net.swimmingtuna.lotm.entity.DragonBreathEntity;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonAttackGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonRandomFlyGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonTrackTargetGoal;
+import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
+import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
+import net.swimmingtuna.lotm.entity.Movement.MMWalkNodeProcessor;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.init.ParticleInit;
@@ -105,6 +110,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
 
     public DragonEntity(EntityType<? extends DragonEntity> dragonEntityEntityType, Level level) {
         super(dragonEntityEntityType, level);
+        moveControl = new MMEntityMoveHelper(this, 7);
     }
 
     @Override
@@ -133,6 +139,8 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         }
         return flySpeed;
     }
+
+
 
     @Override
     public int getIdealDistanceFromTarget() {
@@ -237,12 +245,12 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                 if (attacker != null && attacker.distanceTo(this) < 40 && attacker != this) {
                     this.setTarget(attacker);
                 }
-            }
-            if (this.getTarget() != null && this.tickCount % 20 == 0 && this.getBiteTicks() == 0 && this.getSlashTicks() == 0 && this.getFireTicks() == 0) {
-                for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(6.0 + (10 - this.getCurrentSequence())))) {
-                    if (entity instanceof DragonEntity) continue;
-                    if (BeyonderUtil.isLookingAt(this, entity, 90)) {
-                        entity.hurt(this.level().damageSources().mobAttack(this), 70.0F);
+                if (this.getTarget() != null && this.tickCount % 40 == 0 && this.getBiteTicks() == 0 && this.getSlashTicks() == 0 && this.getFireTicks() == 0) {
+                    for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(6.0 + (10 - this.getCurrentSequence())))) {
+                        if (entity instanceof DragonEntity) continue;
+                        if (BeyonderUtil.isLookingAt(this, entity, 90)) {
+                            entity.hurt(this.level().damageSources().mobAttack(this), 70.0F);
+                        }
                     }
                 }
             }
@@ -817,6 +825,11 @@ public class DragonEntity extends LOTMob implements GeoEntity {
             return abilityNames;
         }
         return BeyonderUtil.getAbilities(this);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level world) {
+        return new MMPathNavigateGround(this, world);
     }
 
     @Override

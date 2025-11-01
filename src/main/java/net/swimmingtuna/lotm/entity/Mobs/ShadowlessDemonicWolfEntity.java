@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -29,6 +30,8 @@ import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.entity.EntityGoals.DemonicWolfAttackGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DemonicWolfTrackTargetGoal;
+import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
+import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -91,6 +94,12 @@ public class ShadowlessDemonicWolfEntity extends LOTMob implements GeoEntity {
 
     public ShadowlessDemonicWolfEntity(EntityType<ShadowlessDemonicWolfEntity> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
+        moveControl = new MMEntityMoveHelper(this, 7);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level world) {
+        return new MMPathNavigateGround(this, world);
     }
 
     @Override

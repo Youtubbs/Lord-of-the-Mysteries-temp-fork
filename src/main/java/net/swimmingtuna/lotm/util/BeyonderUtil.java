@@ -4708,7 +4708,10 @@ public class BeyonderUtil {
 
             if (bleeding >= 1) {
                 tag.putInt("LOTMBleeding", bleeding - 1);
-                if (livingEntity.tickCount % 5 == 0) {
+                if (livingEntity.tickCount % 8 == 0) {
+                    livingEntity.invulnerableTime = 0;
+                    livingEntity.hurtTime = 0;
+                    livingEntity.hurtDuration = 0;
                     livingEntity.hurt(livingEntity.damageSources().cramming(), bleedingAmp);
                 }
             }

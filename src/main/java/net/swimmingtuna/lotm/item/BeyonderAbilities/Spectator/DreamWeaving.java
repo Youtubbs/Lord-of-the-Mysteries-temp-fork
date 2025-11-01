@@ -99,12 +99,10 @@ public class DreamWeaving extends SimpleAbilityItem {
                 if (entity.getPersistentData().contains("dreamWeavingUUID")) {
                     try {
                         UUID targetUUID = entity.getPersistentData().getUUID("dreamWeavingUUID");
-                        if (targetUUID != null) {
-                            LivingEntity livingEntity = BeyonderUtil.getLivingEntityFromUUID(entity.level(), targetUUID);
-                            if (livingEntity != null) {
-                                if (livingEntity.isAlive() && entity instanceof Mob mob) {
-                                    mob.setTarget(livingEntity);
-                                }
+                        LivingEntity livingEntity = BeyonderUtil.getLivingEntityFromUUID(entity.level(), targetUUID);
+                        if (livingEntity != null) {
+                            if (livingEntity.isAlive() && entity instanceof Mob mob) {
+                                mob.setTarget(livingEntity);
                             }
                         }
                     } catch (Exception e) {
@@ -154,7 +152,6 @@ public class DreamWeaving extends SimpleAbilityItem {
                 Mob mob = mobEntityType.create(level);
                 if (mob != null) {
                     spawnEntityInRadius(mob, level, x, y, z);
-                    AttributeHelper.setHealth(entity, 551);
                     mob.getPersistentData().putUUID("dreamWeavingUUID", interactionTarget.getUUID());
                     mob.setTarget(interactionTarget);
                     mob.getPersistentData().putInt("dreamWeavingDeathTimer", 300);

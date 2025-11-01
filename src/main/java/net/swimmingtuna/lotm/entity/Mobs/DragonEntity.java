@@ -887,16 +887,20 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
         if (!this.isBaby()) {
+            int setSequence = 6;
             if (Math.random() > 0.5) {
                 this.setPathway(BeyonderClassInit.SPECTATOR.get());
                 int random = (int) BeyonderUtil.getPositiveRandomInRange(1000);
                 if (random <= 600) {
                     this.setSequence(6);
                 } else if (random <= 900) {
+                    setSequence = 5;
                     this.setSequence(5);
                 } else if (random <= 998) {
+                    setSequence = 4;
                     this.setSequence(4);
                 } else {
+                    setSequence = 3;
                     this.setSequence(3);
                 }
             } else {
@@ -904,14 +908,13 @@ public class DragonEntity extends LOTMob implements GeoEntity {
             }
             AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
             int newHealth = 600;
-            int sequence = this.getCurrentSequence();
-            if (sequence == 6) {
+            if (setSequence == 6) {
                 newHealth = 800;
-            } else if (sequence == 5) {
+            } if (setSequence == 5) {
                 newHealth = 1100;
-            } else if (sequence == 4) {
+            } if (setSequence == 4) {
                 newHealth = 2000;
-            } else if (sequence == 3) {
+            } if (setSequence == 3) {
                 newHealth = 3400;
             }
             if (maxHealth != null) {

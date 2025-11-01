@@ -687,6 +687,9 @@ public class ModEvents {
                     attacker.hurt(attacker.damageSources().generic(), event.getAmount() * 3.0f);
                     attacked.setHealth(attacked.getHealth() - 1.5f);
                 }
+                if (attacked.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1) {
+                    event.setCanceled(true);
+                }
                 if (attacker instanceof LivingEntity) {
                     SailorClass.sailorAttackEvent(event);
                 }
@@ -839,6 +842,9 @@ public class ModEvents {
                 }
                 if (entitySourceOwner.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1) {
                     event.setAmount(event.getAmount() * 4.0f);
+                }
+                if (entity.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1) {
+                    event.setCanceled(true);
                 }
                 if (entitySourceOwner instanceof LivingEntity living && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(living, BeyonderClassInit.SAILOR.get(), 6)) {
                     float bonusAmount = 25 - (BeyonderUtil.getSequence(living) * 3);

@@ -308,7 +308,7 @@ public class FalseProphecy extends LeftClickHandlerSkill {
             if (x >= 60) {
                 tag.putInt("falseProphecySprintBeneficial", 0);
                 tag.putInt("beneficialFalseProphecySprint", 0);
-                tag.putInt("luckIgnoreDamage", 3);
+                LuckManipulation.putIgnoreDamage(livingEntity, 3);
             }
         }
         if (beneficialJump >= 1) {

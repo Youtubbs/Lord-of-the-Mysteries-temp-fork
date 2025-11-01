@@ -2572,7 +2572,7 @@ public class BeyonderUtil {
             } else if (living instanceof PlayerMobEntity playerMobEntity) {
                 playerMobEntity.setSpirituality(getSpirituality(playerMobEntity) + spirituality);
             } else if (living instanceof LOTMob mob) {
-                mob.setSpirituality(getSpirituality(mob) + spirituality);
+                mob.addSpirituality(spirituality);
             } else {
                 if (living.level() instanceof ServerLevel serverLevel) {
                     BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);

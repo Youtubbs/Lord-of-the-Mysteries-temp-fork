@@ -215,9 +215,6 @@ public class SpectatorClass implements BeyonderClass {
                 }
                 tag.putInt("gotHitByMentalAttack", tag.getInt("gotHitByMentalAttack") - 1);
             }
-            if (tag.getInt("abilityCooldown") >= 1 ) {
-                tag.putInt("abilityCooldown", tag.getInt("abilityCooldown") - 1);
-            }
             int meteor = tag.getInt("spectatorProphesizedMeteor");
             int tornado = tag.getInt("spectatorProphesizedTornado");
             int earthquake = tag.getInt("spectatorProphesizedEarthquake");

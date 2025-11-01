@@ -47,7 +47,6 @@ public class DragonAttackGoal extends Goal {
         }
         int random = (int) BeyonderUtil.getPositiveRandomInRange(100);
         if (random <= 15) {
-            LOTM.sendMessageToAllPlayers("CHOSE BREATH CUZ " + random);
             this.currentAttackType = AttackType.FIRE_BREATH;
             return true;
         } else if (random <= 60) {

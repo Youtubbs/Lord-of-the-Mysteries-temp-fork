@@ -89,9 +89,16 @@ public class LuckManipulation extends LeftClickHandlerSkill {
                 tag.putDouble("luck", Math.max(0, luck - 12));
             }
             if (luckManipulation == 7) { //ignore next damage
-                tag.putInt("luckIgnoreDamage", tag.getInt("luckIgnoreDamage") + enhancement);
+                putIgnoreDamage(player, tag.getInt("luckIgnoreDamage") + enhancement);
                 tag.putDouble("luck", Math.max(0, luck - 15));
             }
+        }
+    }
+
+    public static void putIgnoreDamage(LivingEntity living, int amount) {
+        if (!living.level().isClientSide()) {
+            CompoundTag tag = living.getPersistentData();
+            tag.putInt("luckIgnoreDamage", Math.min(100, amount));
         }
     }
 

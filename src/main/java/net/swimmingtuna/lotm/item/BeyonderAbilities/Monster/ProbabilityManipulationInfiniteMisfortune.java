@@ -146,6 +146,7 @@ public class ProbabilityManipulationInfiniteMisfortune extends LeftClickHandlerS
             }
             if (y >= 1) {
                 if (livingEntity.tickCount % 101 == 0) {
+                    LuckManipulation.putIgnoreDamage(livingEntity,tag.getInt("luckIgnoreDamage" + 1));
                     tag.putInt("luckIgnoreDamage", tag.getInt("luckIgnoreDamage" + 1));
                     tag.putInt("luckDiamonds", tag.getInt("luckDiamonds" + 2));
                     tag.putInt("luckRegeneration", tag.getInt("luckRegeneration" + 1));

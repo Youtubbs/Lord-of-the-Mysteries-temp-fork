@@ -105,7 +105,10 @@ dependencies {
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"))
     runtimeOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}"))
     compileOnly fg.deobf("curse.maven:chatheads-407206:7057824")
+    runtimeOnly  fg.deobf("curse.maven:chatheads-407206:7057824")
+
     compileOnly fg.deobf("curse.maven:jade-324717:6855440")
+    runtimeOnly  fg.deobf("curse.maven:jade-324717:6855440")
 
 }
 

@@ -31,6 +31,7 @@ import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.Conceptualization;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.DoorConcealment;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.LuckManipulation;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.ClientShouldntRenderS2C;
 import net.swimmingtuna.lotm.networking.packet.ClientWormOfStarDataS2C;
@@ -234,12 +235,12 @@ public class ApprenticeClass implements BeyonderClass {
                         BeyonderUtil.setInvisible(livingEntity, true, 10);
                     }
                     if (tag.getInt("luckIgnoreDamage") == 0) {
-                        tag.putInt("luckIgnoreDamage", 1);
+                        LuckManipulation.putIgnoreDamage(livingEntity, 1);
                     }
                     tag.putInt("mazeTrap", timer - 1);
                     if (timer == 1) {
                         if (tag.getInt("luckIgnoreDamage") == 1) {
-                            tag.putInt("luckIgnoreDamage", 0);
+                            LuckManipulation.putIgnoreDamage(livingEntity, 0);
                         }
                         BeyonderUtil.trueTeleportEntity(livingEntity, livingEntity.level(), x, y, z);
                         tag.putInt("mazeTrap", 0);

@@ -19,6 +19,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
+import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
+import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.UpdateDragonBreathS2C;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -50,7 +53,6 @@ public abstract class BeamEntity extends LOTMProjectile {
 
     public @Nullable Direction side = null;
 
-    // Add fixed direction storage for non-living owners
     private Vec3 fixedDirection = null;
     private Vec3 fixedStartPos = null;
 
@@ -86,12 +88,10 @@ public abstract class BeamEntity extends LOTMProjectile {
         this.setPower(power);
     }
 
-    // Add method to set fixed direction for non-living owners
     public void setFixedDirection(Vec3 direction) {
         this.fixedDirection = direction.normalize();
         this.fixedStartPos = this.position();
 
-        // Calculate yaw and pitch from direction for rendering
         double horizontalDistance = Math.sqrt(direction.x * direction.x + direction.z * direction.z);
         float yaw = (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90.0f;
         float pitch = (float) -Math.toDegrees(Math.atan2(direction.y, horizontalDistance));
@@ -169,7 +169,22 @@ public abstract class BeamEntity extends LOTMProjectile {
     }
 
     protected Vec3 calculateSpawnPos(LivingEntity owner) {
-        return new Vec3(owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2.0F) + 0.5, owner.getZ()).add(RotationUtil.getTargetAdjustedLookAngle(owner));
+        Vec3 newSpawn;
+        if (!(owner instanceof DragonEntity)) {
+            return new Vec3(owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2.0F) + 0.5, owner.getZ()).add(RotationUtil.getTargetAdjustedLookAngle(owner));
+        }
+        int sequence = BeyonderUtil.getSequence(owner);
+        double amount = 2;
+        if (sequence == 5) {
+            amount = 4.2;
+        } else if (sequence == 4) {
+            amount = 7.0;
+        } else if (sequence == 3) {
+            amount = 20.0;
+        }
+        Vec3 lookVec = owner.getLookAngle().scale(amount);
+        newSpawn = new Vec3(lookVec.x() + owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2.0F) + 0.5 + amount, lookVec.z() + owner.getZ()).add(RotationUtil.getTargetAdjustedLookAngle(owner));
+        return newSpawn;
     }
 
     @Override
@@ -198,10 +213,32 @@ public abstract class BeamEntity extends LOTMProjectile {
         this.yo = this.getY();
         this.zo = this.getZ();
         if (!this.isStill()) {
+            if (this.getOwner() instanceof DragonEntity owner) {
+                int sequence = BeyonderUtil.getSequence(owner);
+                double amount = 16;
+                if (sequence == 5) {
+                    amount = 22;
+                } else if (sequence == 4) {
+                    amount = 34.0;
+                } else if (sequence == 3) {
+                    amount = 50.0;
+                }
+                double yAmount = amount - 12;
+                if (sequence == 3) {
+                    yAmount -= 36;
+                } else if (sequence == 4) {
+                    yAmount -= 19;
+                } else if (sequence == 5) {
+                    yAmount -= 5;
+                }
+                Vec3 lookVec = owner.getLookAngle().scale(amount);
+                Vec3 newSpawn = new Vec3(lookVec.x() + owner.getX(), owner.getEyeY() - (this.getBbHeight() / 2.0F) + 0.5 + yAmount, lookVec.z() + owner.getZ()).add(RotationUtil.getTargetAdjustedLookAngle(owner));
+                double yOffset = (this.getFrames() <= this.getCharge()) ? 0.5 : 0.0;
+                this.setPos(newSpawn.x, newSpawn.y + yOffset, newSpawn.z);
+            }
             this.update();
         }
 
-        // Modified owner check to handle non-living owners
         Entity owner = this.getOwner();
         if (owner != null || !this.getIsLivingOwner()) {
             if (!this.on && this.animation == 0) {
@@ -719,7 +756,9 @@ public abstract class BeamEntity extends LOTMProjectile {
             this.setPitch((float) Math.toRadians(pitch));
             Vec3 spawn = this.calculateSpawnPos(owner);
             double yOffset = (this.getFrames() <= this.getCharge()) ? 0.5 : 0.0;
-            this.setPos(spawn.x, spawn.y + yOffset, spawn.z);
+            if (!(this.getOwner() instanceof DragonEntity)) {
+                this.setPos(spawn.x, spawn.y + yOffset, spawn.z);
+            }
         }
     }
 

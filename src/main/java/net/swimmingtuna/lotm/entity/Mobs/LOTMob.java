@@ -68,7 +68,7 @@ public abstract class LOTMob extends PathfinderMob {
         this.entityData.define(USE_ABILITIES, false);
         this.entityData.define(SPIRITUALITY, 0);
         this.entityData.define(SPIRITUALITY_REGEN, 0);
-        this.entityData.define(MAXSPIRITUALITY, 100);
+        this.entityData.define(MAXSPIRITUALITY, 0);
         this.entityData.define(GO_TO_TARGET, true);
         this.entityData.define(FLY_SPEED, 0.1F);
         this.entityData.define(DISTANCE_FROM_TARGET, 10);
@@ -161,7 +161,20 @@ public abstract class LOTMob extends PathfinderMob {
                         double increase = ((Mth.nextDouble(random, 0.1, 1.0) * (pathway.spiritualityRegen().get(sequence) * 1.5f)) / 5) * 20.0;
                         BeyonderUtil.addSpirituality(this, (int) increase);
                         if (this.shouldUseAbilities()) {
-                            this.selectAndUseAbility(this);
+                            this.selectAndUseAbility();
+                        }
+                    }
+                    CompoundTag persistentData = this.getPersistentData();
+                    List<String> keysToDecrement = new ArrayList<>();
+                    for (String key : persistentData.getAllKeys()) {
+                        if (key.startsWith("abilityCooldownFor")) {
+                            keysToDecrement.add(key);
+                        }
+                    }
+                    for (String key : keysToDecrement) {
+                        int currentCooldown = persistentData.getInt(key);
+                        if (currentCooldown > 0) {
+                            persistentData.putInt(key, Math.max(0, currentCooldown - 20));
                         }
                     }
                 }
@@ -417,12 +430,10 @@ public abstract class LOTMob extends PathfinderMob {
 
     // Max Spirituality methods
     public int getMaxSpirituality() {
-        if (this.entityData.get(MAXSPIRITUALITY) != 0) {
-            return this.entityData.get(MAXSPIRITUALITY);
-        } else if (this.getCurrentPathway() != null) {
+        if (this.getCurrentPathway() != null) {
             return this.getCurrentPathway().spiritualityLevels().get(this.getCurrentSequence());
         } else {
-            return 0;
+            return 100;
         }
     }
 
@@ -459,22 +470,27 @@ public abstract class LOTMob extends PathfinderMob {
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
         this.setPersistenceRequired();
+        this.setSpirituality(this.getMaxSpirituality());
         return result;
     }
 
-    public void selectAndUseAbility(Mob mob) {
+    public void selectAndUseAbility() {
         List<Item> availableAbilities = this.getAbilities();
         if (availableAbilities.isEmpty()) {
+            LOTM.LOGGER.info("1");
             return;
+        } else {
+            LOTM.LOGGER.info(availableAbilities.toString());
         }
+        LOTM.sendMessageToAllPlayers("SPIRITUALITY IS " + this.getSpirituality());
         List<WeightedAbility> weightedAbilities = new ArrayList<>();
-        int currentSpirituality = BeyonderUtil.getSpirituality(mob);
+        int currentSpirituality = this.getSpirituality();
         for (Item item : availableAbilities) {
             if (item instanceof SimpleAbilityItem abilityItem) {
                 String cooldownKey = "abilityCooldownFor" + abilityItem.getDescription().getString();
-                int currentCooldown = mob.getPersistentData().getInt(cooldownKey);
+                int currentCooldown = this.getPersistentData().getInt(cooldownKey);
                 if (currentCooldown == 0 && currentSpirituality >= abilityItem.getRequiredSpirituality()) {
-                    int priority = abilityItem.getPriority(mob, mob.getTarget());
+                    int priority = abilityItem.getPriority(this, this.getTarget());
                     if (priority > 0) {
                         weightedAbilities.add(new WeightedAbility(abilityItem, priority));
                     }
@@ -485,7 +501,6 @@ public abstract class LOTMob extends PathfinderMob {
         if (weightedAbilities.isEmpty()) {
             return;
         }
-
         SimpleAbilityItem selectedAbility = this.selectWeightedAbility(weightedAbilities);
         if (selectedAbility != null) {
             int totalPriority = 0;
@@ -493,9 +508,9 @@ public abstract class LOTMob extends PathfinderMob {
                 totalPriority += ability.weight;
             }
 
-            Level level = mob.level();
+            Level level = this.level();
             if (level instanceof ServerLevel) {
-                String entityName = mob.getName().getString();
+                String entityName = this.getName().getString();
                 String abilityName = selectedAbility.getDescription().getString();
                 int abilityPriority = 0;
                 for (WeightedAbility ability : weightedAbilities) {
@@ -504,23 +519,23 @@ public abstract class LOTMob extends PathfinderMob {
                         break;
                     }
                 }
-                LOTM.LOGGER.info("{} chose ability {} with a {}/{} probability. Current spirituality is {}/{}. Used Spirituality of ability is {}", entityName, abilityName, abilityPriority, totalPriority, BeyonderUtil.getSpirituality(mob), BeyonderUtil.getMaxSpirituality(mob), selectedAbility.getSpirituality());
+                LOTM.LOGGER.info("{} chose ability {} with a {}/{} probability. Current spirituality is {}/{}. Used Spirituality of ability is {}", entityName, abilityName, abilityPriority, totalPriority, this.getSpirituality(), this.getMaxSpirituality(), selectedAbility.getSpirituality());
             }
-            ItemStack originalMainHand = mob.getMainHandItem().copy();
+            ItemStack originalMainHand = this.getMainHandItem().copy();
             if (!originalMainHand.isEmpty()) {
                 CompoundTag originalItemTag = new CompoundTag();
                 originalMainHand.save(originalItemTag);
-                mob.getPersistentData().put("originalMainHandItem", originalItemTag);
+                this.getPersistentData().put("originalMainHandItem", originalItemTag);
             }
-            mob.setItemInHand(InteractionHand.MAIN_HAND, selectedAbility.getDefaultInstance());
-            useAvailableAbilityAsMob(mob);
-            BeyonderUtil.useSpirituality(mob, selectedAbility.getSpirituality());
-            ItemStack originalItem = mob.getPersistentData().contains("originalMainHandItem") ? ItemStack.of(mob.getPersistentData().getCompound("originalMainHandItem")) : ItemStack.EMPTY;
+            this.setItemInHand(InteractionHand.MAIN_HAND, selectedAbility.getDefaultInstance());
+            useAvailableAbilityAsMob(this);
+            useSpirituality(selectedAbility.getSpirituality());
+            ItemStack originalItem = this.getPersistentData().contains("originalMainHandItem") ? ItemStack.of(this.getPersistentData().getCompound("originalMainHandItem")) : ItemStack.EMPTY;
             if (!originalItem.isEmpty()) {
-                mob.setItemInHand(InteractionHand.MAIN_HAND, originalItem);
-                mob.getPersistentData().remove("originalMainHandItem");
+                this.setItemInHand(InteractionHand.MAIN_HAND, originalItem);
+                this.getPersistentData().remove("originalMainHandItem");
             } else {
-                mob.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             }
         }
     }

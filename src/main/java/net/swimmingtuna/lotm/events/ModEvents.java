@@ -74,6 +74,7 @@ import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.AllyMaker;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.*;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.CycleOfFate;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.LuckManipulation;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.ProbabilityManipulationWipe;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Sailor.AqueousLightDrown;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Sailor.LightningRedirection;
@@ -705,8 +706,7 @@ public class ModEvents {
                 int ignoreDamage = tag.getInt("luckIgnoreDamage");
                 if (ignoreDamage >= 1) {
                     event.setCanceled(true);
-                    attacked.getPersistentData().putInt("luckIgnoreDamage", attacked.getPersistentData().getInt("luckIgnoreDamage") - 1);
-
+                    LuckManipulation.putIgnoreDamage(attacked, attacked.getPersistentData().getInt("luckIgnoreDamage") - 1);
                 }
                 if (tag.getInt("inStormSeal") >= 1) {
                     event.setCanceled(true);
@@ -957,7 +957,9 @@ public class ModEvents {
                     }
                     if (ignoreDamage >= 1) {
                         event.setCanceled(true);
-                        entity.getPersistentData().putInt("luckIgnoreDamage", entity.getPersistentData().getInt("luckIgnoreDamage") - 1);
+                        if (entity instanceof LivingEntity living) {
+                            LuckManipulation.putIgnoreDamage(living, entity.getPersistentData().getInt("luckIgnoreDamage") - 1);
+                        }
                     } else if (doubleDamage >= 1) {
                         event.setAmount(event.getAmount() * 2);
                         entity.getPersistentData().putInt("luckDoubleDamage", entity.getPersistentData().getInt("luckDoubleDamage") - 1);

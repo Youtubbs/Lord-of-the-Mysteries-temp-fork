@@ -64,8 +64,8 @@ public class FortuneAppropiation extends SimpleAbilityItem {
                         tag.putDouble("luck", 0);
                     }
                     if (ignoreDamage >= 1) {
-                        livingTag.putInt("luckIgnoreDamage", pIgnoreDamage + ignoreDamage);
-                        tag.putInt("luckIgnoreDamage", 0);
+                        LuckManipulation.putIgnoreDamage(livingEntity, pIgnoreDamage + ignoreDamage);
+                        LuckManipulation.putIgnoreDamage(entity, 0);
                     }
                     if (diamonds >= 1) {
                         livingTag.putInt("luckDiamonds", pDiamonds + diamonds);

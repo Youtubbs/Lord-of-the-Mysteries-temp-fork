@@ -33,6 +33,7 @@ import net.swimmingtuna.lotm.entity.EntityGoals.DemonicWolfTrackTargetGoal;
 import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
 import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
@@ -431,6 +432,11 @@ public class ShadowlessDemonicWolfEntity extends LOTMob implements GeoEntity {
         super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
         return result;
+    }
+
+    @Override
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return new ShadowlessDemonicWolfEntity(EntityInit.SHADOWLESS_DEMONIC_WOLF.get(), serverLevel);
     }
 
     @Override

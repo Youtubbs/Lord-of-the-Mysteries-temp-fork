@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
@@ -26,7 +27,9 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.gui.PotionCauldronMenu;
 import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.recipe.PotionCauldronRecipe;
 import net.swimmingtuna.lotm.capabilities.potion_recipes_data.PotionRecipesUtil;
+import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.init.BlockEntityInit;
+import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,7 +70,7 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
 
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if(cap == ForgeCapabilities.ITEM_HANDLER){
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
             return lazyItemHandler.cast();
         }
         return super.getCapability(cap, side);
@@ -85,13 +88,13 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
         lazyItemHandler.invalidate();
     }
 
-    public void clearPlayerData(){
+    public void clearPlayerData() {
         currentPlayer = null;
     }
 
-    public void drops(){
+    public void drops() {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for(int i = 0; i < itemHandler.getSlots(); i++){
+        for (int i = 0; i < itemHandler.getSlots(); i++) {
             inventory.setItem(i, itemHandler.getStackInSlot(i));
         }
         Containers.dropContents(level, worldPosition, inventory);
@@ -123,11 +126,15 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
     }
 
     public void tick(Level level1, BlockPos pos, BlockState state1) {
-        if(hasRecipe()){
+        if (hasRecipe()) {
             craftItem();
         }
+        if (Configs.COMMON.removePotionCauldrons.get()) {
+            BeyonderUtil.setAsBlockIgnoreConfigBE(level1, pos, Blocks.AIR);
+            return;
+        }
         //if (level1.getGameTime() % 50 == 0) {
-            //debugPrintRecipes();
+        //debugPrintRecipes();
         //}
 
         boolean hasItems = false;
@@ -138,7 +145,7 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
             }
         }
         if (this.getBlockState().getBlock() instanceof PotionCauldron potionCauldron) {
-            potionCauldron.updateLitState(level, pos, hasItems);
+            potionCauldron.updateLitState(level1, pos, hasItems);
             setChanged();
         }
         if (hasItems) {
@@ -188,9 +195,12 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
     private void craftItem() {
         Optional<PotionCauldronRecipe> recipe = getCurrentRecipe();
         ItemStack result = recipe.get().getResultItem(null);
-
-        if(currentPlayer == null || !PotionRecipesUtil.haveRecipe(currentPlayer, result)){
-            if(currentPlayer != null) {
+        boolean hasRecipe = true;
+        if (!Configs.COMMON.needToKnowRecipes.get() && !PotionRecipesUtil.haveRecipe(currentPlayer, result)) {
+            hasRecipe = false;
+        }
+        if (currentPlayer == null || hasRecipe) {
+            if (currentPlayer != null) {
                 currentPlayer.displayClientMessage(Component.literal("You dont know this recipe").withStyle(ChatFormatting.RED), true);
                 currentPlayer.closeContainer();
             }
@@ -215,7 +225,7 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
 
     private Optional<PotionCauldronRecipe> getCurrentRecipe() {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for(int i = 0; i < itemHandler.getSlots(); i++){
+        for (int i = 0; i < itemHandler.getSlots(); i++) {
             inventory.setItem(i, itemHandler.getStackInSlot(i));
         }
 

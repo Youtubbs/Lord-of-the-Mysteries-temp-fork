@@ -14,6 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -36,7 +37,7 @@ import java.util.Random;
 
 import static net.swimmingtuna.lotm.util.BeyonderUtil.useAvailableAbilityAsMob;
 
-public abstract class LOTMob extends PathfinderMob {
+public abstract class LOTMob extends Animal {
 
     protected static final EntityDataAccessor<Integer> SEQUENCE = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<String> PATHWAY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.STRING);
@@ -51,10 +52,9 @@ public abstract class LOTMob extends PathfinderMob {
     protected static final EntityDataAccessor<Integer> DISTANCE_FROM_TARGET = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> USE_CUSTOM_ABILITIES = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
 
-    // Store custom abilities as a list (will be saved/loaded via NBT)
     private List<Item> customAbilities = new ArrayList<>();
 
-    protected LOTMob(EntityType<? extends PathfinderMob> pEntityType, Level pLevel) {
+    protected LOTMob(EntityType<? extends Animal> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
     }
 
@@ -152,17 +152,17 @@ public abstract class LOTMob extends PathfinderMob {
                 }
             }
 
-            if (this.tickCount % 20 == 0) {
-                BeyonderClass pathway = BeyonderUtil.getPathway(this);
+            if (this.tickCount % 70 == 0) {
+                BeyonderClass pathway = this.getCurrentPathway();
                 if (pathway != null) {
                     if (BeyonderUtil.getSpirituality(this) < BeyonderUtil.getMaxSpirituality(this)) {
                         int sequence = BeyonderUtil.getSequence(this);
                         RandomSource random = this.getRandom();
                         double increase = ((Mth.nextDouble(random, 0.1, 1.0) * (pathway.spiritualityRegen().get(sequence) * 1.5f)) / 5) * 20.0;
                         BeyonderUtil.addSpirituality(this, (int) increase);
-                        if (this.shouldUseAbilities()) {
-                            this.selectAndUseAbility();
-                        }
+                    }
+                    if (this.shouldUseAbilities()) {
+                        this.selectAndUseAbility();
                     }
                     CompoundTag persistentData = this.getPersistentData();
                     List<String> keysToDecrement = new ArrayList<>();
@@ -477,12 +477,8 @@ public abstract class LOTMob extends PathfinderMob {
     public void selectAndUseAbility() {
         List<Item> availableAbilities = this.getAbilities();
         if (availableAbilities.isEmpty()) {
-            LOTM.LOGGER.info("1");
             return;
-        } else {
-            LOTM.LOGGER.info(availableAbilities.toString());
         }
-        LOTM.sendMessageToAllPlayers("SPIRITUALITY IS " + this.getSpirituality());
         List<WeightedAbility> weightedAbilities = new ArrayList<>();
         int currentSpirituality = this.getSpirituality();
         for (Item item : availableAbilities) {

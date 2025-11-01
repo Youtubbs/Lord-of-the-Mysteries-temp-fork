@@ -144,7 +144,7 @@ public class BattleHypnotism extends SimpleAbilityItem {
             int sequence = BeyonderUtil.getSequence(livingEntity);
             BeyonderUtil.getDreamIntoReality(livingEntity);
             for (Mob mob : target.level().getEntitiesOfClass(Mob.class, target.getBoundingBox().inflate((20 - sequence) * BeyonderUtil.getDreamIntoReality(livingEntity)))) {
-                if (mob != target) {
+                if (mob != target && mob != livingEntity) {
                     mobTotalHP += (int) (mob.getMaxHealth() / 10);
                     if (mobTotalHP >= 100) {
                         mobTotalHP = 100;

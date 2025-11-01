@@ -32,6 +32,7 @@ import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
 import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.TrickFreezing;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.TrickWind;
@@ -461,6 +462,11 @@ public class AsmannEntity extends LOTMob implements GeoEntity {
         super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
         return result;
+    }
+
+    @Override
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return new AsmannEntity(EntityInit.ASMANN.get(), serverLevel);
     }
 
     @Override

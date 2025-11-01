@@ -200,6 +200,10 @@ public class BeyonderUtil {
         entity.level().setBlock(pos, block.defaultBlockState(), 2);
     }
 
+    public static void setAsBlockIgnoreConfigBE(Level level, BlockPos pos, Block block) {
+        level.setBlock(pos, block.defaultBlockState(), 2);
+    }
+
     public static void setAirBE(Level level, BlockPos pos) {
         if (Configs.COMMON.shouldDestroyBlocks.get() && !isChunkProtectedBE(level, pos)) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);

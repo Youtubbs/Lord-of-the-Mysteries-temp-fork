@@ -18,6 +18,9 @@ public class DragonModel extends GeoModel<DragonEntity> {
     @SuppressWarnings("removal")
     @Override
     public ResourceLocation getTextureResource(DragonEntity entity) {
+        if (entity.getTextureChoice() > 5) {
+            return new ResourceLocation(LOTM.MOD_ID, "texture/entity/dragon_green.png");
+        }
         return new ResourceLocation(LOTM.MOD_ID, "textures/entity/dragon.png");
     }
 

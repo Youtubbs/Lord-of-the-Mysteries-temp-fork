@@ -36,6 +36,8 @@ public class AttributeAdder {
                 ShadowlessDemonicWolfEntity::checkEndIslandSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(EntityInit.ASMANN.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 AsmannEntity::checkAsmannSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(EntityInit.DRAGON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                DragonEntity::checkDragonSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
 

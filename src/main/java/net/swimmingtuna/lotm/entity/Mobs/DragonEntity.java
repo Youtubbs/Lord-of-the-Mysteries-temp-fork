@@ -1,11 +1,13 @@
 package net.swimmingtuna.lotm.entity.Mobs;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -20,19 +22,19 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.DragonBreathEntity;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonAttackGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonRandomFlyGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonTrackTargetGoal;
 import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
 import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
-import net.swimmingtuna.lotm.entity.Movement.MMWalkNodeProcessor;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.init.ParticleInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -48,7 +50,6 @@ import software.bernie.geckolib.core.object.PlayState;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 public class DragonEntity extends LOTMob implements GeoEntity {
@@ -60,6 +61,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     private static final EntityDataAccessor<Integer> DRAGON_SEQUENCE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> IS_SPECTATOR = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> REST_TIME = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> TEXTURE_CHOICE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
 
     // Animation tick counters
     private static final EntityDataAccessor<Integer> FIRE_TICKS = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
@@ -139,7 +141,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         }
         return flySpeed;
     }
-
 
 
     @Override
@@ -240,6 +241,44 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()) {
+            int sequence = this.getCurrentSequence();
+            if (this.tickCount % 100000 == 0) {
+                int multipliedTickCount = this.tickCount * 100000;
+                if (this.tickCount > multipliedTickCount * 2) { //10 DAYS
+                    if (this.getCurrentPathway() == null || this.getCurrentSequence() > 6) {
+                        this.setPathway(BeyonderClassInit.SPECTATOR.get());
+                        this.setSequence(6);
+                        AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
+                        if (maxHealth != null) {
+                            maxHealth.setBaseValue(800);
+                        }
+                    }
+                }
+                if (this.tickCount > multipliedTickCount * 5) { //25 DAYS
+                    this.setPathway(BeyonderClassInit.SPECTATOR.get());
+                    this.setSequence(5);
+                    AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
+                    if (maxHealth != null) {
+                        maxHealth.setBaseValue(1100);
+                    }
+                }
+                if (this.tickCount > multipliedTickCount * 10) { //50 DAYS
+                    this.setPathway(BeyonderClassInit.SPECTATOR.get());
+                    this.setSequence(4);
+                    AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
+                    if (maxHealth != null) {
+                        maxHealth.setBaseValue(2000);
+                    }
+                }
+                if (this.tickCount > multipliedTickCount * 20) { //100 DAYS
+                    this.setPathway(BeyonderClassInit.SPECTATOR.get());
+                    this.setSequence(3);
+                    AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
+                    if (maxHealth != null) {
+                        maxHealth.setBaseValue(3400);
+                    }
+                }
+            }
             if (BeyonderUtil.inCombat(this)) {
                 LivingEntity attacker = this.getLastAttacker();
                 if (attacker != null && attacker.distanceTo(this) < 40 && attacker != this) {
@@ -381,7 +420,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         } else if (this.getCurrentSequence() == 4) {
             slashDistance += 12;
             spacing += 5;
-        }  else if (this.getCurrentSequence() == 3) {
+        } else if (this.getCurrentSequence() == 3) {
             slashDistance += 25;
             spacing += 10;
         }
@@ -448,7 +487,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     }
 
 
-
     public int getAttackCooldown() {
         return this.entityData.get(ATTACK_COOLDOWN);
     }
@@ -456,7 +494,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     protected EntityDataAccessor<Integer> getSequenceDataAccessor() {
         return SEQUENCE;
     }
-
 
 
     @Override
@@ -644,6 +681,14 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         return getCurrentAnimationState() == state;
     }
 
+    public void setTextureChoice(int textureChoice) {
+        this.entityData.set(TEXTURE_CHOICE, textureChoice);
+    }
+
+    public int getTextureChoice() {
+        return this.entityData.get(TEXTURE_CHOICE);
+    }
+
     @Override
     protected void actuallyHurt(DamageSource pDamageSource, float pDamageAmount) {
         if (this.getTarget() == null || !this.getIsFlying()) {
@@ -665,6 +710,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         this.entityData.define(ATTACK_COOLDOWN, 0);
         this.entityData.define(DRAGON_SEQUENCE, 6);
         this.entityData.define(REST_TIME, 0);
+        this.entityData.define(TEXTURE_CHOICE, 0);
         this.entityData.define(IS_SPECTATOR, false);
         this.entityData.define(ANIMATION_STATE, DragonAnimationState.IDLE.getId());
 
@@ -683,12 +729,18 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     }
 
     @Override
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return new DragonEntity(EntityInit.DRAGON.get(), serverLevel);
+    }
+
+    @Override
     public void addAdditionalSaveData(@NotNull CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("AnimationState", getCurrentAnimationState().getId());
         compound.putInt("FireTicks", getFireTicks());
         compound.putInt("BiteTicks", getBiteTicks());
         compound.putInt("SlashTicks", getSlashTicks());
+        compound.putInt("TextureChoice", getTextureChoice());
         compound.putInt("FlyTransitionTicks", getFlyTransitionTicks());
         compound.putBoolean("WasFlying", getWasFlying());
         compound.putBoolean("Resting", getIsResting());
@@ -700,6 +752,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         setAnimationState(DragonAnimationState.fromId(compound.getInt("AnimationState")));
         setFireTicks(compound.getInt("FireTicks"));
         setBiteTicks(compound.getInt("BiteTicks"));
+        setTextureChoice(compound.getInt("TextureChoice"));
         setSlashTicks(compound.getInt("SlashTicks"));
         setFlyTransitionTicks(compound.getInt("FlyTransitionTicks"));
         setWasFlying(compound.getBoolean("WasFlying"));
@@ -780,13 +833,11 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     public void selectAndUseAbility() {
         String anim = this.getCurrentAnimation();
         if (!Set.of("walk", "fly", "idle").contains(anim)) {
-            LOTM.LOGGER.info("CURRENT ANIMATION IS " + anim);
             return;
         }
 
         super.selectAndUseAbility();
     }
-
 
 
     @Override
@@ -835,39 +886,54 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     @Override
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
-        if (Math.random() > 0.5) {
-            AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
-            this.setPathway(BeyonderClassInit.SPECTATOR.get());
-            int random = (int) BeyonderUtil.getPositiveRandomInRange(100);
-            if (random <= 50) {
-                if (maxHealth != null) {
-                    maxHealth.setBaseValue(800);
-                    this.setHealth(800);
+        if (!this.isBaby()) {
+            if (Math.random() > 0.5) {
+                this.setPathway(BeyonderClassInit.SPECTATOR.get());
+                int random = (int) BeyonderUtil.getPositiveRandomInRange(1000);
+                if (random <= 600) {
+                    this.setSequence(6);
+                } else if (random <= 900) {
+                    this.setSequence(5);
+                } else if (random <= 998) {
+                    this.setSequence(4);
+                } else {
+                    this.setSequence(3);
                 }
-                this.setSequence(6);
-            } else if (random <= 85) {
-                if (maxHealth != null) {
-                    maxHealth.setBaseValue(1100);
-                    this.setHealth(1100);
-                }
-                this.setSequence(5);
-            } else if (random <= 98) {
-                if (maxHealth != null) {
-                    maxHealth.setBaseValue(2000);
-                    this.setHealth(2000);
-                }
-                this.setSequence(4);
             } else {
-                if (maxHealth != null) {
-                    maxHealth.setBaseValue(3400);
-                    this.setHealth(3400);
-                }
-                this.setSequence(3);
+                this.setSequence(6);
             }
-        } else {
-            this.setSequence(6);
+            AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
+            int newHealth = 600;
+            int sequence = this.getCurrentSequence();
+            if (sequence == 6) {
+                newHealth = 800;
+            } else if (sequence == 5) {
+                newHealth = 1100;
+            } else if (sequence == 4) {
+                newHealth = 2000;
+            } else if (sequence == 3) {
+                newHealth = 3400;
+            }
+            if (maxHealth != null) {
+                maxHealth.setBaseValue(newHealth);
+                this.setHealth(newHealth);
+            }
         }
+        int random = (int) BeyonderUtil.getPositiveRandomInRange(10);
+        this.setTextureChoice(random);
         return result;
+    }
+
+    public static boolean checkDragonSpawnRules(EntityType<? extends DragonEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        if (level.getLevel().dimension() != Level.OVERWORLD) {
+            return false;
+        }
+        BlockState blockBelow = level.getBlockState(pos.below());
+        if (!blockBelow.isValidSpawn(level, pos.below(), entityType)) {
+            return false;
+        }
+
+        return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
     }
 
     @Override

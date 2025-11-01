@@ -20,6 +20,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
@@ -70,46 +71,9 @@ public class FateReincarnation extends LeftClickHandlerSkillP {
             } else {
                 player.getPersistentData().putBoolean("monsterReincarnation", false);
             }
-        }
-    }
-
-    private static void restoreDataReboot(LivingEntity player, CompoundTag tag) {
-        for (MobEffectInstance activeEffect : new ArrayList<>(player.getActiveEffects())) {
-            player.removeEffect(activeEffect.getEffect());
-        }
-        int age = tag.getInt("monsterRebootAge");
-        int sanity = tag.getInt("monsterRebootSanity");
-        int luck = tag.getInt("monsterRebootLuck");
-        int misfortune = tag.getInt("monsterRebootMisfortune");
-        int corruption = tag.getInt("monsterRebootCorruption");
-        int health = tag.getInt("monsterRebootHealth");
-        int spirituality = tag.getInt("monsterRebootSpirituality");
-        int effectCount = tag.getInt("monsterRebootPotionEffectsCount");
-        int ageDecay = tag.getInt("monsterRebootAgeDecay");
-        for (int i = 0; i < effectCount; i++) {
-            CompoundTag effectTag = tag.getCompound("monsterRebootPotionEffect_" + i);
-            MobEffectInstance effect = MobEffectInstance.load(effectTag);
-            if (effect != null) {
-                player.addEffect(effect);
-            }
-        }
-        tag.putInt("ageDecay", ageDecay);
-        tag.putInt("age", age);
-        tag.putDouble("sanity", sanity);
-        tag.putDouble("corruption", corruption);
-        tag.putDouble("luck", luck);
-        tag.putDouble("misfortune", misfortune);
-        BeyonderUtil.setSpirituality(player, spirituality);
-        player.setHealth(Math.max(1, health));
-        List<Item> beyonderAbilities = BeyonderUtil.getAbilities(player);
-        for (Item item : beyonderAbilities) {
-            if (player instanceof Player pPlayer) {
-                if (item instanceof SimpleAbilityItem simpleAbilityItem) {
-                    String itemCooldowns = item.getDescription().toString();
-                    float savedCooldownPercent = tag.getFloat("monsterRebootCooldown" + itemCooldowns);
-                    int remainingCooldownTicks = (int) (simpleAbilityItem.getCooldown() * savedCooldownPercent);
-                    pPlayer.getCooldowns().addCooldown(item, remainingCooldownTicks);
-                }
+            BeyonderClass pathway = BeyonderUtil.getPathway(player);
+            if (pathway != null) {
+                player.getPersistentData().putString("monsterReincarnationPathway", BeyonderUtil.getPathwayName(pathway));
             }
         }
     }
@@ -132,6 +96,8 @@ public class FateReincarnation extends LeftClickHandlerSkillP {
             ScaleData scaleData = ScaleTypes.BASE.getScaleData(livingEntity);
             boolean y = livingEntity.getPersistentData().getBoolean("monsterReincarnation");
             int x = tag.getInt("monsterReincarnationCounter");
+            String pathwayString = tag.getString("monsterReincarnationPathway");
+            BeyonderClass pathway = BeyonderUtil.getPathwayByName(pathwayString);
             if (x == 0) {
                 EventManager.removeFromRegularLoop(livingEntity, EFunctions.FATEREINCARNATION.get());
             }
@@ -144,30 +110,30 @@ public class FateReincarnation extends LeftClickHandlerSkillP {
                     removePathwayForMonster(livingEntity);
                 } else if (x >= 6900) {
                     scaleData.setScale(0.25f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 9);
+                    setPathwayAndSequence(livingEntity,pathway, 9);
                 } else if (x >= 6600) {
                     scaleData.setScale(0.35f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 8);
+                    setPathwayAndSequence(livingEntity,pathway, 8);
                 } else if (x >= 6050) {
                     scaleData.setScale(0.5f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 7);
+                    setPathwayAndSequence(livingEntity,pathway, 7);
                 } else if (x >= 5300) {
                     scaleData.setScale(0.6f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 6);
+                    setPathwayAndSequence(livingEntity,pathway, 6);
                 } else if (x >= 4200) {
                     scaleData.setScale(0.7f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 5);
+                    setPathwayAndSequence(livingEntity,pathway, 5);
                 } else if (x >= 3200) {
                     scaleData.setScale(0.85f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 4);
+                    setPathwayAndSequence(livingEntity,pathway, 4);
                 } else if (x >= 1800) {
                     scaleData.setScale(0.9f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 3);
+                    setPathwayAndSequence(livingEntity,pathway, 3);
                 } else if (x >= 2) {
                     scaleData.setScale(1.0f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 2);
+                    setPathwayAndSequence(livingEntity,pathway, 2);
                 } else if (x == 1) {
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 1);
+                    setPathwayAndSequence(livingEntity,pathway, 1);
                 }
             } else {
                 if (x >= 1) {
@@ -179,41 +145,41 @@ public class FateReincarnation extends LeftClickHandlerSkillP {
                 }
                 if (x >= 7010 && x <= 7139) {
                     scaleData.setScale(0.25f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 9);
+                    setPathwayAndSequence(livingEntity,pathway, 9);
                 }
                 if (x >= 6800 && x <= 7009) {
                     scaleData.setScale(0.35f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 8);
+                    setPathwayAndSequence(livingEntity,pathway, 8);
                 }
                 if (x >= 6400 && x <= 6799) {
                     scaleData.setScale(0.5f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 7);
+                    setPathwayAndSequence(livingEntity,pathway, 7);
                 }
                 if (x >= 5850 && x <= 6399) {
                     scaleData.setScale(0.6f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 6);
+                    setPathwayAndSequence(livingEntity,pathway, 6);
                 }
                 if (x >= 5050 && x <= 5849) {
                     scaleData.setScale(0.7f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 5);
+                    setPathwayAndSequence(livingEntity,pathway, 5);
                 }
                 if (x >= 4150 && x <= 5049) {
                     scaleData.setScale(0.85f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 4);
+                    setPathwayAndSequence(livingEntity,pathway, 4);
                 }
                 if (x >= 2949 && x <= 4149) {
                     scaleData.setScale(0.9f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 3);
+                    setPathwayAndSequence(livingEntity,pathway, 3);
                 }
                 if (x >= 1650 && x <= 2950) {
                     scaleData.setScale(1.0f);
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 2);
+                    setPathwayAndSequence(livingEntity,pathway, 2);
                 }
                 if (x >= 2 && x <= 1649) {
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 1);
+                    setPathwayAndSequence(livingEntity,pathway, 1);
                 }
                 if (x == 1) {
-                    setPathwayAndSequence(livingEntity,BeyonderClassInit.MONSTER.get(), 0);
+                    setPathwayAndSequence(livingEntity,pathway, 0);
                 }
             }
         }

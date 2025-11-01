@@ -46,6 +46,8 @@ public class Configs {
         public ForgeConfigSpec.BooleanValue shouldWeakMobsHaveLuckAndCorruption;
         public ForgeConfigSpec.BooleanValue shouldMobsDestroyBlocks;
         public ForgeConfigSpec.BooleanValue shouldHaveProximityChat;
+        public ForgeConfigSpec.BooleanValue removePotionCauldrons;
+        public ForgeConfigSpec.BooleanValue needToKnowRecipes;
         public ForgeConfigSpec.ConfigValue<List<? extends Integer>> safeSequences;
 
 
@@ -60,6 +62,7 @@ public class Configs {
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.push("LOTMC Configs");
+
             damageMultiplier = builder
                     .comment("The amount that damage should be multiplied by in the mod, damage doesn't mean damage dealt, but just how much stronger the ability will be in one way or another.",
                             "The ability can either be made to have a larger range, longer effect duration, more damage, or something else. Very case by case.",
@@ -135,6 +138,14 @@ public class Configs {
             shouldWeakMobsHaveLuckAndCorruption = builder
                     .comment("If enabled, weak mobs will also be able to be under the effects of corruption/luck/misfortune, but at the cost of a bit of lag. Disable if your server is laggy")
                     .define("Weak Mobs Corruption And Luck", true);
+
+            removePotionCauldrons = builder
+                    .comment("If enabled, all potion cauldrons will be broken upon loading into a world, to help adapt your multiplayer world to the latest update")
+                    .define("Remove Potion Cauldrons", true);
+            needToKnowRecipes = builder
+                    .comment("If enabled, you will need to naturally find potion recipes before you can successfully craft them in a potion cauldron.")
+                    .define("Required To Know Recipes", true);
+
 
 
             builder.pop()

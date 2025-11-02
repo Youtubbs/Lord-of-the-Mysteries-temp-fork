@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
+import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
@@ -63,7 +64,7 @@ public class Teleportation extends SimpleAbilityItem {
         return InteractionResult.SUCCESS;
     }
 
-    public static void removeCopies(LivingEntity player){
+    public static void removeCopies(LivingEntity player) {
         for (PlayerMobEntity playerMobEntity : BeyonderUtil.getAllPlayerMobEntities(player.level())) {
             if (playerMobEntity.getCreator() != null && playerMobEntity.getCreator().is(player) && playerMobEntity.getPersistentData().getBoolean("shouldFlicker")) {
                 playerMobEntity.remove(Entity.RemovalReason.DISCARDED);
@@ -231,17 +232,24 @@ public class Teleportation extends SimpleAbilityItem {
                     if (creator.isAlive()) {
                         if (event.getAmount() > creator.getHealth() + 10) {
                             playerMobEntity.remove(Entity.RemovalReason.DISCARDED);
-                            creator.sendSystemMessage(Component.empty().append(Component.literal("Your copy flickering at ").withStyle(ChatFormatting.AQUA)).append(Component.literal(String.format("%.1f, %.1f, %.1f", playerMobEntity.getX(), playerMobEntity.getY(), playerMobEntity.getZ())).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append(Component.literal(" was removed due to too much damage").withStyle(ChatFormatting.AQUA)));
+                            if (!BeyonderUtil.isConcealed(playerMobEntity) && !ConcealedUtils.isConcealed(playerMobEntity)) {
+                                creator.sendSystemMessage(Component.empty().append(Component.literal("Your copy flickering at ").withStyle(ChatFormatting.AQUA)).append(Component.literal(String.format("%.1f, %.1f, %.1f", playerMobEntity.getX(), playerMobEntity.getY(), playerMobEntity.getZ())).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append(Component.literal(" was removed due to too much damage").withStyle(ChatFormatting.AQUA)));
+                            }
                         }
                         if (creator.getHealth() > 10) {
                             event.setCanceled(true);
                             if (x) {
                                 creator.hurt(event.getSource(), amount);
-                                creator.sendSystemMessage(Component.empty().append(Component.literal("Your copy flickering at ").withStyle(ChatFormatting.AQUA)).append(Component.literal(String.format("%.1f, %.1f, %.1f", playerMobEntity.getX(), playerMobEntity.getY(), playerMobEntity.getZ())).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append(Component.literal(" hurt you.").withStyle(ChatFormatting.AQUA)));
+                                if (!BeyonderUtil.isConcealed(playerMobEntity) && !ConcealedUtils.isConcealed(playerMobEntity)) {
+
+                                    creator.sendSystemMessage(Component.empty().append(Component.literal("Your copy flickering at ").withStyle(ChatFormatting.AQUA)).append(Component.literal(String.format("%.1f, %.1f, %.1f", playerMobEntity.getX(), playerMobEntity.getY(), playerMobEntity.getZ())).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append(Component.literal(" hurt you.").withStyle(ChatFormatting.AQUA)));
+                                }
                             }
                         } else {
-                            creator.sendSystemMessage(Component.empty().append(Component.literal("Your copy flickering at ").withStyle(ChatFormatting.AQUA)).append(Component.literal(String.format("%.1f, %.1f, %.1f", playerMobEntity.getX(), playerMobEntity.getY(), playerMobEntity.getZ())).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append(Component.literal(" was removed due to your low health.").withStyle(ChatFormatting.AQUA)));
-                            playerMobEntity.remove(Entity.RemovalReason.DISCARDED);
+                            if (!BeyonderUtil.isConcealed(playerMobEntity) && !ConcealedUtils.isConcealed(playerMobEntity)) {
+                                creator.sendSystemMessage(Component.empty().append(Component.literal("Your copy flickering at ").withStyle(ChatFormatting.AQUA)).append(Component.literal(String.format("%.1f, %.1f, %.1f", playerMobEntity.getX(), playerMobEntity.getY(), playerMobEntity.getZ())).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append(Component.literal(" was removed due to your low health.").withStyle(ChatFormatting.AQUA)));
+                                playerMobEntity.remove(Entity.RemovalReason.DISCARDED);
+                            }
                         }
                     } else {
                         playerMobEntity.remove(Entity.RemovalReason.DISCARDED);

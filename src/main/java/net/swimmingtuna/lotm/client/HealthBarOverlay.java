@@ -11,6 +11,8 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.swimmingtuna.lotm.LOTM;
 
+import static net.swimmingtuna.lotm.client.AngerOverlay.MARGIN_FROM_HEALTH_BAR;
+
 public class HealthBarOverlay implements IGuiOverlay {
     private static final Minecraft mc = Minecraft.getInstance();
     public static final HealthBarOverlay INSTANCE = new HealthBarOverlay();
@@ -44,7 +46,7 @@ public class HealthBarOverlay implements IGuiOverlay {
         String healthText = String.format("%.1f/%.1f", player.getHealth(), player.getMaxHealth());
         PoseStack stack = guiGraphics.pose();
         stack.pushPose();
-        stack.translate(x + IMAGE_WIDTH / 2, y - 5, 0);
+        stack.translate(x + IMAGE_WIDTH / 2, y - 5, -100);
         stack.scale(0.5f, 0.5f, 1);
         guiGraphics.drawCenteredString(mc.font, healthText, 1, 15, TEXT_COLOR);
         stack.popPose();

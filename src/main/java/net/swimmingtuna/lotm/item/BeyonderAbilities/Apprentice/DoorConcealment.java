@@ -3,6 +3,7 @@ package net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -45,14 +46,26 @@ public class DoorConcealment extends LeftClickHandlerSkillP {
         }
         useSpirituality(player);
         addCooldown(player);
-        conceal(player);
+        conceal(player, player);
         return InteractionResult.SUCCESS;
     }
 
-    //ESQUIZO
-    public static void conceal(LivingEntity player) {
+    @Override
+    public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
         if (!player.level().isClientSide()) {
-            CompoundTag tag = player.getPersistentData();
+            if (!checkAll(player)) {
+                return InteractionResult.FAIL;
+            }
+            addCooldown(player);
+            useSpirituality(player);
+            conceal(player, interactionTarget);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    public static void conceal(LivingEntity player, LivingEntity interactionTarget) {
+        if (!player.level().isClientSide()) {
+            CompoundTag tag = interactionTarget.getPersistentData();
             int damage = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.DOOR_CONCEALMENT.get());
             tag.putInt("doorConcealment", damage);
         }

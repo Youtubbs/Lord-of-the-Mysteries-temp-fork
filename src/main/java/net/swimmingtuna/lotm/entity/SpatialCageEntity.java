@@ -52,7 +52,9 @@ public class SpatialCageEntity extends Entity{
     public static void cageTick(LivingEntity entity){
         Level level = entity.level();
         CompoundTag tag = entity.getPersistentData();
-        if(level.isClientSide || !tag.getBoolean("spatialCageIsSealed")) return;
+        if (level.isClientSide || !tag.getBoolean("spatialCageIsSealed")) {
+            return;
+        }
         if(tag.contains("spatialCageSealUUID") && SealedUtils.hasSpecificSeal(entity, tag.getUUID("spatialCageSealUUID"))) {
             double x = tag.getDouble("spatialCageX");
             double y = tag.getDouble("spatialCageY");

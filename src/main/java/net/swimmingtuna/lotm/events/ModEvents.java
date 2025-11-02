@@ -64,10 +64,7 @@ import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
-import net.swimmingtuna.lotm.entity.Mobs.AsmannEntity;
-import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
-import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
-import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
+import net.swimmingtuna.lotm.entity.Mobs.*;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsProvider;
@@ -693,6 +690,9 @@ public class ModEvents {
                 if (attacker instanceof LivingEntity) {
                     SailorClass.sailorAttackEvent(event);
                 }
+                if (attacked.getPersistentData().contains("spatialCageSealUUID") && SealedUtils.hasSpecificSeal(attacked, attacked.getPersistentData().getUUID("spatialCageSealUUID"))) {
+                    event.setCanceled(true);
+                }
                 attacked.getPersistentData().putInt("LOTMinCombat", 300);
                 attacker.getPersistentData().putInt("LOTMinCombat", 300);
                 DoorMirage.doorMirageAttackEvent(event);
@@ -836,6 +836,7 @@ public class ModEvents {
             newWarriorDamageNegation(event);
             MercuryLiquefication.mercuryArmorHurt(event);
             Entity entitySourceOwner = source.getEntity();
+
             if (entitySource != null) {
                 if (entitySourceOwner instanceof Projectile projectile && projectile.getOwner() != null) {
                     entitySourceOwner = projectile.getOwner();
@@ -863,6 +864,9 @@ public class ModEvents {
                 }
                 CompoundTag sourceTag = entitySource.getPersistentData();
                 if (entity instanceof LivingEntity living) {
+                    if (tag.contains("spatialCageSealUUID") && SealedUtils.hasSpecificSeal(living, tag.getUUID("spatialCageSealUUID"))) {
+                        event.setCanceled(true);
+                    }
                     int resLevel = (int) AttributeHelper.getFireResistance(living);
                     if (resLevel > 0) {
                         switch (resLevel) {
@@ -1202,8 +1206,8 @@ public class ModEvents {
                     }
                 }
             }
-            if (entity instanceof AsmannEntity && !event.isCanceled()) {
-                //LOTM.LOGGER.info("SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
+            if (entity instanceof DragonEntity && !event.isCanceled()) {
+                LOTM.LOGGER.info("SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
             }
             DreamWeaving.vexRemover(event);
             PlayerMobSequenceData.onEntityJoinLevel(event);

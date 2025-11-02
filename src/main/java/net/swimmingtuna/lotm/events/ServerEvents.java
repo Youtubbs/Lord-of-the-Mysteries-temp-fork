@@ -28,6 +28,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.SpectatorClass;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
+import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
@@ -667,7 +668,7 @@ public class ServerEvents {
                     break;
                 }
             }
-            if (targetPlayer != null) {
+            if (targetPlayer != null && !ConcealedUtils.isConcealed(targetPlayer) && !BeyonderUtil.isConcealed(targetPlayer)) {
                 int x = (int) targetPlayer.getX();
                 int y = (int) targetPlayer.getY();
                 int z = (int) targetPlayer.getZ();

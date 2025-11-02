@@ -12,6 +12,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.DragonBreathEntity;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonAttackGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonRandomFlyGoal;
@@ -51,6 +53,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 public class DragonEntity extends LOTMob implements GeoEntity {
 
@@ -80,6 +83,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     private static final int BITE_DURATION = 56;
     private static final int SLASH_DURATION = 45;
     private static final int FLY_TRANSITION_DELAY = 5;
+    private static final UUID HEALTH_ADDITION_DRAGON = UUID.fromString("55a8b1a9-e56c-443a-ae85-277ff0d89788");
 
     public enum DragonAnimationState {
         IDLE(0),
@@ -241,7 +245,23 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()) {
-            int sequence = this.getCurrentSequence();
+            if (this.tickCount == 5) {
+                AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
+                int newHealth = 600;
+                if (this.getCurrentSequence() == 6) {
+                    newHealth = 800;
+                } if (this.getCurrentSequence() == 5) {
+                    newHealth = 1100;
+                } if (this.getCurrentSequence() == 4) {
+                    newHealth = 2000;
+                } if (this.getCurrentSequence() == 3) {
+                    newHealth = 3400;
+                }
+                if (maxHealth != null) {
+                    maxHealth.addPermanentModifier(new AttributeModifier(HEALTH_ADDITION_DRAGON, "DRAGON HEALTH ADDITION", newHealth - 600, AttributeModifier.Operation.ADDITION));
+                }
+                this.setHealth(newHealth);
+            }
             if (this.tickCount % 100000 == 0) {
                 int multipliedTickCount = this.tickCount * 100000;
                 if (this.tickCount > multipliedTickCount * 2) { //10 DAYS

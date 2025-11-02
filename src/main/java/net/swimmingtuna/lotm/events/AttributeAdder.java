@@ -25,6 +25,7 @@ public class AttributeAdder {
         event.put(EntityInit.SHADOWLESS_DEMONIC_WOLF.get(), ShadowlessDemonicWolfEntity.setAttributes());
         event.put(EntityInit.ASMANN.get(), AsmannEntity.setAttributes());
         event.put(EntityInit.DRAGON.get(), DragonEntity.setAttributes());
+        event.put(EntityInit.DEEP_SEA_MARLIN.get(), DeepSeaMarlinEntity.setAttributes());
     }
 
 
@@ -38,6 +39,8 @@ public class AttributeAdder {
                 AsmannEntity::checkAsmannSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(EntityInit.DRAGON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 DragonEntity::checkDragonSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(EntityInit.DEEP_SEA_MARLIN.get(), SpawnPlacements.Type.IN_WATER, Heightmap.Types.OCEAN_FLOOR_WG,
+                DeepSeaMarlinEntity::checkDeepSeaMarlinSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
 

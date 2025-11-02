@@ -23,7 +23,6 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.swimmingtuna.lotm.attributes.AttributeHelper;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;

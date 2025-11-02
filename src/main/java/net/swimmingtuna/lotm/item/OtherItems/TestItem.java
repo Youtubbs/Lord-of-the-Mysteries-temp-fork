@@ -15,8 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
-import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
-import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -60,11 +58,7 @@ public class TestItem extends SimpleAbilityItem {
     public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
         if (!player.level().isClientSide()) {
             if (interactionTarget instanceof DragonEntity dragonEntity) {
-                if (!player.isShiftKeyDown()) {
-                    dragonEntity.triggerFire();
-                } else {
-                    dragonEntity.triggerSlash();
-                }
+                dragonEntity.setTextureChoice(9);
             }
         }
         return InteractionResult.SUCCESS;

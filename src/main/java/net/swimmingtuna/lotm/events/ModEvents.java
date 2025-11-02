@@ -28,7 +28,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.api.distmarker.Dist;
@@ -53,8 +52,6 @@ import net.swimmingtuna.lotm.beyonder.MonsterClass;
 import net.swimmingtuna.lotm.beyonder.SailorClass;
 import net.swimmingtuna.lotm.beyonder.WarriorClass;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
-import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.block.PotionCauldron;
-import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.block.PotionCauldronBlockEntity;
 import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
 import net.swimmingtuna.lotm.capabilities.concealed_space.ConcealedSpaceUtils;
 import net.swimmingtuna.lotm.capabilities.doll_data.DollUtils;
@@ -101,7 +98,6 @@ import net.swimmingtuna.lotm.world.worlddata.Sequence0Data;
 import net.swimmingtuna.lotm.world.worldgen.MirrorWorldChunkGenerator;
 import net.swimmingtuna.lotm.world.worldgen.dimension.DimensionInit;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -1206,8 +1202,8 @@ public class ModEvents {
                     }
                 }
             }
-            if (entity instanceof DragonEntity && !event.isCanceled()) {
-                LOTM.LOGGER.info("SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
+            if ((entity instanceof DragonEntity || entity instanceof DeepSeaMarlinEntity)) {
+                LOTM.LOGGER.info(entity.getName().getString() + " SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
             }
             DreamWeaving.vexRemover(event);
             PlayerMobSequenceData.onEntityJoinLevel(event);

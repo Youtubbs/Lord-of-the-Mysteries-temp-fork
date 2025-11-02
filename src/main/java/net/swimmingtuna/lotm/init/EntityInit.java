@@ -208,6 +208,13 @@ public class EntityInit {
                     .build(new ResourceLocation(LOTM.MOD_ID, "dragon").toString())
     );
 
+    public static final RegistryObject<EntityType<DeepSeaMarlinEntity>> DEEP_SEA_MARLIN = ENTITIES.register("deep_sea_marlin", () ->
+            EntityType.Builder.<DeepSeaMarlinEntity>of(DeepSeaMarlinEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(1.5F, 0.75F)
+                    .clientTrackingRange(60)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "deep_sea_marlin").toString())
+    );
+
 
     public static void registerEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(PLAYER_MOB_ENTITY.get(), PlayerMobEntity.registerAttributes().build());

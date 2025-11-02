@@ -14,11 +14,14 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.swimmingtuna.lotm.LOTM;
@@ -34,10 +37,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 
 import static net.swimmingtuna.lotm.util.BeyonderUtil.useAvailableAbilityAsMob;
 
-public abstract class LOTMob extends Animal {
+public abstract class LOTMob extends PathfinderMob {
 
     protected static final EntityDataAccessor<Integer> SEQUENCE = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<String> PATHWAY = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.STRING);
@@ -51,10 +55,14 @@ public abstract class LOTMob extends Animal {
     protected static final EntityDataAccessor<Float> FLY_SPEED = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> DISTANCE_FROM_TARGET = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> USE_CUSTOM_ABILITIES = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Integer> IN_LOVE = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+
 
     private List<Item> customAbilities = new ArrayList<>();
+    @Nullable
+    private UUID loveCause;
 
-    protected LOTMob(EntityType<? extends Animal> pEntityType, Level pLevel) {
+    protected LOTMob(EntityType<? extends LOTMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
     }
 
@@ -73,6 +81,8 @@ public abstract class LOTMob extends Animal {
         this.entityData.define(FLY_SPEED, 0.1F);
         this.entityData.define(DISTANCE_FROM_TARGET, 10);
         this.entityData.define(USE_CUSTOM_ABILITIES, false);
+        this.entityData.define(IN_LOVE, 0);
+
     }
 
     @Override
@@ -90,8 +100,10 @@ public abstract class LOTMob extends Animal {
         compound.putFloat("FlySpeed", this.getFlySpeed());
         compound.putInt("DistanceFromTarget", this.getIdealDistanceFromTarget());
         compound.putBoolean("UseCustomAbilities", this.hasCustomAbilities());
-
-        // Save custom abilities
+        compound.putInt("InLove", this.getInLove());
+        if (this.loveCause != null) {
+            compound.putUUID("LoveCause", this.loveCause);
+        }
         if (!customAbilities.isEmpty()) {
             ListTag abilitiesList = new ListTag();
             for (Item item : customAbilities) {
@@ -119,7 +131,9 @@ public abstract class LOTMob extends Animal {
         this.setFlySpeed(compound.getFloat("FlySpeed"));
         this.setIdealDistanceFromTarget(compound.getInt("DistanceFromTarget"));
         this.setUseCustomAbilities(compound.getBoolean("UseCustomAbilities"));
+        this.setInLove(compound.getInt("InLove"));
 
+        this.loveCause = compound.hasUUID("LoveCause") ? compound.getUUID("LoveCause") : null;
         // Load custom abilities
         if (compound.contains("CustomAbilities")) {
             customAbilities.clear();
@@ -135,10 +149,15 @@ public abstract class LOTMob extends Animal {
         }
     }
 
+
     @Override
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()) {
+            int inLove = this.getInLove();
+            if (inLove > 0) {
+                this.setInLove(inLove - 1);
+            }
             if (this.getIsFlying()) {
                 this.fallDistance = 0.0F;
                 LivingEntity target = this.getTarget();
@@ -182,6 +201,37 @@ public abstract class LOTMob extends Animal {
         }
     }
 
+    @Nullable
+    public abstract LOTMob getBreedOffspring(ServerLevel serverLevel, LOTMob mate);
+
+
+    public boolean isInLove() {
+        return this.entityData.get(IN_LOVE) > 0;
+    }
+
+    public void setInLove(@Nullable Player player) {
+        this.entityData.set(IN_LOVE, 600);
+        if (player != null) {
+            this.loveCause = player.getUUID();
+        }
+    }
+
+    public void resetLove() {
+        this.entityData.set(IN_LOVE, 0);
+    }
+
+    public boolean canMate(LOTMob otherMob) {
+        if (otherMob == this) {
+            return false;
+        } else if (otherMob.getClass() != this.getClass()) {
+            return false;
+        } else {
+            return this.isInLove() && otherMob.isInLove();
+        }
+    }
+
+
+
     public List<Item> getAbilities() {
         if (hasCustomAbilities() && !customAbilities.isEmpty()) {
             return new ArrayList<>(customAbilities);
@@ -221,8 +271,17 @@ public abstract class LOTMob extends Animal {
         this.entityData.set(USE_CUSTOM_ABILITIES, useCustom);
     }
 
+    public void setInLove(int inLove) {
+        this.entityData.set(IN_LOVE, inLove);
+    }
+
+    public int getInLove() {
+        return this.entityData.get(IN_LOVE);
+    }
+
     public void handleFlyingWithTarget(LivingEntity target) {
         this.getNavigation().stop();
+        this.getNavigation().setCanFloat(false);
         double idealDistance = this.getIdealDistanceFromTarget();
         double currentDistance = this.distanceTo(target);
 
@@ -465,7 +524,6 @@ public abstract class LOTMob extends Animal {
         this.yHeadRotO = desiredYaw;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);

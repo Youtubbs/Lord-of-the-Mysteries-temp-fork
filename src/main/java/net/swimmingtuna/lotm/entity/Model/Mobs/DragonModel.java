@@ -3,7 +3,6 @@ package net.swimmingtuna.lotm.entity.Model.Mobs;
 import net.minecraft.resources.ResourceLocation;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
-import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 

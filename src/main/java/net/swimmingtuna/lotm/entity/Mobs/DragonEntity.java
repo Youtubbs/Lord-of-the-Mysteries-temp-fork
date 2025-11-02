@@ -12,29 +12,23 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.DragonBreathEntity;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonAttackGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonRandomFlyGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonTrackTargetGoal;
-import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
-import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
@@ -116,7 +110,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
 
     public DragonEntity(EntityType<? extends DragonEntity> dragonEntityEntityType, Level level) {
         super(dragonEntityEntityType, level);
-        moveControl = new MMEntityMoveHelper(this, 7);
     }
 
     @Override
@@ -258,7 +251,9 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                     newHealth = 3400;
                 }
                 if (maxHealth != null) {
-                    maxHealth.addPermanentModifier(new AttributeModifier(HEALTH_ADDITION_DRAGON, "DRAGON HEALTH ADDITION", newHealth - 600, AttributeModifier.Operation.ADDITION));
+                    maxHealth.setBaseValue(newHealth);
+                    this.setHealth(newHealth);
+                    //maxHealth.addPermanentModifier(new AttributeModifier(HEALTH_ADDITION_DRAGON, "DRAGON HEALTH ADDITION", newHealth - 600, AttributeModifier.Operation.ADDITION));
                 }
                 this.setHealth(newHealth);
             }
@@ -749,7 +744,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable LOTMob getBreedOffspring(ServerLevel serverLevel, LOTMob ageableMob) {
         return new DragonEntity(EntityInit.DRAGON.get(), serverLevel);
     }
 
@@ -898,10 +893,13 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         return BeyonderUtil.getAbilities(this);
     }
 
+    /*
     @Override
     protected PathNavigation createNavigation(Level world) {
         return new MMPathNavigateGround(this, world);
     }
+
+     */
 
     @Override
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {

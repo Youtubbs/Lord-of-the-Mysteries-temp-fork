@@ -5,9 +5,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
-import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 
 import java.util.EnumSet;

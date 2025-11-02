@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
-import net.swimmingtuna.lotm.LOTM;
 import org.jetbrains.annotations.NotNull;
 
 import static net.swimmingtuna.lotm.util.BeyonderUtil.getMentalStrength;

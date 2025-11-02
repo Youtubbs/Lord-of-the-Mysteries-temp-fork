@@ -32,9 +32,10 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.entity.EntityGoals.DevourOreGoal;
-import net.swimmingtuna.lotm.entity.Movement.MMEntityMoveHelper;
-import net.swimmingtuna.lotm.entity.Movement.MMPathNavigateGround;
+import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -50,21 +51,30 @@ import software.bernie.geckolib.core.object.PlayState;
 import java.util.HashMap;
 import java.util.Map;
 
-public class GemDevouringWormEntity extends Animal implements GeoEntity {
+public class GemDevouringWormEntity extends LOTMob implements GeoEntity {
 
     private AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 
     private Map<String, Integer> eatenOres = new HashMap<>();
     private int totalOresEaten = 0;
 
-    public GemDevouringWormEntity(EntityType<? extends Animal> pEntityType, Level pLevel) {
+    public GemDevouringWormEntity(EntityType<? extends LOTMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
-        moveControl = new MMEntityMoveHelper(this, 7);
     }
 
     @Override
-    protected PathNavigation createNavigation(Level world) {
-        return new MMPathNavigateGround(this, world);
+    public BeyonderClass getCurrentPathway() {
+        return BeyonderClassInit.APPRENTICE.get();
+    }
+
+    @Override
+    public int getCurrentSequence() {
+        return 9;
+    }
+
+    @Override
+    public boolean shouldUseAbilities() {
+        return false;
     }
 
     @Override
@@ -234,7 +244,7 @@ public class GemDevouringWormEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(@NotNull ServerLevel serverLevel, @NotNull AgeableMob ageableMob) {
+    public @Nullable LOTMob getBreedOffspring(ServerLevel serverLevel, LOTMob ageableMob) {
         return EntityInit.GEM_DEVOURING_WORM.get().create(serverLevel);
     }
 
@@ -250,7 +260,7 @@ public class GemDevouringWormEntity extends Animal implements GeoEntity {
         return pos.getY() < 0 && level.getRawBrightness(pos, 0) == 0 && checkMobSpawnRules(entityType, level, spawnType, pos, random);
     }
 
-    public static boolean checkUndergroundSpawnRules(EntityType<? extends Animal> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+    public static boolean checkUndergroundSpawnRules(EntityType<? extends LOTMob> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         //if (pos.getY() >= 30) {
         //    LOTM.LOGGER.info("CANT SPAWN");
         //    return false;

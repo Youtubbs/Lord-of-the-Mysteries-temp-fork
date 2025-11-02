@@ -11,8 +11,6 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.swimmingtuna.lotm.LOTM;
 
-import static net.swimmingtuna.lotm.client.AngerOverlay.MARGIN_FROM_HEALTH_BAR;
-
 public class HealthBarOverlay implements IGuiOverlay {
     private static final Minecraft mc = Minecraft.getInstance();
     public static final HealthBarOverlay INSTANCE = new HealthBarOverlay();

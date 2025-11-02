@@ -534,6 +534,8 @@
   "entity.lotm.shadowless_demonic_wolf": "Shadowless Demonic Wolf",
   "entity.lotm.asmann": "Asmann",
   "entity.lotm.dragon": "Dragon",
+  "entity.lotm.deep_sea_marlin": "Deep Sea Marlin",
+
 
 
 
@@ -604,8 +606,11 @@
   "item.lotm.pure_water": "Pure Water",
   "item.lotm.gem_devouring_worm_spawn_egg": "Gem Devouring Worm Spawn Egg",
   "item.lotm.shadowless_demonic_wolf_spawn_egg": "Shadowless Demonic Wolf Spawn Egg",
+  "item.lotm.deep_sea_marlins_blood": "Deep Sea Marlins Blood",
   "item.lotm.asmann_spawn_egg": "Asmann Spawn Egg",
   "item.lotm.dragon_spawn_egg": "Dragon Spawn Egg",
+  "item.lotm.deep_sea_marlin_spawn_egg": "Deep Sea Marlin Spawn Egg",
+
 
 
   "creativetab.mobs_tab": "LOTM Mobs",

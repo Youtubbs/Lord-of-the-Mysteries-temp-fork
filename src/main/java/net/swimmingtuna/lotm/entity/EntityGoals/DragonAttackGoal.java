@@ -2,7 +2,6 @@ package net.swimmingtuna.lotm.entity.EntityGoals;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 

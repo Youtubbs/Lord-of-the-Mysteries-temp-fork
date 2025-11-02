@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
-import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
 import net.swimmingtuna.lotm.entity.Model.Mobs.DragonModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
@@ -20,7 +19,7 @@ public class DragonRenderer extends GeoEntityRenderer<DragonEntity> {
     @Override
     public ResourceLocation getTextureLocation(DragonEntity entity) {
         if (entity.getTextureChoice() > 5) {
-            return new ResourceLocation(LOTM.MOD_ID, "texture/entity/dragon_green.png");
+            return new ResourceLocation(LOTM.MOD_ID, "textures/entity/dragon_green.png");
         }
         return new ResourceLocation(LOTM.MOD_ID, "textures/entity/dragon.png");
     }

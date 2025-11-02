@@ -86,6 +86,7 @@ public class CreativeTabInit {
                         event.accept(ItemInit.SHADOWLESS_DEMONIC_WOLF_SPAWN_EGG.get());
                         event.accept(ItemInit.ASMANN_SPAWN_EGG.get());
                         event.accept(ItemInit.DRAGON_SPAWN_EGG.get());
+                        event.accept(ItemInit.DEEP_SEA_MARLIN_SPAWN_EGG.get());
                     })
                     .build());
 

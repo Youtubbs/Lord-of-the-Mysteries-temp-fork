@@ -93,20 +93,12 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
     }
 
     @Override
-    public void remove(RemovalReason pReason) {
-        LOTM.sendMessageToAllPlayers("REMOVED MARLIN BECAUSE OF " + pReason);
-        super.remove(pReason);
-    }
-
-    @Override
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
-        LOTM.sendMessageToAllPlayers("FINALIZED SPAWN");
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
     }
 
     public DeepSeaMarlinEntity(EntityType<? extends LOTMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
-        LOTM.sendMessageToAllPlayers("CONSTRUCTOR CALLED!");
         this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
         this.lookControl = new SmoothSwimmingLookControl(this, 10);
         this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
@@ -115,7 +107,6 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
     @Override
     public boolean checkSpawnRules(LevelAccessor level, MobSpawnType spawnType) {
         boolean result = super.checkSpawnRules(level, spawnType);
-        LOTM.sendMessageToAllPlayers("checkSpawnRules: " + result + " at " + this.blockPosition());
         return result;
     }
 
@@ -519,20 +510,11 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
 
     public static boolean checkDeepSeaMarlinSpawnRules(EntityType<? extends DeepSeaMarlinEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         if (level.getLevel().dimension() != Level.OVERWORLD) {
-            LOTM.LOGGER.info("FAILED TO SPAWN CUZ NOT IN OVERWORLD");
             return false;
         }
-        /*int seaLevel = level.getSeaLevel();
-        if (pos.getY() > seaLevel) {
-            return false;
-        }*/
-        LOTM.LOGGER.info("RETURNED " + level.getFluidState(pos).is(FluidTags.WATER));
         return level.getFluidState(pos).is(FluidTags.WATER);
     }
 
-    /**
-     * Custom AI Goal for door-dashing through blocks to chase target
-     */
     static class DoorDashGoal extends Goal {
         private final DeepSeaMarlinEntity marlin;
         private LivingEntity target;

@@ -26,9 +26,11 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.swimmingtuna.lotm.LOTM;
@@ -98,14 +100,33 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
 
     @Override
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
+        LOTM.sendMessageToAllPlayers("FINALIZED SPAWN");
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData, dataTag);
     }
 
     public DeepSeaMarlinEntity(EntityType<? extends LOTMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
+        LOTM.sendMessageToAllPlayers("CONSTRUCTOR CALLED!");
         this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
         this.lookControl = new SmoothSwimmingLookControl(this, 10);
         this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+    }
+
+    @Override
+    public boolean checkSpawnRules(LevelAccessor level, MobSpawnType spawnType) {
+        boolean result = super.checkSpawnRules(level, spawnType);
+        LOTM.sendMessageToAllPlayers("checkSpawnRules: " + result + " at " + this.blockPosition());
+        return result;
+    }
+
+    @Override
+    public boolean checkSpawnObstruction(LevelReader level) {
+        BlockPos pos = this.blockPosition();
+        if (!level.getFluidState(pos).is(FluidTags.WATER)) {
+            return false;
+        }
+        AABB spawnBox = this.getBoundingBox();
+        return level.noCollision(this, spawnBox);
     }
 
     @Override
@@ -125,6 +146,8 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
         this.entityData.define(IS_DASHING, false);
         this.entityData.define(TIME_OUT_OF_WATER, 0);
     }
+
+
 
     @Override
     protected PathNavigation createNavigation(Level pLevel) {

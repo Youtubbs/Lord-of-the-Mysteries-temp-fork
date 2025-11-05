@@ -46,7 +46,7 @@ public class Roar extends SimpleAbilityItem {
             roarEntity.teleportTo(player.getX(), player.getY(), player.getZ());
             Vec3 lookVec = player.getLookAngle();
             roarEntity.setOwner(player);
-            float speed = BeyonderUtil.getDamage(player).get(ItemInit.ROAR.get()) / 1.5f;
+            float speed = BeyonderUtil.getDamage(player, ItemInit.ROAR.get()) / 1.5f;
             roarEntity.setDeltaMovement(lookVec.scale(speed).x, lookVec.scale(speed).y, lookVec.scale(speed).z);
             roarEntity.hurtMarked = true;
             player.level().addFreshEntity(roarEntity);

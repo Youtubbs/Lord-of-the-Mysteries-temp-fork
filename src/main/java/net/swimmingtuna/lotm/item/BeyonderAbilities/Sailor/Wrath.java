@@ -79,7 +79,7 @@ public class Wrath extends SimpleAbilityItem {
 
     public static void wrath(LivingEntity living) {
         if (!living.level().isClientSide()) {
-            int damage = (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.WRATH.get());
+            int damage = (int) BeyonderUtil.getDamage(living, ItemInit.WRATH.get());
             EventManager.addToRegularLoop(living, EFunctions.WRATH_TICK.get());
             living.getPersistentData().putInt("sailorWrath", damage);
         }

@@ -50,13 +50,11 @@ public class DemonicWolfAttackGoal extends Goal {
             float distanceToTarget = wolf.distanceTo(target);
 
             if (distanceToTarget <= 15) {
-                // Trigger howl animation for close targets
                 this.wolf.triggerHowl();
                 this.howlDuration = HOWL_DURATION_TIME;
                 this.abilitiesTriggered = false;
                 this.wolf.getNavigation().stop();
             } else {
-                // Trigger lunge for distant targets
                 this.wolf.triggerLunge();
             }
 

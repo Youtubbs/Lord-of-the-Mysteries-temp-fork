@@ -104,7 +104,7 @@ public class ProbabilityManipulationFortune extends LeftClickHandlerSkillP {
         Level level = player.level();
         if (!level.isClientSide()) {
             for (Player pPlayer : level.players()) {
-                for (LivingEntity livingEntity : pPlayer.level().getEntitiesOfClass(LivingEntity.class, pPlayer.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.PROBABILITYFORTUNE.get())))) {
+                for (LivingEntity livingEntity : pPlayer.level().getEntitiesOfClass(LivingEntity.class, pPlayer.getBoundingBox().inflate(BeyonderUtil.getDamage(player,ItemInit.PROBABILITYFORTUNE.get())))) {
                     giveFortuneEvents(livingEntity);
                 }
             }

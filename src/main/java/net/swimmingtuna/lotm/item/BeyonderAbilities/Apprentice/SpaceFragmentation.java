@@ -47,7 +47,7 @@ public class SpaceFragmentation extends LeftClickHandlerSkillP {
     public static void tearSpace(LivingEntity livingEntity){
         Level level = livingEntity.level();
         if(level.isClientSide) return;
-        int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SPACE_FRAGMENTATION.get());
+        int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.SPACE_FRAGMENTATION.get());
         DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(livingEntity);
         if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
             livingEntity.sendSystemMessage(Component.literal("You fragmented space around your dimensional sight target").withStyle(ChatFormatting.AQUA));

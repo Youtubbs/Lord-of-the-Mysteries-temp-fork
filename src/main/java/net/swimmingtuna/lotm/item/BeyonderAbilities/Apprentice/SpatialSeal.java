@@ -81,7 +81,7 @@ public class SpatialSeal extends LeftClickHandlerSkillP {
                 }
             }
             if (amount == 0) {
-                int damage = (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.SPATIAL_SEAL.get());
+                int damage = (int) BeyonderUtil.getDamage(living, ItemInit.SPATIAL_SEAL.get());
                 KeyOfStarsProtectiveSealEntity spatialSealEntity = new KeyOfStarsProtectiveSealEntity(EntityInit.PROTECTIVE_SEAL_ENTITY.get(), living.level());
                 ScaleData scaleData = ScaleTypes.BASE.getScaleData(spatialSealEntity);
                 int x = living.getPersistentData().getInt("keyOfStarsSealScale");

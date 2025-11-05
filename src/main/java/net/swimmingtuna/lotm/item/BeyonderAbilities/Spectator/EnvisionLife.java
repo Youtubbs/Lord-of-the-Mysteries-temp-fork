@@ -110,8 +110,8 @@ public class EnvisionLife extends LeftClickHandlerSkillP {
                 if (entityType != null) {
                     Entity entity = entityType.spawn(serverLevel, player.blockPosition(), MobSpawnType.NATURAL);
                     if (entity instanceof Mob mob) {
-                        if (holder.getSpirituality() >= mob.getMaxHealth() * BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LIFE.get())) {
-                            holder.useSpirituality((int) (mob.getMaxHealth() * BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LIFE.get())));
+                        if (holder.getSpirituality() >= mob.getMaxHealth() * BeyonderUtil.getDamage(player, ItemInit.ENVISION_LIFE.get())) {
+                            holder.useSpirituality((int) (mob.getMaxHealth() * BeyonderUtil.getDamage(player, ItemInit.ENVISION_LIFE.get())));
                             if (highestHealthTarget != null) {
                                 mob.setTarget(highestHealthTarget);
                             }
@@ -121,7 +121,7 @@ public class EnvisionLife extends LeftClickHandlerSkillP {
                         } else {
                             entity.remove(Entity.RemovalReason.DISCARDED);
                             String entityName = entity.getType().getDescription().getString();
-                            player.sendSystemMessage(Component.literal("You need " + (mob.getMaxHealth() * BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LIFE.get()) - holder.getSpirituality()) + " more spirituality in order to envision " + entityName));
+                            player.sendSystemMessage(Component.literal("You need " + (mob.getMaxHealth() * BeyonderUtil.getDamage(player, ItemInit.ENVISION_LIFE.get()) - holder.getSpirituality()) + " more spirituality in order to envision " + entityName));
                         }
                     }
                 } else {
@@ -141,7 +141,7 @@ public class EnvisionLife extends LeftClickHandlerSkillP {
     @Override
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         int projectileSize = 0;
-        for (Projectile projectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(this)))) {
+        for (Projectile projectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.ENVISION_LIFE.get())))) {
             projectileSize += (int) BeyonderUtil.getScale(projectile);
             if (projectileSize >= 100) {
                 projectileSize = 100;

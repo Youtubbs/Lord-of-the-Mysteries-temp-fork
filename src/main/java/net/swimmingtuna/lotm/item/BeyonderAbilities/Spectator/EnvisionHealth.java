@@ -44,10 +44,12 @@ public class EnvisionHealth extends LeftClickHandlerSkillP {
     private void envisionHealth(LivingEntity player) {
         if (!player.level().isClientSide()) {
             AttributeInstance maxHP = player.getAttribute(Attributes.MAX_HEALTH);
-            double maxHealth = maxHP.getValue();
-            double health = player.getHealth();
-            double x = (health + ((maxHealth - health) * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_HEALTH.get())));
-            player.setHealth((float) x);
+            if (maxHP != null) {
+                double maxHealth = maxHP.getValue();
+                double health = player.getHealth();
+                double x = (health + ((maxHealth - health) * (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_HEALTH.get())));
+                player.setHealth((float) x);
+            }
         }
     }
 
@@ -61,6 +63,7 @@ public class EnvisionHealth extends LeftClickHandlerSkillP {
         tooltipComponents.add(SimpleAbilityItem.getClassText(this.requiredSequence, this.requiredClass.get()));
         super.baseHoverText(stack, level, tooltipComponents, tooltipFlag);
     }
+
     @Override
     public @NotNull Rarity getRarity(ItemStack pStack) {
         return Rarity.create("SPECTATOR_ABILITY", ChatFormatting.AQUA);
@@ -74,6 +77,7 @@ public class EnvisionHealth extends LeftClickHandlerSkillP {
             return 25;
         }
     }
+
     @Override
     public <T> LeftClickType getleftClickEmpty(T item) {
         return new UpdateItemInHandC2S((Integer) item, new ItemStack(ItemInit.ENVISION_LIFE.get()));

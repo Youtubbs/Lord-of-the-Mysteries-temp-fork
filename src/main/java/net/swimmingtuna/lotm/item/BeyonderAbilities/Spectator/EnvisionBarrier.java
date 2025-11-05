@@ -76,7 +76,7 @@ public class EnvisionBarrier extends LeftClickHandlerSkillP {
                 player.displayClientMessage(Component.literal("Barrier Radius: " + barrierRadius).withStyle(BeyonderUtil.getStyle(player)), true);
             }
         }
-        if (barrierRadius >= BeyonderUtil.getDamage(livingEntity).get(ItemInit.ENVISION_BARRIER.get())) {
+        if (barrierRadius >= BeyonderUtil.getDamage(livingEntity, ItemInit.ENVISION_BARRIER.get())) {
             barrierRadius = 0;
             if (livingEntity instanceof Player player) {
                 player.displayClientMessage(Component.literal("Barrier Radius: 0").withStyle(BeyonderUtil.getStyle(player)), true);
@@ -154,7 +154,7 @@ public class EnvisionBarrier extends LeftClickHandlerSkillP {
                         barrierRadius++;
                         player.displayClientMessage(Component.literal("Barrier Radius: " + barrierRadius).withStyle(BeyonderUtil.getStyle(player)), true);
                     }
-                    if (barrierRadius >= BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_BARRIER.get())) {
+                    if (barrierRadius >= BeyonderUtil.getDamage(player, ItemInit.ENVISION_BARRIER.get())) {
                         barrierRadius = 0;
                         player.displayClientMessage(Component.literal("Barrier Radius: 0").withStyle(BeyonderUtil.getStyle(player)), true);
                     }

@@ -2,7 +2,7 @@ package net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses;
 
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.EyeOfDemonHunting;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.EyeOfDemonHunting;
 
 public class EyeTickLayer implements IFunction {
     @Override

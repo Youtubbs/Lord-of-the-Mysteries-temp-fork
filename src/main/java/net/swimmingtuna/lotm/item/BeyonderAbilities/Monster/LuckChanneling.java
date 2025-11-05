@@ -52,7 +52,7 @@ public class LuckChanneling extends SimpleAbilityItem {
 
 
                     double luckBottleAmount = 0;
-                    for (LivingEntity living : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.LUCKCHANNELING.get())))) {
+                    for (LivingEntity living : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.LUCKCHANNELING.get())))) {
                         double newLuck = living.getPersistentData().getDouble("luck");
                         if (living == livingEntity) {
                             living.getPersistentData().putDouble("luck", newLuck / 2);

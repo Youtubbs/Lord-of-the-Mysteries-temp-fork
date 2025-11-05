@@ -73,7 +73,7 @@ public class TrickTelekenisis extends LeftClickHandlerSkillP {
         CompoundTag tag = livingEntity.getPersistentData();
         if (!livingEntity.level().isClientSide() && tag.getBoolean("trickmasterTelekenisis") && livingEntity.tickCount % 5 == 0) {
             if (BeyonderUtil.getSpirituality(livingEntity) >= 10) {
-                for (Entity entity : livingEntity.level().getEntitiesOfClass(Entity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKTELEKENISIS.get())))) {
+                for (Entity entity : livingEntity.level().getEntitiesOfClass(Entity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKTELEKENISIS.get())))) {
                     if (entity == livingEntity) {
                         continue;
                     }

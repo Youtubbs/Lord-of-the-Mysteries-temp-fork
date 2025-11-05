@@ -108,7 +108,7 @@ public class Frenzy extends SimpleAbilityItem {
                 player.sendSystemMessage(Component.literal("You can't use this ability anymore, it's been updated to Dragon Breath.").withStyle(ChatFormatting.RED));
                 return;
             }
-            double radius = BeyonderUtil.getDamage(player).get(ItemInit.FRENZY.get());
+            double radius = BeyonderUtil.getDamage(player, ItemInit.FRENZY.get());
             float damage = (float) (40 - (sequence * 3));
             int duration = (int) (radius * 18);
             AABB boundingBox = new AABB(targetPos).inflate(radius);

@@ -60,7 +60,7 @@ public class DomainOfProvidence extends LeftClickHandlerSkill {
                 int radius = tag.getInt("monsterDomainRadius");
                 if (livingEntity.isShiftKeyDown() && (livingEntity.getMainHandItem().getItem() instanceof DomainOfProvidence)) {
                     tag.putInt("monsterDomainRadius", radius + 5);
-                    int maxRadius = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DECAYDOMAIN.get());
+                    int maxRadius = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.DECAYDOMAIN.get());
                     livingEntity.displayClientMessage(Component.literal("Current Domain Radius is " + radius).withStyle(BeyonderUtil.getStyle(livingEntity)), true);
                     if (radius >= maxRadius + 1) {
                         livingEntity.displayClientMessage(Component.literal("Current Domain Radius is 0").withStyle(BeyonderUtil.getStyle(livingEntity)), true);

@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems;
+package net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior;
 
 
 import net.minecraft.ChatFormatting;
@@ -21,11 +21,11 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class BeamOfGlory extends LeftClickHandlerSkillP {
+public class BeamOfTwilight extends LeftClickHandlerSkillP {
 
 
-    public BeamOfGlory(Properties properties) {
-        super(properties, BeyonderClassInit.WARRIOR, 2, 750, 140);
+    public BeamOfTwilight(Properties properties) {
+        super(properties, BeyonderClassInit.WARRIOR, 0, 1000, 200);
     }
 
     @Override
@@ -35,32 +35,32 @@ public class BeamOfGlory extends LeftClickHandlerSkillP {
         }
         addCooldown(player);
         useSpirituality(player);
-        beamOfGlory(player);
+        beamOfTwilight(player);
         return InteractionResult.SUCCESS;
     }
 
-    public static void beamOfGlory(LivingEntity livingEntity) {
+    public static void beamOfTwilight(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
-            DragonBreathEntity dragonBreath = new DragonBreathEntity(livingEntity, 1);
-            dragonBreath.teleportTo(livingEntity.getX(), livingEntity.getY() + 1, livingEntity.getZ());
-            dragonBreath.setIsDragonbreath(false);
-            dragonBreath.setSize(6);
-            dragonBreath.setRange(200);
-            dragonBreath.setDestroyBlocks(false);
-            dragonBreath.setIsTwilight(true);
-            dragonBreath.setCharge(5);
-            dragonBreath.setDuration(10);
-            dragonBreath.setCausesFire(false);
-            livingEntity.level().addFreshEntity(dragonBreath);
+            DragonBreathEntity beamOfTwilight = new DragonBreathEntity(livingEntity, 1);
+            beamOfTwilight.teleportTo(livingEntity.getX(),livingEntity.getY()+1 ,livingEntity.getZ());
+            beamOfTwilight.setIsDragonbreath(false);
+            beamOfTwilight.setSize(10);
+            beamOfTwilight.setRange(500);
+            beamOfTwilight.setDestroyBlocks(false);
+            beamOfTwilight.setIsTwilight(true);
+            beamOfTwilight.setCharge(5);
+            beamOfTwilight.setDuration(10);
+            beamOfTwilight.setCausesFire(false);
+            beamOfTwilight.setFrenzyTime(0);
+            livingEntity.level().addFreshEntity(beamOfTwilight);
         }
     }
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.literal("Upon use, shoot out a large beam of glory, rapidly aging anything it hits, blocks or entities alike."));
-        tooltipComponents.add(Component.literal("Left Click for Aura of Glory"));
-        tooltipComponents.add(Component.literal("Spirituality Used: ").append(Component.literal("750").withStyle(ChatFormatting.YELLOW)));
-        tooltipComponents.add(Component.literal("Cooldown: ").append(Component.literal("7 Seconds").withStyle(ChatFormatting.YELLOW)));
+        tooltipComponents.add(Component.literal("Upon use, shoot out a massive beam of twilight, aging anything it hits and turning it to dust."));
+        tooltipComponents.add(Component.literal("Spirituality Used: ").append(Component.literal("1000").withStyle(ChatFormatting.YELLOW)));
+        tooltipComponents.add(Component.literal("Cooldown: ").append(Component.literal("10 Seconds").withStyle(ChatFormatting.YELLOW)));
         tooltipComponents.add(getPathwayText(this.requiredClass.get()));
         tooltipComponents.add(getClassText(this.requiredSequence, this.requiredClass.get()));
         super.baseHoverText(stack, level, tooltipComponents, tooltipFlag);
@@ -70,6 +70,7 @@ public class BeamOfGlory extends LeftClickHandlerSkillP {
     public @NotNull Rarity getRarity(ItemStack pStack) {
         return Rarity.create("WARRIOR_ABILITY", ChatFormatting.YELLOW);
     }
+
     @Override
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         if (target != null) {
@@ -79,7 +80,7 @@ public class BeamOfGlory extends LeftClickHandlerSkillP {
     }
     @Override
     public <T> LeftClickType getleftClickEmpty(T item) {
-        return new UpdateItemInHandC2S((Integer) item, new ItemStack(ItemInit.AURAOFGLORY.get()));
+        return new UpdateItemInHandC2S((Integer) item, new ItemStack(ItemInit.AURAOFTWILIGHT.get()));
     }
 }
 

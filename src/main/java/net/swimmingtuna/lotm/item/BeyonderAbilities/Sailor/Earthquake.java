@@ -60,7 +60,7 @@ public class Earthquake extends SimpleAbilityItem {
         int sailorEarthquake = livingEntity.getPersistentData().getInt("sailorEarthquake");
         if (sailorEarthquake >= 1) {
             int sequence = BeyonderUtil.getSequence(livingEntity);
-            int radius = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.EARTHQUAKE.get());
+            int radius = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.EARTHQUAKE.get());
             if (sailorEarthquake % 20 == 0) {
                 for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate((radius)))) {
                     if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity)) {
@@ -93,7 +93,7 @@ public class Earthquake extends SimpleAbilityItem {
                                 stoneEntity.teleportTo(blockPos.getX(), blockPos.getY() + 3, blockPos.getZ());
                                 stoneEntity.setDeltaMovement(0, (3 + (Math.random() * (6 - 3))), 0);
                                 stoneEntity.setStoneYRot((int) (Math.random() * 18));
-                                stoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.EARTHQUAKE.get()) / 2);
+                                stoneEntity.setDamage((int) BeyonderUtil.getDamage(livingEntity, ItemInit.EARTHQUAKE.get()) / 2);
                                 stoneEntity.setStoneXRot((int) (Math.random() * 18));
                                 scaleData.setScale((float) (1 + (Math.random()) * 2.0f));
                                 livingEntity.level().addFreshEntity(stoneEntity);

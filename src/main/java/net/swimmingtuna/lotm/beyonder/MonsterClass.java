@@ -383,7 +383,7 @@ public class MonsterClass implements BeyonderClass {
                     }
                     boolean canResist = BeyonderUtil.currentPathwayMatchesNoException(livingEntity, BeyonderClassInit.MONSTER.get()) && BeyonderUtil.getSequence(target) <= BeyonderUtil.getSequence(livingEntity);
                     if (!canResist) {
-                        int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.MONSTERREBOOT.get());
+                        int damage = (int) BeyonderUtil.getDamage(livingEntity,ItemInit.MONSTERREBOOT.get());
                         if (BeyonderUtil.getSequence(livingEntity) <= 5 && livingEntity.getPersistentData().getInt("luckDeprivation") == 0 && (target.getPersistentData().getDouble("luck") >= 1 || beneficialEffectCount >= 1)) {
                             depriveLuck(target, livingEntity);
                             tag.putInt("luckDeprivation", 100);
@@ -458,8 +458,8 @@ public class MonsterClass implements BeyonderClass {
             CompoundTag tag = interactionTarget.getPersistentData();
             double luck = tag.getDouble("luck");
             double misfortune = tag.getDouble("misfortune");
-            double beneficialEffectBlocker = BeyonderUtil.getDamage(player).get(ItemInit.MONSTER_8_RECIPE.get()) / 5;
-            double damage = BeyonderUtil.getDamage(player).get(ItemInit.MONSTERREBOOT.get());
+            double beneficialEffectBlocker = BeyonderUtil.getDamage(player, ItemInit.MONSTER_8_RECIPE.get()) / 5;
+            double damage = BeyonderUtil.getDamage(player, ItemInit.MONSTERREBOOT.get());
             EventManager.addToRegularLoop(interactionTarget, EFunctions.LUCK_DENIAL.get());
             if (BeyonderUtil.getSequence(player) <= 2) {
                 tag.putDouble("luckDenialTimer", damage * 27);
@@ -475,7 +475,7 @@ public class MonsterClass implements BeyonderClass {
 
     private static void misfortuneRedirection(LivingEntity interactionTarget, LivingEntity player) {
         if (!player.level().isClientSide() && !interactionTarget.level().isClientSide()) {
-            for (LivingEntity livingEntity : interactionTarget.level().getEntitiesOfClass(LivingEntity.class, interactionTarget.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.MONSTER_9_RECIPE.get())))) {
+            for (LivingEntity livingEntity : interactionTarget.level().getEntitiesOfClass(LivingEntity.class, interactionTarget.getBoundingBox().inflate(BeyonderUtil.getDamage(player, ItemInit.MONSTER_9_RECIPE.get())))) {
                 CompoundTag tag = livingEntity.getPersistentData();
                 int enhancement = 1;
                 Level level = player.level();

@@ -161,7 +161,7 @@ public class Miniaturize extends SimpleAbilityItem {
     public void miniaturize(LivingEntity user, LivingEntity target) {
         boolean x = BeyonderUtil.getSequence(user) < BeyonderUtil.getSequence(target) - 1;
 
-        if (target.getHealth() < target.getMaxHealth() / (10 * BeyonderUtil.getDamage(user).get(ItemInit.MINIATURIZE.get()))) {
+        if (target.getHealth() < target.getMaxHealth() / (10 * BeyonderUtil.getDamage(user, ItemInit.MINIATURIZE.get()))) {
             x = true;
         }
         if (x) {

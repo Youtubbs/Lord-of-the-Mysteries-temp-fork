@@ -75,7 +75,7 @@ public class MatterAccelerationBlockC2S implements LeftClickType {
                         stoneEntity.setDeltaMovement(stoneToTarget.scale(40.0));
                         stoneEntity.setBB(15);
                         stoneEntity.setSent(true);
-                        stoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
+                        stoneEntity.setDamage((int) BeyonderUtil.getDamage(player, ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
                         stoneEntity.setOwner(player);
                         stoneEntity.setNoGravity(true);
                         stoneEntity.setShouldntDamage(false);
@@ -99,7 +99,7 @@ public class MatterAccelerationBlockC2S implements LeftClickType {
                         netherrackEntity.setShouldDamage(true);
                         netherrackEntity.setTickCount(120);
                         netherrackEntity.setNoGravity(true);
-                        netherrackEntity.setDamage((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
+                        netherrackEntity.setDamage((int) BeyonderUtil.getDamage(player, ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
                         netherrackEntity.setOwner(player);
                     }
                     if (netherrackEntity == null) {
@@ -119,7 +119,7 @@ public class MatterAccelerationBlockC2S implements LeftClickType {
                         endStoneEntity.setBB(15);
                         endStoneEntity.setShouldntDamage(false);
                         endStoneEntity.setTickCount(120);
-                        endStoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
+                        endStoneEntity.setDamage((int) BeyonderUtil.getDamage(player, ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 12);
                         endStoneEntity.setNoGravity(true);
                         endStoneEntity.setOwner(player);
                     }

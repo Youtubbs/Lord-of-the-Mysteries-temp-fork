@@ -56,7 +56,7 @@ public class ManipulateFondness extends LeftClickHandlerSkillP {
         if (!player.level().isClientSide()) {
             for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(250))) {
                 if (entity != player && BeyonderUtil.hasManipulation(entity) && !BeyonderUtil.areAllies(player, entity)) {
-                    BeyonderUtil.applyBattleHypnotism(entity, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MANIPULATE_FONDNESS.get()));
+                    BeyonderUtil.applyBattleHypnotism(entity, (int) BeyonderUtil.getDamage(player, ItemInit.MANIPULATE_FONDNESS.get()));
                     for (Mob mob : entity.level().getEntitiesOfClass(Mob.class, entity.getBoundingBox().inflate(50))) {
                         mob.setTarget(entity);
                         mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 1, false, false));

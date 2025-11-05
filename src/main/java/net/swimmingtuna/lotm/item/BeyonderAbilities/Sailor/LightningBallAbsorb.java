@@ -58,7 +58,7 @@ public class LightningBallAbsorb extends SimpleAbilityItem {
             lightningBall.setOwner(player);
             lightningBall.setAbsorbed(true);
             ScaleData scaleData = ScaleTypes.BASE.getScaleData(lightningBall);
-            scaleData.setScale(BeyonderUtil.getDamage(player).get(ItemInit.LIGHTNING_BALL_ABSORB.get()));
+            scaleData.setScale(BeyonderUtil.getDamage(player, ItemInit.LIGHTNING_BALL_ABSORB.get()));
             scaleData.markForSync(true);
             player.level().addFreshEntity(lightningBall);
         }

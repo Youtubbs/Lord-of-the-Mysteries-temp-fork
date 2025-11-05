@@ -77,8 +77,8 @@ public class BattleHypnotism extends SimpleAbilityItem {
 
     private void makesEntitiesAttackEachOther(LivingEntity player, Level level, BlockPos targetPos) {
         if (!player.level().isClientSide()) {
+            int duration = (int) BeyonderUtil.getDamage(player, ItemInit.BATTLE_HYPNOTISM.get());
             if (player instanceof Player) {
-                int duration = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.BATTLE_HYPNOTISM.get());
                 AABB boundingBox = new AABB(targetPos).inflate((double) duration / 20);
                 level.getEntitiesOfClass(LivingEntity.class, boundingBox, LivingEntity::isAlive).forEach(livingEntity -> {
                     if (livingEntity != player) {
@@ -87,7 +87,6 @@ public class BattleHypnotism extends SimpleAbilityItem {
                 });
             } else {
                 LivingEntity playerTarget = null;
-                int duration = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.BATTLE_HYPNOTISM.get());
                 for (LivingEntity livingEntity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(duration))) {
                     if (livingEntity instanceof Player) {
                         playerTarget = livingEntity;

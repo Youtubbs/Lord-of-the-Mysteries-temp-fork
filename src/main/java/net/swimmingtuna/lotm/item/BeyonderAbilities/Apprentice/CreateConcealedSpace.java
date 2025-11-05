@@ -51,7 +51,7 @@ public class CreateConcealedSpace extends LeftClickHandlerSkillP {
             return InteractionResult.FAIL;
         }
         useSpirituality(player);
-        addCooldown(player, this, 300 * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.CREATE_CONCEALED_SPACE.get()));
+        addCooldown(player, this, 300 * (int) BeyonderUtil.getDamage(player, ItemInit.CREATE_CONCEALED_SPACE.get()));
         concealedSpace(player);
         return InteractionResult.SUCCESS;
     }

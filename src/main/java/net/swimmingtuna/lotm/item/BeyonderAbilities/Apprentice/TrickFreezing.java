@@ -66,7 +66,7 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
 
     public static void freezeEntity(LivingEntity livingEntity, LivingEntity target) {
         if (!livingEntity.level().isClientSide() && !target.level().isClientSide()) {
-            BeyonderUtil.applyParalysis(target, (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFREEZING.get()));
+            BeyonderUtil.applyParalysis(target, (int) BeyonderUtil.getDamage(livingEntity,ItemInit.TRICKFREEZING.get()));
             if (target.level() instanceof ServerLevel serverLevel) {
                 Vec3 sourcePos = livingEntity.position().add(0, livingEntity.getBbHeight() * 0.5, 0);
                 Vec3 targetPos = target.position().add(0, target.getBbHeight() * 0.5, 0);
@@ -87,7 +87,7 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
 
     public static void freezeAura(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
-            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFREEZING.get());
+            int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKFREEZING.get());
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(livingEntity);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
                 for (LivingEntity living : BeyonderUtil.checkEntitiesInLocation(livingEntity, (float) (damage ), (float) dimensionalSightTileEntity.getScryTarget().getX(), (float) dimensionalSightTileEntity.getScryTarget().getY(), (float) dimensionalSightTileEntity.getScryTarget().getZ())) {
@@ -109,7 +109,7 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
             }
             for (LivingEntity living : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(damage))) {
                 if (living != livingEntity && !BeyonderUtil.areAllies(livingEntity, living)) {
-                    BeyonderUtil.applyParalysis(living,(int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFREEZING.get()) / 3);
+                    BeyonderUtil.applyParalysis(living,(int) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKFREEZING.get()) / 3);
                 }
             }
             Level level = livingEntity.level();

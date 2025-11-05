@@ -138,7 +138,7 @@ public class SpatialMaze extends SimpleAbilityItem {
                 BeyonderUtil.teleportEntityThroughDimensions(target, dimensionKey.location(), origin.getX() + 1.5, origin.getY(), origin.getZ() + 1.5);
             }
         } else {
-            target.getPersistentData().putInt("mazeTrap", (int) (float) BeyonderUtil.getDamage(user).get(ItemInit.SPATIAL_MAZE.get()));
+            target.getPersistentData().putInt("mazeTrap", (int) BeyonderUtil.getDamage(user,ItemInit.SPATIAL_MAZE.get()));
             target.getPersistentData().putInt("mazeTrapX", (int) target.getX());
             target.getPersistentData().putInt("mazeTrapY", (int) target.getY());
             target.getPersistentData().putInt("mazeTrapZ", (int) target.getZ());

@@ -107,8 +107,9 @@ public class LightningRedirection extends SimpleAbilityItem {
         if (!event.getEntity().level().isClientSide()) {
             LivingEntity living = event.getEntity();
             CompoundTag tag = living.getPersistentData();
+            float damage = BeyonderUtil.getDamage(living, ItemInit.LIGHTNING_REDIRECTION.get());
             if (tag.getBoolean("lightningRedirection")) {
-                AABB searchBox = living.getBoundingBox().inflate((int) (float) BeyonderUtil.getDamage(living).get(ItemInit.LIGHTNING_REDIRECTION.get()));
+                AABB searchBox = living.getBoundingBox().inflate(damage);
                 List<LivingEntity> possibleTargets = living.level().getEntitiesOfClass(LivingEntity.class, searchBox, entity -> !entity.isSpectator() && entity.isPickable() && entity != living);
                 LivingEntity bestTarget = null;
                 double bestDotProduct = 0.98;
@@ -128,7 +129,7 @@ public class LightningRedirection extends SimpleAbilityItem {
                 }
                 BlockPos targetBlockPos = null;
                 if (bestTarget == null) {
-                    double maxDistance = (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.LIGHTNING_REDIRECTION.get());
+                    double maxDistance = (int) damage;
                     BlockHitResult blockHit = living.level().clip(new ClipContext(
                             eyePosition,
                             eyePosition.add(lookVector.scale(maxDistance)),
@@ -193,7 +194,7 @@ public class LightningRedirection extends SimpleAbilityItem {
             if (livingEntity != null) {
                 final LivingEntity redirector = livingEntity;
                 CompoundTag tag = redirector.getPersistentData();
-                AABB searchBox = redirector.getBoundingBox().inflate((int) (float) BeyonderUtil.getDamage(redirector).get(ItemInit.LIGHTNING_REDIRECTION.get()));
+                AABB searchBox = redirector.getBoundingBox().inflate((int) BeyonderUtil.getDamage(redirector, ItemInit.LIGHTNING_REDIRECTION.get()));
                 List<LivingEntity> possibleTargets = redirector.level().getEntitiesOfClass(LivingEntity.class, searchBox, targetEntity -> !targetEntity.isSpectator() && targetEntity.isPickable() && targetEntity != redirector);
                 LivingEntity bestTarget = null;
                 double bestDotProduct = 0.99;

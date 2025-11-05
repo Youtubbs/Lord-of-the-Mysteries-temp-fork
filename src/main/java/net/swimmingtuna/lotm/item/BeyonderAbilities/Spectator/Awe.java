@@ -42,7 +42,7 @@ public class Awe extends SimpleAbilityItem {
             int sequence = BeyonderUtil.getSequence(livingEntity);
             int dir = BeyonderUtil.getDreamIntoReality(livingEntity);
             double radius = (18.0 - sequence) * dir;
-            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.AWE.get());
+            int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.AWE.get());
             for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(radius))) {
                 if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity)) {
                     BeyonderUtil.applyAwe(entity, damage);

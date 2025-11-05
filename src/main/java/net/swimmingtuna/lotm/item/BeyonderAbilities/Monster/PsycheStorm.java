@@ -104,7 +104,7 @@ public class PsycheStorm extends SimpleAbilityItem {
 
     public static void psycheStorm(LivingEntity player, Level level, BlockPos targetPos) {
         if (!player.level().isClientSide()) {
-            float damage =  BeyonderUtil.getDamage(player).get(ItemInit.PSYCHESTORM.get());
+            float damage =  BeyonderUtil.getDamage(player, ItemInit.PSYCHESTORM.get());
             double radius = damage * 0.4;
             int duration = (int) (damage * 4);
             AABB boundingBox = new AABB(targetPos).inflate(radius);

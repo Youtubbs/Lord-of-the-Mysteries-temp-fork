@@ -50,7 +50,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.SilverSwordManifestation.findClosestEmptySlot;
+import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.SilverSwordManifestation.findClosestEmptySlot;
+
 
 public class SwordOfTwilight extends LeftClickHandlerSword implements GeoItem {
 

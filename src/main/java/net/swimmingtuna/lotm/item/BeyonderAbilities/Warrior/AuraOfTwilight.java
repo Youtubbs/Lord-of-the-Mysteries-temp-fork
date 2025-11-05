@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems;
+package net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior;
 
 
 import net.minecraft.ChatFormatting;

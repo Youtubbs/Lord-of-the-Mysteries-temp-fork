@@ -45,7 +45,7 @@ public class AqueousLightPush extends LeftClickHandlerSkillP {
             Vec3 eyePosition = player.getEyePosition(1.0f);
             Vec3 direction = player.getViewVector(1.0f);
             Vec3 initialVelocity = direction.scale(2.0);
-            AqueousLightEntityPush.summonEntityWithSpeed(direction, initialVelocity, eyePosition, player.getX(), player.getY(), player.getZ(), player,BeyonderUtil.getDamage(player).get(ItemInit.AQUEOUS_LIGHT_PUSH.get()));
+            AqueousLightEntityPush.summonEntityWithSpeed(direction, initialVelocity, eyePosition, player.getX(), player.getY(), player.getZ(), player, BeyonderUtil.getDamage(player, ItemInit.AQUEOUS_LIGHT_PUSH.get()));
         }
     }
 

@@ -52,13 +52,13 @@ public class SonicBoom extends SimpleAbilityItem {
         player.setDeltaMovement(lookVec.x(), lookVec.y(), lookVec.z());
         serverLevel.playSound(null, player.getOnPos(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 30.0f, 5.0f);
         BeyonderUtil.destroyBlocksInSphere(player, player.getOnPos(), BeyonderUtil.getDamage(player, ItemInit.SONIC_BOOM.get()), 0);
-        ExplosionUtil.createNoKnockbackExplosion(player.level(), player, BeyonderUtil.getDamage(player).get(ItemInit.SONIC_BOOM.get()), false);
+        ExplosionUtil.createNoKnockbackExplosion(player.level(), player, BeyonderUtil.getDamage(player, ItemInit.SONIC_BOOM.get()), false);
         for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(80 - (sequence * 12)))) {
             if (entity == player) {
                 continue;
             }
             int duration = 100 - (sequence * 20);
-            int damage = (int) (BeyonderUtil.getDamage(player).get(ItemInit.SONIC_BOOM.get()) * 1.25f);
+            int damage = (int) (BeyonderUtil.getDamage(player, ItemInit.SONIC_BOOM.get()) * 1.25f);
             BeyonderUtil.applyParalysis(entity, duration);
             entity.hurt(BeyonderUtil.lightningSource(player, entity), damage);
         }

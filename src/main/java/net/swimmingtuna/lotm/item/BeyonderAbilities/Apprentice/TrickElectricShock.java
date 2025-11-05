@@ -59,7 +59,7 @@ public class TrickElectricShock extends LeftClickHandlerSkillP {
         if (!player.level().isClientSide()) {
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(player);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
-                int amountToStun = (int) (float) BeyonderUtil.getDamage(dimensionalSightTileEntity.getScryTarget()).get(ItemInit.TRICKELECTRICSHOCK.get());
+                int amountToStun = (int) BeyonderUtil.getDamage(player, ItemInit.TRICKELECTRICSHOCK.get());
                 player.sendSystemMessage(Component.literal("You shocked and stunned your Dimensional Sight Target").withStyle(ChatFormatting.AQUA));
                 BeyonderUtil.applyStun(dimensionalSightTileEntity.getScryTarget(), amountToStun * 4);
             } else {
@@ -95,7 +95,7 @@ public class TrickElectricShock extends LeftClickHandlerSkillP {
                         serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, targetX + offsetX, targetY + offsetY, targetZ + offsetZ, 0, 0.0, 0.0, 0.0, 0.0);
                     }
                     int amount = 20 - (sequence * 2);
-                    int amountToStun = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKELECTRICSHOCK.get());
+                    int amountToStun = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKELECTRICSHOCK.get());
                     BeyonderUtil.useSpirituality(livingEntity, amount);
                     BeyonderUtil.applyAwe(livingTarget, amountToStun);
                 }

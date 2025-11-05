@@ -262,7 +262,7 @@ public class SpectatorClass implements BeyonderClass {
                             tag.putInt("sinkholeProphecyCurrentDepth", 0);
                         }
 
-                        int sinkholeRadius = (int) (BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 1.5);
+                        int sinkholeRadius = (int) (BeyonderUtil.getDamage(livingEntity, ItemInit.PROPHECY.get()) * 1.5);
                         sinkholeRadius = Math.max(5, sinkholeRadius);
                         BlockPos center = new BlockPos(livingX, livingY, livingZ);
 

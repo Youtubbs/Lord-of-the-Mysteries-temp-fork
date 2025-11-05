@@ -75,7 +75,7 @@ public class LuckGifting extends SimpleAbilityItem {
                     if (livingEntity.getMainHandItem().getItem() instanceof LuckGifting && BeyonderUtil.currentPathwayMatches(livingEntity, BeyonderClassInit.MONSTER.get())) {
                         livingEntity.getPersistentData().putInt("monsterLuckGifting", luckGiftingAmount + 1);
                         livingEntity.displayClientMessage(Component.literal("Luck Gifting Amount is " + luckGiftingAmount).withStyle(BeyonderUtil.getStyle(livingEntity)), true);
-                        if (luckGiftingAmount >= BeyonderUtil.getDamage(livingEntity).get(ItemInit.LUCKGIFTING.get())) {
+                        if (luckGiftingAmount >= BeyonderUtil.getDamage(livingEntity,ItemInit.LUCKGIFTING.get())) {
                             livingEntity.displayClientMessage(Component.literal("Luck Gifting Amount is 0").withStyle(BeyonderUtil.getStyle(livingEntity)), true);
                             livingEntity.getPersistentData().putInt("monsterLuckGifting", 0);
                         }

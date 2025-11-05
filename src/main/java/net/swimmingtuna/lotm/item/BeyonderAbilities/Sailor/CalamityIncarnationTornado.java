@@ -47,7 +47,7 @@ public class CalamityIncarnationTornado extends LeftClickHandlerSkillP {
         if (!player.level().isClientSide()) {
             EventManager.addToRegularLoop(player, EFunctions.CALAMITYINCARNATIONTSUNAMI.get());
             TornadoEntity.summonCalamityTornado(player);
-            player.getPersistentData().putInt("calamityIncarnationTornado", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.CALAMITY_INCARNATION_TORNADO.get()));
+            player.getPersistentData().putInt("calamityIncarnationTornado", (int) BeyonderUtil.getDamage(player, ItemInit.CALAMITY_INCARNATION_TORNADO.get()));
         }
     }
 

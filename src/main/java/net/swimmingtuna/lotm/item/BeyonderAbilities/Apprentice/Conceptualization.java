@@ -172,7 +172,7 @@ public class Conceptualization extends SimpleAbilityItem {
                     return !effect.isBeneficial();
                 });
                 BeyonderUtil.startFlying(living, 0.18f, 20);
-                int damage = (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.CONCEPTUALIZATION.get());
+                int damage = (int) BeyonderUtil.getDamage(living, ItemInit.CONCEPTUALIZATION.get());
                 if (BeyonderUtil.getSpirituality(living) < damage) {
                     BeyonderUtil.setInvisible(living, false, 0);
                     tag.putBoolean("doorConceptualization", false);

@@ -35,7 +35,7 @@ public class CreateConcealedBundle extends LeftClickHandlerSkillP {
             return InteractionResult.FAIL;
         }
         createBundle(livingEntity);
-        addCooldown(livingEntity, this, 300 * (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.CREATE_CONCEALED_BUNDLE.get()));
+        addCooldown(livingEntity, this, 300 * (int) BeyonderUtil.getDamage(livingEntity, ItemInit.CREATE_CONCEALED_BUNDLE.get()));
         useSpirituality(livingEntity);
         return InteractionResult.SUCCESS;
     }

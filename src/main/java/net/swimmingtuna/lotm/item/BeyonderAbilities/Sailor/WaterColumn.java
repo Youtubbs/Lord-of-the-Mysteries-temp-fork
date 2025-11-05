@@ -48,7 +48,7 @@ public class WaterColumn extends SimpleAbilityItem {
         if (!player.level().isClientSide()) {
             Level level = player.level();
             BlockPos playerPos = player.blockPosition();
-            int radius = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.WATER_COLUMN.get());
+            int radius = (int) BeyonderUtil.getDamage(player, ItemInit.WATER_COLUMN.get());
             Random random = new Random();
             List<BlockPos> validWaterPositions = new ArrayList<>();
             for (int x = -radius; x <= radius; x++) {

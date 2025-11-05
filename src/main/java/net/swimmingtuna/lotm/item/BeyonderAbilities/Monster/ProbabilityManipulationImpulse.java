@@ -107,7 +107,7 @@ public class ProbabilityManipulationImpulse extends LeftClickHandlerSkillP {
         Level level = player.level();
         if (!level.isClientSide()) {
             for (Player pPlayer : level.players()) {
-                for (LivingEntity livingEntity : pPlayer.level().getEntitiesOfClass(LivingEntity.class, pPlayer.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.PROBABILITYEFFECT.get())))) {
+                for (LivingEntity livingEntity : pPlayer.level().getEntitiesOfClass(LivingEntity.class, pPlayer.getBoundingBox().inflate(BeyonderUtil.getDamage(player,ItemInit.PROBABILITYEFFECT.get())))) {
                     CompoundTag tag = livingEntity.getPersistentData();
                     if (player.isShiftKeyDown()) {
                         if (livingEntity != player) {
@@ -203,7 +203,7 @@ public class ProbabilityManipulationImpulse extends LeftClickHandlerSkillP {
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         int totalPriority = 0;
         if (target != null) {
-            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROBABILITYEFFECT.get())))) {
+            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity,ItemInit.PROBABILITYEFFECT.get())))) {
                 CompoundTag tag = entity.getPersistentData();
                 int misfortuneCount = 0;
                 if (tag.getInt("luckMeteor") > 1) misfortuneCount++;

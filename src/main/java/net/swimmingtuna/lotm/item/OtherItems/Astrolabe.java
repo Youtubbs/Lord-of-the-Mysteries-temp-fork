@@ -251,7 +251,7 @@ public class Astrolabe extends Item {
                 rift.setOwner(player);
                 rift.teleportTo(targetPlayer.getX(), targetPlayer.getY(), targetPlayer.getZ());
                 BeyonderUtil.setScale(rift, 6 - BeyonderUtil.getSequence(player));
-                rift.setMaxLife((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.SPATIAL_TEARING.get()));
+                rift.setMaxLife((int) (float) BeyonderUtil.getDamage(player, ItemInit.SPATIAL_TEARING.get()));
                 targetPlayer.level().addFreshEntity(rift);
             } else if (message.toLowerCase().contains("to me")) {
                 Level destination = player.level();
@@ -260,7 +260,7 @@ public class Astrolabe extends Item {
                 Level destination = targetPlayer.level();
                 BeyonderUtil.teleportEntity(player, destination, targetPlayer.getX(), targetPlayer.getY(), targetPlayer.getZ());
             } else if (message.toLowerCase().contains("seal")) {
-                SpatialCageEntity.setSealed(targetPlayer, player, BeyonderUtil.getSequence(player) - 1, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.SPATIAL_CAGE.get()));
+                SpatialCageEntity.setSealed(targetPlayer, player, BeyonderUtil.getSequence(player) - 1, (int) (float) BeyonderUtil.getDamage(player, ItemInit.SPATIAL_CAGE.get()));
             }
         }
         int sequence = BeyonderUtil.getSequence(player);

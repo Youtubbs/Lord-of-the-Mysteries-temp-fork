@@ -65,7 +65,7 @@ public class DoorConcealment extends LeftClickHandlerSkillP {
     public static void conceal(LivingEntity player, LivingEntity interactionTarget) {
         if (!player.level().isClientSide()) {
             CompoundTag tag = interactionTarget.getPersistentData();
-            int damage = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.DOOR_CONCEALMENT.get());
+            int damage = (int) BeyonderUtil.getDamage(player, ItemInit.DOOR_CONCEALMENT.get());
             tag.putInt("doorConcealment", damage);
         }
     }

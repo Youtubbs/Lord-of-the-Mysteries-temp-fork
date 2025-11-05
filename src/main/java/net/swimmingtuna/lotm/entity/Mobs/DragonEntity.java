@@ -498,7 +498,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         dragonBreath.setCharge(0);
         dragonBreath.setDamage(25 - (this.getCurrentSequence() * 2));
         dragonBreath.setSize(9 - this.getCurrentSequence());
-        dragonBreath.setFrenzyTime((int) (float) BeyonderUtil.getDamage(this).get(ItemInit.DRAGON_BREATH.get()));
+        dragonBreath.setFrenzyTime((int) (float) BeyonderUtil.getDamage(this, ItemInit.DRAGON_BREATH.get()));
         dragonBreath.setDuration(12);
         dragonBreath.setRange(150);
         this.level().addFreshEntity(dragonBreath);

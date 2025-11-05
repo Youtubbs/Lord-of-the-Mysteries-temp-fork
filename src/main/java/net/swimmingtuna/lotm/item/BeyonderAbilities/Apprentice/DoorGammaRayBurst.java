@@ -118,6 +118,7 @@ public class DoorGammaRayBurst extends LeftClickHandlerSkillP {
     public static void gammaRayBurst(LivingEntity livingEntity) {
         Level level = livingEntity.level();
         if (!level.isClientSide()) {
+            int damage = (int) BeyonderUtil.getDamage(livingEntity,ItemInit.DOOR_GAMMA_RAY_BURST.get());
             int gammaRayDistance = livingEntity.getPersistentData().getInt("doorGammaRay");
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(livingEntity);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
@@ -125,7 +126,6 @@ public class DoorGammaRayBurst extends LeftClickHandlerSkillP {
                 BlockPos pos = new BlockPos((int) scryTargetPos.x(), (int) scryTargetPos.y(), (int) scryTargetPos.z());
                 Vec3 targetPos = Vec3.atCenterOf(pos);
 
-                int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DOOR_GAMMA_RAY_BURST.get());
                 double sphereRadius = 120.0;
                 for (int i = 0; i < damage; i++) {
                     double theta = Math.random() * 2 * Math.PI;
@@ -156,8 +156,6 @@ public class DoorGammaRayBurst extends LeftClickHandlerSkillP {
                 Vec3 playerPos = livingEntity.position();
                 BlockPos pos = new BlockPos((int) (playerPos.x + scale.x()), (int) (playerPos.y + scale.y()), (int) (playerPos.z + scale.z()));
                 Vec3 targetPos = Vec3.atCenterOf(pos);
-
-                int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DOOR_GAMMA_RAY_BURST.get());
                 double sphereRadius = 120.0;
                 for (int i = 0; i < damage; i++) {
                     double theta = Math.random() * 2 * Math.PI;
@@ -188,7 +186,7 @@ public class DoorGammaRayBurst extends LeftClickHandlerSkillP {
         Level level = livingEntity.level();
         if (!level.isClientSide()) {
             Vec3 targetPos = Vec3.atCenterOf(pos);
-            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DOOR_GAMMA_RAY_BURST.get());
+            int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.DOOR_GAMMA_RAY_BURST.get());
             double sphereRadius = 120.0;
             for (int i = 0; i < damage; i++) {
                 double theta = Math.random() * 2 * Math.PI;

@@ -74,7 +74,7 @@ public class SpatialTearing extends LeftClickHandlerSkillP {
             LivingEntity scryEntity = dimensionalSightTileEntity.getScryTarget();
             rift.teleportTo(scryEntity.getX(), scryEntity.getY(), scryEntity.getZ());
             BeyonderUtil.setScale(rift, 6 - BeyonderUtil.getSequence(livingEntity));
-            rift.setMaxLife((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SPATIAL_TEARING.get()));
+            rift.setMaxLife((int) BeyonderUtil.getDamage(livingEntity,ItemInit.SPATIAL_TEARING.get()));
             level.addFreshEntity(rift);
         } else {
             int x = livingEntity.getPersistentData().getInt("wandererTearing");
@@ -83,7 +83,7 @@ public class SpatialTearing extends LeftClickHandlerSkillP {
             Vec3 scale = livingEntity.getLookAngle().scale(x);
             rift.teleportTo(livingEntity.getX() + scale.x(), livingEntity.getY() + scale.y(), livingEntity.getZ() + scale.z());
             BeyonderUtil.setScale(rift, 6 - BeyonderUtil.getSequence(livingEntity));
-            rift.setMaxLife((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SPATIAL_TEARING.get()));
+            rift.setMaxLife((int) BeyonderUtil.getDamage(livingEntity,ItemInit.SPATIAL_TEARING.get()));
             level.addFreshEntity(rift);
         }
     }

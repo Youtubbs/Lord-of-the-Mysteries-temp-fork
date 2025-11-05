@@ -55,7 +55,7 @@ public class TrickFog extends LeftClickHandlerSkillP {
 
     public static void createFog(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
-            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFOG.get());
+            int damage = (int) BeyonderUtil.getDamage(livingEntity,ItemInit.TRICKFOG.get());
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(livingEntity);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
                 livingEntity.sendSystemMessage(Component.literal("You created fog around your Dimensional Sight Target").withStyle(ChatFormatting.AQUA));
@@ -127,7 +127,7 @@ public class TrickFog extends LeftClickHandlerSkillP {
     @Override
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         if (target instanceof Player) {
-            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFOG.get());
+            int damage = (int) BeyonderUtil.getDamage(livingEntity,ItemInit.TRICKFOG.get());
             if (target.distanceTo(livingEntity) < damage) {
                 return 40;
             }

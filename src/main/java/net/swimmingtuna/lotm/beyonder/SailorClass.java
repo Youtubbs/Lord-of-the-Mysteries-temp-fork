@@ -315,7 +315,7 @@ public class SailorClass implements BeyonderClass {
                         if (mob.canBreatheUnderwater() || mob.getNavigation() instanceof WaterBoundPathNavigation || mob instanceof WaterAnimal || mob.getName().getString().toLowerCase().contains("fish") && !(mob instanceof Zombie) && !(mob instanceof Skeleton)) {
                             if (mob.getPersistentData().getInt("rainEyesMobAttackTarget") == 0) {
                                 EventManager.addToRegularLoop(mob, EFunctions.RAIN_EYES.get());
-                                mob.getPersistentData().putInt("rainEyesMobAttackTarget", (int) ((int) (float) BeyonderUtil.getDamage(livingAttacker).get(ItemInit.RAIN_EYES.get()) * 0.75f));
+                                mob.getPersistentData().putInt("rainEyesMobAttackTarget", (int) ((int) (float) BeyonderUtil.getDamage(livingAttacker,ItemInit.RAIN_EYES.get()) * 0.75f));
                                 mob.getPersistentData().putUUID("rainEyesMobAttackTargetUUID", attacked.getUUID());
                             }
                         }

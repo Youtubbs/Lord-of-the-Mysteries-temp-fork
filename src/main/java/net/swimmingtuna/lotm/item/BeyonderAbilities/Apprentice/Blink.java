@@ -38,7 +38,7 @@ public class Blink extends LeftClickHandlerSkillP {
 
     @Override
     public InteractionResult useAbility(Level level, LivingEntity player, InteractionHand hand) {
-        int blinkDistance = player.getPersistentData().getInt("trickmasterBlinkDistance") * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.BLINK.get());
+        int blinkDistance = player.getPersistentData().getInt("trickmasterBlinkDistance") * (int) BeyonderUtil.getDamage(player,ItemInit.BLINK.get());
         if (!checkAll(player, BeyonderClassInit.APPRENTICE.get(), 5, blinkDistance, true)) {
             return InteractionResult.FAIL;
         }

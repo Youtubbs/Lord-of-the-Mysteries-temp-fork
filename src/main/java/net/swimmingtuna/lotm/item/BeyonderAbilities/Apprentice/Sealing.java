@@ -84,7 +84,7 @@ public class Sealing extends LeftClickHandlerSkill {
             } else {
                 sealingChoice = 9;
             }
-            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SEALING.get());
+            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity, ItemInit.SEALING.get());
 
             if (BeyonderUtil.getSequence(target) > 3) {
                 SealedUtils.seal(target, livingEntity.getUUID(), livingEntity.getName().getString(), BeyonderUtil.getSequence(livingEntity), damage, ABILITIES_SEAL_TYPES.ALL, null, false, null, SEAL_TYPES.PLANES_WALKER_SEAL);

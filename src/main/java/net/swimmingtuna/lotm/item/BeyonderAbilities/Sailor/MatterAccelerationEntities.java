@@ -107,8 +107,8 @@ public class MatterAccelerationEntities extends LeftClickHandlerSkillP {
                     entity.getPersistentData().putInt("matterAccelerationEntitiesX", (int) player.getX());
                     entity.getPersistentData().putInt("matterAccelerationEntitiesY", (int) player.getY());
                     entity.getPersistentData().putInt("matterAccelerationEntitiesZ", (int) player.getZ());
-                    player.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
-                    entity.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
+                    player.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) BeyonderUtil.getDamage(player, ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
+                    entity.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) BeyonderUtil.getDamage(player,ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
                 }
             }
         }
@@ -116,7 +116,7 @@ public class MatterAccelerationEntities extends LeftClickHandlerSkillP {
 
     public static void matterAccelerationEntitiesTarget(LivingEntity player, BlockPos pos) {
         if (!player.level().isClientSide()) {
-            player.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
+            player.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) BeyonderUtil.getDamage(player, ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
             for (Entity entity : BeyonderUtil.getNonAllyEntitiesNearby(player, 250)) {
                 if (BeyonderUtil.isBeyonder(player) || entity instanceof Monster) {
                     if (entity instanceof LivingEntity living) {
@@ -125,7 +125,7 @@ public class MatterAccelerationEntities extends LeftClickHandlerSkillP {
                     entity.getPersistentData().putInt("matterAccelerationEntitiesX", pos.getX());
                     entity.getPersistentData().putInt("matterAccelerationEntitiesY", pos.getY());
                     entity.getPersistentData().putInt("matterAccelerationEntitiesZ", pos.getZ());
-                    entity.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
+                    entity.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) BeyonderUtil.getDamage(player, ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
                 }
                 if (entity instanceof Projectile projectile) {
                     boolean x = projectile.getOwner() != null && projectile.getOwner() instanceof LivingEntity owner && !BeyonderUtil.areAllies(owner, player);
@@ -136,7 +136,7 @@ public class MatterAccelerationEntities extends LeftClickHandlerSkillP {
                         entity.getPersistentData().putInt("matterAccelerationEntitiesX", (int) player.getX());
                         entity.getPersistentData().putInt("matterAccelerationEntitiesY", (int) player.getY());
                         entity.getPersistentData().putInt("matterAccelerationEntitiesZ", (int) player.getZ());
-                        entity.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
+                        entity.getPersistentData().putInt("matterAccelerationEntitiesTimer", (int) BeyonderUtil.getDamage(player, ItemInit.MATTER_ACCELERATION_ENTITIES.get()));
                         double projX = player.getX() - entity.getX();
                         double projY = player.getY() - entity.getY();
                         double projZ = player.getZ() - entity.getZ();

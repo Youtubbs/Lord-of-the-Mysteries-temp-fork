@@ -64,6 +64,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
     public static void matterAccelerationBlocksMobTick(LivingEvent.LivingTickEvent event) {
         LivingEntity living = event.getEntity();
         if (!living.level().isClientSide() && living instanceof Mob mob) {
+            int damage = (int) BeyonderUtil.getDamage(living, ItemInit.MATTER_ACCELERATION_BLOCKS.get());
             int x = mob.getPersistentData().getInt("matterAccelerationMobShootTimer");
             if (x >= 1) {
                 mob.getPersistentData().putInt("matterAccelerationMobShootTimer", x - 1);
@@ -77,7 +78,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
                         if (stoneEntity != null) {
                             stoneEntity.setDeltaMovement(lookDirection);
                             stoneEntity.setSent(true);
-                            stoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 20);
+                            stoneEntity.setDamage(damage * 20);
                             stoneEntity.setShouldntDamage(false);
                             stoneEntity.setTickCount(440);
                         }
@@ -93,7 +94,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
                         if (netherrackEntity != null) {
                             netherrackEntity.setDeltaMovement(lookDirection);
                             netherrackEntity.setSent(true);
-                            netherrackEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 20);
+                            netherrackEntity.setDamage(damage * 20);
                             netherrackEntity.setShouldDamage(true);
                             netherrackEntity.setTickCount(440);
                         }
@@ -109,7 +110,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
                         if (endStoneEntity != null) {
                             endStoneEntity.setDeltaMovement(lookDirection);
                             endStoneEntity.setSent(true);
-                            endStoneEntity.setDamage((int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) * 20);
+                            endStoneEntity.setDamage(damage * 20);
                             endStoneEntity.setShouldntDamage(false);
                             endStoneEntity.setTickCount(440);
                         }
@@ -129,7 +130,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
             EventManager.addToRegularLoop(player, EFunctions.NIGHTMARE_TICK.get());
             if (player instanceof Mob mob) {
                 EventManager.addToRegularLoop(mob, EFunctions.MATTER_ACCELERATION_BLOCKS.get());
-                mob.getPersistentData().putInt("matterAccelerationMobShootTimer", (int) (float) BeyonderUtil.getDamage(mob).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()) / 10);
+                mob.getPersistentData().putInt("matterAccelerationMobShootTimer", (int) BeyonderUtil.getDamage(mob, ItemInit.MATTER_ACCELERATION_BLOCKS.get()) / 10);
             }
             player.getPersistentData().putInt("matterAccelerationBlockTimer", 480);
             Level level = player.level();
@@ -147,7 +148,7 @@ public class MatterAccelerationBlocks extends LeftClickHandlerSkill {
                 double rightX = Math.cos(yawRad);
                 double rightZ = Math.sin(yawRad);
 
-                for (int i = 0; i < BeyonderUtil.getDamage(player).get(ItemInit.MATTER_ACCELERATION_BLOCKS.get()); i++) {
+                for (int i = 0; i < BeyonderUtil.getDamage(player, ItemInit.MATTER_ACCELERATION_BLOCKS.get()); i++) {
                     BlockPos posToRemove = surfacePos.below(i);
                     BeyonderUtil.setAir(player, posToRemove);
 

@@ -49,7 +49,7 @@ public class SpatialCage extends LeftClickHandlerSkillP {
                 return InteractionResult.FAIL;
             }
             useSpirituality(livingEntity);
-            SpatialCageEntity.setSealed(interactionTarget, livingEntity, BeyonderUtil.getSequence(livingEntity) - 1, (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SPATIAL_CAGE.get()));
+            SpatialCageEntity.setSealed(interactionTarget, livingEntity, BeyonderUtil.getSequence(livingEntity) - 1, (int) BeyonderUtil.getDamage(livingEntity,ItemInit.SPATIAL_CAGE.get()));
             addCooldown(livingEntity);
         }
         return InteractionResult.SUCCESS;
@@ -70,9 +70,9 @@ public class SpatialCage extends LeftClickHandlerSkillP {
     }
 
     public void spatialCage(LivingEntity living) {
-        float damage = BeyonderUtil.getDamage(living).get(ItemInit.SPATIAL_CAGE.get());
+        float damage = BeyonderUtil.getDamage(living,ItemInit.SPATIAL_CAGE.get());
         for (LivingEntity livingEntity : BeyonderUtil.getNonAlliesNearby(living, damage)) {
-            SpatialCageEntity.setSealed(livingEntity, living, BeyonderUtil.getSequence(livingEntity) - 1, (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SPATIAL_CAGE.get()));
+            SpatialCageEntity.setSealed(livingEntity, living, BeyonderUtil.getSequence(livingEntity) - 1, (int) BeyonderUtil.getDamage(livingEntity, ItemInit.SPATIAL_CAGE.get()));
         }
     }
 

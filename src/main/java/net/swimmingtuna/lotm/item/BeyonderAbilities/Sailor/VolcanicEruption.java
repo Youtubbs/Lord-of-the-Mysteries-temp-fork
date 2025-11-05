@@ -101,7 +101,7 @@ public class VolcanicEruption extends LeftClickHandlerSkillP {
                 if (target instanceof Mob mob && mob.getTarget() == null) {
                     mob.setTarget(living);
                 }
-                int damage = (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.VOLCANIC_ERUPTION.get());
+                int damage = (int) BeyonderUtil.getDamage(living,ItemInit.VOLCANIC_ERUPTION.get());
                 EventManager.addToRegularLoop(target, EFunctions.VOLCANIC_ERUPTION.get());
                 target.getPersistentData().putInt("volcanicEruption", damage);
             }
@@ -111,7 +111,7 @@ public class VolcanicEruption extends LeftClickHandlerSkillP {
     public static void volcanicEruptionTarget(LivingEntity living, LivingEntity target) {
         if (!living.level().isClientSide()) {
             EventManager.addToRegularLoop(target, EFunctions.VOLCANIC_ERUPTION.get());
-            target.getPersistentData().putInt("volcanicEruption", (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.VOLCANIC_ERUPTION.get()) * 2);
+            target.getPersistentData().putInt("volcanicEruption", (int) BeyonderUtil.getDamage(living, ItemInit.VOLCANIC_ERUPTION.get()) * 2);
         }
     }
 

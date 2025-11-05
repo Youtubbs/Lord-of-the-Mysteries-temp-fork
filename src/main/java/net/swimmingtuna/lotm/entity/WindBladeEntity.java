@@ -66,7 +66,7 @@ public class WindBladeEntity extends AbstractHurtingProjectile implements GeoEnt
         WindBladeEntity windBladeEntity = new WindBladeEntity(player.level(), player, velocity.x(), velocity.y(), velocity.z());
         windBladeEntity.shoot(lookVec.x, lookVec.y, lookVec.z, 2.0f, 0.1f);
         windBladeEntity.hurtMarked = true;
-        int x = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.WIND_MANIPULATION_BLADE.get());
+        int x = (int) (float) BeyonderUtil.getDamage(player, ItemInit.WIND_MANIPULATION_BLADE.get());
         if (!windBladeEntity.level().isClientSide()) {
             ScaleData scaleData = ScaleTypes.BASE.getScaleData(windBladeEntity);
             scaleData.setScale(x);

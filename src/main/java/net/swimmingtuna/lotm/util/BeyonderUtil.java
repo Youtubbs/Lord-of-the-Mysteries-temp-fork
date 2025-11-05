@@ -94,7 +94,7 @@ import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.MisfortuneManipulati
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.ProbabilityManipulationWipe;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.DreamIntoReality;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.DawnArmory;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.DawnArmory;
 import net.swimmingtuna.lotm.item.SealedArtifacts.DeathKnell;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.*;
@@ -120,7 +120,7 @@ import static net.swimmingtuna.lotm.init.DamageTypeInit.MENTAL_DAMAGE;
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.CycleOfFate.removeCycleEffect;
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.MentalPlague.applyEffectsAndDamage;
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.PsychologicalInvisibility.removePsychologicalInvisibilityEffect;
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.TwilightFreeze.removeTwilightFreezeEffect;
+import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.TwilightFreeze.removeTwilightFreezeEffect;
 
 public class BeyonderUtil {
 
@@ -1584,12 +1584,12 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.MONSTERDOMAINTELEPORATION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MONSTERPROJECTILECONTROL.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MONSTERREBOOT.get(), applyAbilityStrengthened((100.0f - (sequence * 10)) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.PROBABILITYFORTUNE.get(), applyAbilityStrengthened((300.0f) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.PROBABILITYEFFECT.get(), applyAbilityStrengthened((300.0f) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.PROBABILITYINFINITEFORTUNE.get(), applyAbilityStrengthened((3000.0f) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.PROBABILITYINFINITEMISFORTUNE.get(), applyAbilityStrengthened((3000.0f) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.PROBABILITYMISFORTUNE.get(), applyAbilityStrengthened((300.0f) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.PROBABILITYWIPE.get(), applyAbilityStrengthened((300.0f) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.PROBABILITYFORTUNE.get(), applyAbilityStrengthened((300.0f - (sequence * 100f)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.PROBABILITYEFFECT.get(), applyAbilityStrengthened((300.0f - (sequence * 100f)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.PROBABILITYINFINITEFORTUNE.get(), applyAbilityStrengthened((3000.0f - (sequence * 1000f)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.PROBABILITYINFINITEMISFORTUNE.get(), applyAbilityStrengthened((3000.0f - (sequence - 1000f)) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.PROBABILITYMISFORTUNE.get(), applyAbilityStrengthened((300.0f - sequence * 100f) / abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.PROBABILITYWIPE.get(), applyAbilityStrengthened((300.0f - sequence * 100f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.PROBABILITYFORTUNEINCREASE.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.PROBABILITYMISFORTUNEINCREASE.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.PSYCHESTORM.get(), applyAbilityStrengthened((60.0f - (sequence * 5f)) / abilityWeakness, abilityStrengthened));
@@ -1666,8 +1666,87 @@ public class BeyonderUtil {
 
     public static float getDamage(LivingEntity livingEntity, Item item) {
         Map<Item, Float> damageMap = getDamage(livingEntity);
-        return damageMap.getOrDefault(item, 1.0f);
+        float regularValue = damageMap.getOrDefault(item, 1.0f);
+        if (item instanceof SimpleAbilityItem simpleAbilityItem) {
+            BeyonderClass pathway = getPathway(livingEntity);
+            if (pathway == null) {
+                return regularValue;
+            }
+            if (pathway != simpleAbilityItem.getRequiredPathway()) {
+                return regularValue * 0.5f;
+            }
+        }
+        return regularValue;
     }
+
+    private static final Set<Item> AUTHORITY_ITEMS = Set.of(
+
+            ItemInit.STAR_OF_LIGHTNING.get(),
+            ItemInit.CALAMITY_INCARNATION_TORNADO.get(),
+            ItemInit.CALAMITY_INCARNATION_TSUNAMI.get(),
+            ItemInit.LIGHTNING_BALL.get(),
+            ItemInit.LIGHTNING_PILLAR.get(),
+            ItemInit.LIGHTNING_BALL_ABSORB.get(),
+            ItemInit.MATTER_ACCELERATION_BLOCKS.get(),
+            ItemInit.MATTER_ACCELERATION_ENTITIES.get(),
+            ItemInit.MATTER_ACCELERATION_SELF.get(),
+            ItemInit.VOLCANIC_ERUPTION.get(),
+            ItemInit.EXTREME_COLDNESS.get(),
+            ItemInit.WATER_COLUMN.get(),
+            ItemInit.TYRANNY.get(),
+
+            ItemInit.DISCERN.get(),
+            ItemInit.ENVISION_LIFE.get(),
+            ItemInit.ENVISION_WEATHER.get(),
+            ItemInit.ENVISION_BARRIER.get(),
+            ItemInit.ENVISION_DEATH.get(),
+            ItemInit.ENVISION_KINGDOM.get(),
+            ItemInit.ENVISION_LOCATION.get(),
+            ItemInit.ENVISION_HEALTH.get(),
+
+            ItemInit.FALSEPROPHECY.get(),
+            ItemInit.FATEREINCARNATION.get(),
+            ItemInit.REBOOTSELF.get(),
+            ItemInit.CYCLEOFFATE.get(),
+            ItemInit.FATEDCONNECTION.get(),
+            ItemInit.PROBABILITYEFFECT.get(),
+            ItemInit.PROBABILITYMISFORTUNEINCREASE.get(),
+            ItemInit.PROBABILITYFORTUNEINCREASE.get(),
+            ItemInit.PROBABILITYWIPE.get(),
+            ItemInit.PROBABILITYMISFORTUNE.get(),
+            ItemInit.PROBABILITYFORTUNE.get(),
+            ItemInit.PROBABILITYINFINITEMISFORTUNE.get(),
+            ItemInit.PROBABILITYINFINITEFORTUNE.get(),
+
+
+
+            ItemInit.BEAMOFGLORY.get(),
+            ItemInit.AURAOFGLORY.get(),
+            ItemInit.TWILIGHTSWORD.get(),
+            ItemInit.TWILIGHTMANIFESTATION.get(),
+            ItemInit.TWILIGHTFREEZE.get(),
+            ItemInit.TWILIGHTACCELERATE.get(),
+            ItemInit.AURAOFTWILIGHT.get(),
+            ItemInit.TWILIGHTLIGHT.get(),
+            ItemInit.GLOBEOFTWILIGHT.get(),
+            ItemInit.BEAMOFTWILIGHT.get(),
+
+            ItemInit.SPATIAL_CAGE.get(),
+            ItemInit.SPATIAL_TEARING.get(),
+            ItemInit.SYMBOLIZATION.get(),
+            ItemInit.TELEPORTATION.get(),
+            ItemInit.SPATIAL_SEAL.get(),
+            ItemInit.STARFALL.get(),
+            ItemInit.SPACE_FRAGMENTATION.get(),
+            ItemInit.SPATIAL_MAZE.get(),
+            ItemInit.DOOR_GAMMA_RAY_BURST.get(),
+            ItemInit.DOOR_CONCEALMENT.get(),
+            ItemInit.DOOR_LAYERING.get(),
+            ItemInit.DOOR_SEAL_STRENGTHENING.get(),
+            ItemInit.CONCEPTUALIZATION.get(),
+            ItemInit.SECRET_KEEPING.get(),
+            ItemInit.GRAVITY_MANIPULATION.get()
+    );
 
     public static List<Item> getAbilities() {
         List<Item> abilityNames = new ArrayList<>();
@@ -3286,7 +3365,7 @@ public class BeyonderUtil {
 
 
     public static boolean copyAbilityTest(LivingEntity living, int copierSequence, int targetAbilitySequence) {
-        float damage = BeyonderUtil.getDamage(living).get(ItemInit.RECORDSCRIBE.get());
+        float damage = BeyonderUtil.getDamage(living, ItemInit.RECORDSCRIBE.get());
         double chance = (0.3 + (0.7 / 9) * (targetAbilitySequence - copierSequence)) * damage;
         chance = Math.max(0.05, Math.min(chance, 1));
         if (copierSequence < targetAbilitySequence - 2) {

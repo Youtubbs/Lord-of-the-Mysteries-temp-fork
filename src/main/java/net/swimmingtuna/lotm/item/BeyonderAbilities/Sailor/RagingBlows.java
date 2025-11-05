@@ -134,7 +134,7 @@ public class RagingBlows extends SimpleAbilityItem {
                     int counter = tag.getInt("ragingCombo");
                     LivingEntity target = BeyonderUtil.getLivingEntityFromUUID(living.level(), tag.getUUID("ragingComboUUID"));
                     if (target != null && target.isAlive()) {
-                        float damage = BeyonderUtil.getDamage(living).get(ItemInit.RAGING_BLOWS.get());
+                        float damage = BeyonderUtil.getDamage(living, ItemInit.RAGING_BLOWS.get());
                         if (target.distanceTo(living) <= Math.max(20, damage * 7)) {
                             if (living instanceof ServerPlayer player) {
                                 BeyonderUtil.forceLookAtEntity(player, target, false);
@@ -329,7 +329,7 @@ public class RagingBlows extends SimpleAbilityItem {
     }
 
     public static void punch(LivingEntity living, LivingEntity target) {
-        float damage = BeyonderUtil.getDamage(living).get(ItemInit.RAGING_BLOWS.get());
+        float damage = BeyonderUtil.getDamage(living, ItemInit.RAGING_BLOWS.get());
         boolean sailorLightning = living.getPersistentData().getBoolean("SailorLightning");
         if (BeyonderUtil.currentPathwayMatchesNoException(living, BeyonderClassInit.SAILOR.get()) && BeyonderUtil.getSequence(living) <= 7 && sailorLightning) {
             int sequence = BeyonderUtil.getSequence(living);
@@ -362,7 +362,7 @@ public class RagingBlows extends SimpleAbilityItem {
     }
 
     public static void strongPunch(LivingEntity living, LivingEntity target) {
-        float damage = BeyonderUtil.getDamage(living).get(ItemInit.RAGING_BLOWS.get()) * 3.0f;
+        float damage = BeyonderUtil.getDamage(living, ItemInit.RAGING_BLOWS.get()) * 3.0f;
         boolean sailorLightning = living.getPersistentData().getBoolean("SailorLightning");
         if (sailorLightning) {
             LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, target.level());
@@ -430,7 +430,7 @@ public class RagingBlows extends SimpleAbilityItem {
             Vec3 playerPos = livingEntity.position();
             for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, new AABB(playerPos.x - ragingBlowsRadius, playerPos.y - ragingBlowsRadius, playerPos.z - ragingBlowsRadius, playerPos.x + ragingBlowsRadius, playerPos.y + ragingBlowsRadius, playerPos.z + ragingBlowsRadius))) {
                 if (entity != livingEntity && playerLookVector.dot(entity.position().subtract(playerPos)) > 0 && !BeyonderUtil.areAllies(livingEntity, entity)) {
-                    float damage = BeyonderUtil.getDamage(livingEntity).get(ItemInit.RAGING_BLOWS.get());
+                    float damage = BeyonderUtil.getDamage(livingEntity, ItemInit.RAGING_BLOWS.get());
                     entity.hurt(entity.damageSources().generic(), damage);
                     double ragingBlowsX = livingEntity.getX() - entity.getX();
                     double ragingBlowsZ = livingEntity.getZ() - entity.getZ();

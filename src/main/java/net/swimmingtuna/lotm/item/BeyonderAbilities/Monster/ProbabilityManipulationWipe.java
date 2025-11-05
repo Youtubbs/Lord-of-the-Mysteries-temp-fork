@@ -103,7 +103,7 @@ public class ProbabilityManipulationWipe extends LeftClickHandlerSkillP {
         Level level = player.level();
         if (!level.isClientSide()) {
             for (Player pPlayer : level.players()) {
-                for (LivingEntity livingEntity : pPlayer.level().getEntitiesOfClass(LivingEntity.class, pPlayer.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.PROBABILITYWIPE.get())))) {
+                for (LivingEntity livingEntity : pPlayer.level().getEntitiesOfClass(LivingEntity.class, pPlayer.getBoundingBox().inflate(BeyonderUtil.getDamage(player, ItemInit.PROBABILITYWIPE.get())))) {
                     CompoundTag tag = livingEntity.getPersistentData();
                     if (player.isShiftKeyDown()) {
                         if (livingEntity != player) {

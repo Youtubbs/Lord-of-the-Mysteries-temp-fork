@@ -49,7 +49,7 @@ public class Hurricane extends LeftClickHandlerSkill {
     private void hurricaneAbility(LivingEntity pPlayer) {
         if (!pPlayer.level().isClientSide()) {
             EventManager.addToRegularLoop(pPlayer, EFunctions.HURRICANE.get());
-            pPlayer.getPersistentData().putInt("sailorHurricane", (int) (float) BeyonderUtil.getDamage(pPlayer).get(ItemInit.HURRICANE.get()));
+            pPlayer.getPersistentData().putInt("sailorHurricane", (int) BeyonderUtil.getDamage(pPlayer, ItemInit.HURRICANE.get()));
         }
     }
 

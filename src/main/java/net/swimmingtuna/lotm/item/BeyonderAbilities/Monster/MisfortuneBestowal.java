@@ -83,7 +83,7 @@ public class MisfortuneBestowal extends SimpleAbilityItem {
             double misfortune = tag.getDouble("misfortune");
             double pMisfortune = pTag.getDouble("misfortune");
             Style style = BeyonderUtil.getStyle(player);
-            int misfortuneAddValue = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEBESTOWAL.get());
+            int misfortuneAddValue = (int) BeyonderUtil.getDamage(player,ItemInit.MISFORTUNEBESTOWAL.get());
             pTag.putDouble("misfortune", Math.min(200, pMisfortune + misfortuneAddValue));
             tag.putDouble("misfortune", Math.min(0, misfortune - ((double) misfortuneAddValue / 2)));
             float random = BeyonderUtil.getPositiveRandomInRange(900);

@@ -103,6 +103,7 @@ public class MisfortuneManipulation extends LeftClickHandlerSkill {
         if (!player.level().isClientSide() && !interactionTarget.level().isClientSide()) {
             CompoundTag tag = interactionTarget.getPersistentData();
             CompoundTag playerTag = player.getPersistentData();
+            int damage = (int) BeyonderUtil.getDamage(player, ItemInit.MISFORTUNEMANIPULATION.get());
             int sequence = BeyonderUtil.getSequence(player);
             int misfortuneManipulation = playerTag.getInt("misfortuneManipulationItem");
             if (misfortuneManipulation == 1) {
@@ -124,20 +125,20 @@ public class MisfortuneManipulation extends LeftClickHandlerSkill {
                 tornadoEntity.setTornadoLifecount(300 - (sequence * 50));
                 tornadoEntity.setOwner(player);
                 tornadoEntity.setPickupBlock(true);
-                tornadoEntity.setTornadoRadius((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 4);
-                tornadoEntity.setTornadoHeight((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 8);
+                tornadoEntity.setTornadoRadius(damage * 4);
+                tornadoEntity.setTornadoHeight(damage * 8);
                 tornadoEntity.teleportTo(interactionTarget.getX(), interactionTarget.getY(), interactionTarget.getZ());
                 player.level().addFreshEntity(tornadoEntity);
             } else if (misfortuneManipulation == 3) {
                 EventManager.addToRegularLoop(interactionTarget, EFunctions.MISFORTUNE_LIGHTNING_STORM.get());
-                interactionTarget.getPersistentData().putInt("sailorLightningStorm2", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 15);
+                interactionTarget.getPersistentData().putInt("sailorLightningStorm2", damage * 15);
                 interactionTarget.getPersistentData().putInt("sailorStormVecX2", (int) interactionTarget.getX());
                 interactionTarget.getPersistentData().putInt("sailorStormVecY2", (int) interactionTarget.getY());
                 interactionTarget.getPersistentData().putInt("sailorStormVecZ2", (int) interactionTarget.getZ());
             } else if (misfortuneManipulation == 4) {
                 LightningEntity lightning = new LightningEntity(EntityInit.LIGHTNING_ENTITY.get(), interactionTarget.level());
                 lightning.setSpeed(5.0f);
-                lightning.setDamage((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()));
+                lightning.setDamage(damage);
                 lightning.setTargetEntity(interactionTarget);
                 lightning.setMaxLength(200);
                 lightning.setOwner(player);
@@ -147,14 +148,14 @@ public class MisfortuneManipulation extends LeftClickHandlerSkill {
                 lightning.setNoUp(true);
                 player.level().addFreshEntity(lightning);
             } else if (misfortuneManipulation == 5) {
-                for (Mob mob : interactionTarget.level().getEntitiesOfClass(Mob.class, interactionTarget.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 4))) {
+                for (Mob mob : interactionTarget.level().getEntitiesOfClass(Mob.class, interactionTarget.getBoundingBox().inflate(damage * 4))) {
                     if (mob.getTarget() != interactionTarget) {
                         mob.setTarget(interactionTarget);
                         mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 2, false, false));
                     }
                 }
             } else if (misfortuneManipulation == 6) {
-                tag.putInt("luckDoubleDamage", tag.getInt("luckDoubleDamage") + (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) / 3);
+                tag.putInt("luckDoubleDamage", tag.getInt("luckDoubleDamage") + damage / 3);
             } else if (misfortuneManipulation == 7) {
                 Random random = new Random();
                 List<EquipmentSlot> armorSlots = Arrays.asList(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
@@ -184,16 +185,16 @@ public class MisfortuneManipulation extends LeftClickHandlerSkill {
             } else if (misfortuneManipulation == 8) {
                 tag.putInt("luckIgnoreAbility", tag.getInt("luckIgnoreAbility") + 1);
             } else if (misfortuneManipulation == 9) {
-                BeyonderUtil.applyMobEffect(interactionTarget, MobEffects.POISON, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 20, 4, true, true);
+                BeyonderUtil.applyMobEffect(interactionTarget, MobEffects.POISON, damage * 20, 4, true, true);
             } else if (misfortuneManipulation == 10) {
                 EventManager.addToRegularLoop(interactionTarget, EFunctions.MISFORTUNE_MANIPULATION.get());
-                tag.putInt("monsterMisfortuneManipulationGravity", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 20);
+                tag.putInt("monsterMisfortuneManipulationGravity", damage * 20);
             } else if (misfortuneManipulation == 11) {
-                for (PlayerMobEntity playerMobEntity : interactionTarget.level().getEntitiesOfClass(PlayerMobEntity.class, interactionTarget.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) * 20))) {
+                for (PlayerMobEntity playerMobEntity : interactionTarget.level().getEntitiesOfClass(PlayerMobEntity.class, interactionTarget.getBoundingBox().inflate(damage * 20))) {
                     playerMobEntity.setTarget(interactionTarget);
                 }
             } else if (misfortuneManipulation == 12) {
-                tag.putInt("abilitySelfTarget", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEMANIPULATION.get()) / 3);
+                tag.putInt("abilitySelfTarget", damage / 3);
             }
         }
 

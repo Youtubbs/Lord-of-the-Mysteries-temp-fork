@@ -103,7 +103,7 @@ public class Nightmare extends SimpleAbilityItem {
         int sequence = BeyonderUtil.getSequence(livingEntity);
         Level level = livingEntity.level();
         int dir = BeyonderUtil.getDreamIntoReality(livingEntity);
-        double radius = BeyonderUtil.getDamage(livingEntity).get(ItemInit.NIGHTMARE.get());
+        double radius = BeyonderUtil.getDamage(livingEntity, ItemInit.NIGHTMARE.get());
         float damage = ((float) (120.0 * dir) - (sequence * 10));
         int duration = 300 - (sequence * 20);
         AABB boundingBox = new AABB(targetPos).inflate(radius);

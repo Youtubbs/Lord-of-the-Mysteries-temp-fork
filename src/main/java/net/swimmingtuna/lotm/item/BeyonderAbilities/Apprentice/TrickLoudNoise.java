@@ -47,7 +47,7 @@ public class TrickLoudNoise extends LeftClickHandlerSkillP {
 
     public static void bang(LivingEntity entity) {
         if (!entity.level().isClientSide) {
-            int damage = (int) (float) BeyonderUtil.getDamage(entity).get(ItemInit.TRICKFOG.get());
+            int damage = (int) BeyonderUtil.getDamage(entity,ItemInit.TRICKFOG.get());
             int duration = damage * 20;
             AABB area;
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(entity);
@@ -85,7 +85,7 @@ public class TrickLoudNoise extends LeftClickHandlerSkillP {
     @Override
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         if (target instanceof Player) {
-            int damage = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFOG.get());
+            int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKFOG.get());
             if (target.distanceTo(livingEntity) < damage) {
                 return 30;
             }

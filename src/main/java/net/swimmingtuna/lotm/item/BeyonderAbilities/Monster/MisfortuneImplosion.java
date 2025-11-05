@@ -60,7 +60,7 @@ public class MisfortuneImplosion extends SimpleAbilityItem {
             if (level instanceof ServerLevel serverLevel) {
                 enhancement = CalamityEnhancementData.getInstance(serverLevel).getCalamityEnhancement();
             }
-            double radius = BeyonderUtil.getDamage(player).get(ItemInit.MISFORTUNEIMPLOSION.get());
+            double radius = BeyonderUtil.getDamage(player, ItemInit.MISFORTUNEIMPLOSION.get());
             for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius))) {
                 if (entity != player && !BeyonderUtil.areAllies(player, entity)) {
                     CompoundTag tag = entity.getPersistentData();

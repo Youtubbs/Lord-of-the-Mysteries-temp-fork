@@ -85,27 +85,27 @@ public class ServerEvents {
             if (!BeyonderUtil.currentPathwayMatches(player, BeyonderClassInit.SPECTATOR.get())) {
                 player.displayClientMessage(Component.literal("You are not of the Spectator pathway").withStyle(ChatFormatting.BOLD, ChatFormatting.AQUA), true);
             }
-            if (BeyonderUtil.getSpirituality(player) < (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_WEATHER.get())) {
+            if (BeyonderUtil.getSpirituality(player) < (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_WEATHER.get())) {
                 player.displayClientMessage(Component.literal("You need " + ((int) 500 / BeyonderUtil.getDreamIntoReality(player) + " spirituality in order to use this")).withStyle(ChatFormatting.BOLD, ChatFormatting.AQUA), true);
             }
             String message = event.getMessage().getString().toLowerCase();
             if (BeyonderUtil.currentPathwayMatches(player, BeyonderClassInit.SPECTATOR.get())) {
-                if (message.equals("clear") && BeyonderUtil.getSpirituality(player) > (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_WEATHER.get())) {
+                if (message.equals("clear") && BeyonderUtil.getSpirituality(player) > (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_WEATHER.get())) {
                     setWeatherClear(level);
                     event.getPlayer().displayClientMessage(Component.literal("Set Weather to Clear").withStyle(style), true);
-                    BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_WEATHER.get()));
+                    BeyonderUtil.useSpirituality(player, (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_WEATHER.get()));
                     event.setCanceled(true);
                 }
-                if (message.equals("rain") && BeyonderUtil.getSpirituality(player) > (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_WEATHER.get())) {
+                if (message.equals("rain") && BeyonderUtil.getSpirituality(player) > (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_WEATHER.get())) {
                     event.getPlayer().displayClientMessage(Component.literal("Set Weather to Rain").withStyle(style), true);
                     setWeatherRain(level);
-                    BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_WEATHER.get()));
+                    BeyonderUtil.useSpirituality(player, (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_WEATHER.get()));
                     event.setCanceled(true);
                 }
-                if (message.equals("thunder") && BeyonderUtil.getSpirituality(player) > (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_WEATHER.get())) {
+                if (message.equals("thunder") && BeyonderUtil.getSpirituality(player) > (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_WEATHER.get())) {
                     event.getPlayer().displayClientMessage(Component.literal("Set Weather to Thunder").withStyle(style), true);
                     setWeatherThunder(level);
-                    BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_WEATHER.get()));
+                    BeyonderUtil.useSpirituality(player, (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_WEATHER.get()));
                     event.setCanceled(true);
                 }
             }
@@ -327,8 +327,8 @@ public class ServerEvents {
                 event.setCanceled(true);
                 return;
             }
-            if (BeyonderUtil.getSpirituality(player) < BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LOCATION.get())) {
-                player.displayClientMessage(Component.literal("You need " + BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LOCATION.get()) + " spirituality in order to use this").withStyle(ChatFormatting.BOLD, ChatFormatting.AQUA), true);
+            if (BeyonderUtil.getSpirituality(player) < BeyonderUtil.getDamage(player, ItemInit.ENVISION_LOCATION.get())) {
+                player.displayClientMessage(Component.literal("You need " + (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_LOCATION.get()) + " spirituality in order to use this").withStyle(ChatFormatting.BOLD, ChatFormatting.AQUA), true);
                 event.setCanceled(true);
                 return;
             }
@@ -349,7 +349,7 @@ public class ServerEvents {
                     event.getPlayer().displayClientMessage(Component.literal("Teleported to " + x + ", " + y + ", " + z).withStyle(BeyonderUtil.getStyle(player)), true);
                 }
 
-                BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LOCATION.get()));
+                BeyonderUtil.useSpirituality(player, (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_LOCATION.get()));
                 event.setCanceled(true);
                 return;
             }
@@ -366,7 +366,7 @@ public class ServerEvents {
                 int z = (int) targetPlayer.getZ();
                 EnvisionLocation.envisionLocationTeleport(player, targetPlayer.level(), x, y, z);
 
-                BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_LOCATION.get()));
+                BeyonderUtil.useSpirituality(player, (int) BeyonderUtil.getDamage(player, ItemInit.ENVISION_LOCATION.get()));
             } else {
                 event.getPlayer().displayClientMessage(Component.literal("Invalid coordinates or player name: " + message).withStyle(BeyonderUtil.getStyle(player)), true);
             }
@@ -378,8 +378,8 @@ public class ServerEvents {
                 event.setCanceled(true);
                 return;
             }
-            if (BeyonderUtil.getSpirituality(player) < 300 * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TRAVELERSDOOR.get())) {
-                player.displayClientMessage(Component.literal("You need " + 300 * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TRAVELERSDOOR.get()) + " spirituality in order to use this").withStyle(ChatFormatting.BOLD, ChatFormatting.BLUE), true);
+            if (BeyonderUtil.getSpirituality(player) < 300 * (int) BeyonderUtil.getDamage(player, ItemInit.TRAVELERSDOOR.get())) {
+                player.displayClientMessage(Component.literal("You need " + 300 * (int) BeyonderUtil.getDamage(player, ItemInit.TRAVELERSDOOR.get()) + " spirituality in order to use this").withStyle(ChatFormatting.BOLD, ChatFormatting.BLUE), true);
                 event.setCanceled(true);
                 return;
             }
@@ -410,13 +410,13 @@ public class ServerEvents {
                     BeyonderUtil.teleportEntity(player, destination, x, y, z);
                     event.getPlayer().displayClientMessage(Component.literal("Teleported to " + x + ", " + y + ", " + z + ", in The " + dimensionName + " Dimension").withStyle(BeyonderUtil.getStyle(player)), true);
                 }
-                BeyonderUtil.useSpirituality(player, 300 * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TRAVELERSDOOR.get()));
+                BeyonderUtil.useSpirituality(player, 300 * (int) BeyonderUtil.getDamage(player, ItemInit.TRAVELERSDOOR.get()));
                 event.setCanceled(true);
                 return;
             }
             Player targetPlayer = null;
             for (Player serverPlayer : level.players()) {
-                if (serverPlayer.getName().getString().toLowerCase().equals(message.toLowerCase())) {
+                if (serverPlayer.getName().getString().equalsIgnoreCase(message)) {
                     targetPlayer = serverPlayer;
                     break;
                 }
@@ -444,7 +444,7 @@ public class ServerEvents {
                         BeyonderUtil.teleportEntity(player, targetPlayer.level(), x, y, z);
                         event.getPlayer().displayClientMessage(Component.literal("Teleported to " + targetPlayer.getName() + " in The " + dimensionName + " Dimension").withStyle(BeyonderUtil.getStyle(player)), true);
                     }
-                    BeyonderUtil.useSpirituality(player, 300 * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TRAVELERSDOOR.get()));
+                    BeyonderUtil.useSpirituality(player, 300 * (int) BeyonderUtil.getDamage(player, ItemInit.TRAVELERSDOOR.get()));
                     event.getPlayer().displayClientMessage(Component.literal("Teleported to " + targetPlayer.getName().getString()).withStyle(BeyonderUtil.getStyle(player)), true);
                 } else {
                     event.getPlayer().displayClientMessage(Component.literal("Player is not your ally").withStyle(BeyonderUtil.getStyle(player)), true);
@@ -618,8 +618,8 @@ public class ServerEvents {
                 event.setCanceled(true);
                 return;
             }
-            if (BeyonderUtil.getSpirituality(player) < BeyonderUtil.getDamage(player).get(ItemInit.TELEPORTATION.get())) {
-                player.displayClientMessage(Component.literal("You need " + BeyonderUtil.getDamage(player).get(ItemInit.TELEPORTATION.get()) + " spirituality in order to use this").withStyle(ChatFormatting.BOLD, ChatFormatting.AQUA), true);
+            if (BeyonderUtil.getSpirituality(player) <BeyonderUtil.getDamage(player, ItemInit.TELEPORTATION.get())) {
+                player.displayClientMessage(Component.literal("You need " + BeyonderUtil.getDamage(player, ItemInit.TELEPORTATION.get()) + " spirituality in order to use this").withStyle(ChatFormatting.BOLD, ChatFormatting.AQUA), true);
                 event.setCanceled(true);
                 return;
             }
@@ -660,13 +660,13 @@ public class ServerEvents {
                 }
                 player.level().addFreshEntity(playerMobEntity);
                 event.getPlayer().displayClientMessage(Component.literal("You're currently flickering at " + x + ", " + y + ", " + z).withStyle(BeyonderUtil.getStyle(player)), true);
-                BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TELEPORTATION.get()));
+                BeyonderUtil.useSpirituality(player, (int)  BeyonderUtil.getDamage(player, ItemInit.TELEPORTATION.get()));
                 event.setCanceled(true);
                 return;
             }
             Player targetPlayer = null;
             for (Player serverPlayer : level.players()) {
-                if (serverPlayer.getName().getString().toLowerCase().equals(message.toLowerCase())) {
+                if (serverPlayer.getName().getString().equalsIgnoreCase(message)) {
                     targetPlayer = serverPlayer;
                     break;
                 }
@@ -697,7 +697,7 @@ public class ServerEvents {
                 playerMobEntity.setAttackChance(100);
                 player.level().addFreshEntity(playerMobEntity);
                 event.getPlayer().displayClientMessage(Component.literal("You're currently flickering at " + x + ", " + y + ", " + z).withStyle(BeyonderUtil.getStyle(player)), true);
-                BeyonderUtil.useSpirituality(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TELEPORTATION.get()));
+                BeyonderUtil.useSpirituality(player, (int) BeyonderUtil.getDamage(player, ItemInit.TELEPORTATION.get()));
             } else {
                 event.getPlayer().displayClientMessage(Component.literal("Invalid coordinates or player name: " + message).withStyle(BeyonderUtil.getStyle(player)), true);
             }

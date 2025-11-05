@@ -55,7 +55,7 @@ public class StormSeal extends SimpleAbilityItem {
             Vec3 lookVec = player.getLookAngle().normalize().scale(3.0f);
             stormSealEntity.setOwner(player);
             ScaleData scaleData = ScaleTypes.BASE.getScaleData(stormSealEntity);
-            scaleData.setTargetScale(BeyonderUtil.getDamage(player).get(ItemInit.STORM_SEAL.get()));
+            scaleData.setTargetScale(BeyonderUtil.getDamage(player, ItemInit.STORM_SEAL.get()));
             stormSealEntity.teleportTo(player.getX(), player.getY(), player.getZ());
             stormSealEntity.setDeltaMovement(lookVec.x, lookVec.y, lookVec.z);
             player.level().addFreshEntity(stormSealEntity);

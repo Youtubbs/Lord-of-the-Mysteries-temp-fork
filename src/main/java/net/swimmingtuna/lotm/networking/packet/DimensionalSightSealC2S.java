@@ -54,7 +54,7 @@ public class DimensionalSightSealC2S {
                     sightSealEntity.setOwner(player);
                     Vec3 lookVec = player.getLookAngle().scale(-10);
                     BlockPos pos = player.getOnPos();
-                    sightSealEntity.setMaxLife((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.DIMENSIONAL_SIGHT.get()));
+                    sightSealEntity.setMaxLife((int) BeyonderUtil.getDamage(player, ItemInit.DIMENSIONAL_SIGHT.get()));
                     sightSealEntity.teleportTo(pos.getX() + lookVec.x(), pos.getY() + lookVec.y(), pos.getZ() + lookVec.z());
                     player.level().addFreshEntity(sightSealEntity);
                     dimensionalSightTileEntity.removeThis();

@@ -95,7 +95,7 @@ public class AuraOfChaos extends SimpleAbilityItem {
                 if (level instanceof ServerLevel serverLevel) {
                     enhancement = CalamityEnhancementData.getInstance(serverLevel).getCalamityEnhancement();
                 }
-                for (LivingEntity livingEntity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.AURAOFCHAOS.get())))) {
+                for (LivingEntity livingEntity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate((int) BeyonderUtil.getDamage(player,ItemInit.AURAOFCHAOS.get())))) {
                     CompoundTag persistentData = livingEntity.getPersistentData();
                     Random random = new Random();
                     int randomInt = random.nextInt(350);

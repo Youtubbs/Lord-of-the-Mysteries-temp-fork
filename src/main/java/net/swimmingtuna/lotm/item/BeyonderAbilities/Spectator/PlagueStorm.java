@@ -88,9 +88,9 @@ public class PlagueStorm extends SimpleAbilityItem {
                     continue;
                 }
                 if (entity != interactionTarget) {
-                    BeyonderUtil.applyMentalDamage(player, interactionTarget, BeyonderUtil.getDamage(player).get(ItemInit.PLAGUE_STORM.get()));
+                    BeyonderUtil.applyMentalDamage(player, interactionTarget, BeyonderUtil.getDamage(player, ItemInit.PLAGUE_STORM.get()));
                 } else {
-                    BeyonderUtil.applyMentalDamage(player, interactionTarget,2 * BeyonderUtil.getDamage(player).get(ItemInit.PLAGUE_STORM.get()));
+                    BeyonderUtil.applyMentalDamage(player, interactionTarget,2 * BeyonderUtil.getDamage(player, ItemInit.PLAGUE_STORM.get()));
                 }
                 entity.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 2, false, false));
                 entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 1, false, false));

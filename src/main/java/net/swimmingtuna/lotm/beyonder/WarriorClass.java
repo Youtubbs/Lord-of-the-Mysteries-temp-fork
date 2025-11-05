@@ -20,14 +20,12 @@ import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.WarriorPassiveEvents;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.DawnWeaponry;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import virtuoel.pehkui.api.ScaleData;
 import virtuoel.pehkui.api.ScaleTypes;
 
 import java.util.List;
-
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.DawnWeaponry.hasFullDawnArmor;
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.DawnWeaponry.hasFullSilverArmor;
 import static net.swimmingtuna.lotm.util.BeyonderUtil.applyMobEffect;
 
 public class WarriorClass implements BeyonderClass {
@@ -197,7 +195,7 @@ public class WarriorClass implements BeyonderClass {
             float originalAmount = event.getAmount();
             int sequence = BeyonderUtil.getSequence(livingEntity);
             boolean isWarrior = BeyonderUtil.currentPathwayMatchesNoException(livingEntity, BeyonderClassInit.WARRIOR.get());
-            if (hasFullSilverArmor(livingEntity) && originalAmount <= 25) {
+            if (DawnWeaponry.hasFullSilverArmor(livingEntity) && originalAmount <= 25) {
                 event.setCanceled(true);
             }
             if (isWarrior && isPhysical) {
@@ -253,7 +251,7 @@ public class WarriorClass implements BeyonderClass {
             //    return;
             //}
 
-            if (hasFullDawnArmor(livingEntity)) {
+            if (DawnWeaponry.hasFullDawnArmor(livingEntity)) {
                 float maxDamageAmount = isBeyonder ? 10 - (sequence) : 5 - ((float) sequence / 2);
                 if (originalAmount <= maxDamageAmount) {
                     physicalReduction += 0.75f;
@@ -293,10 +291,10 @@ public class WarriorClass implements BeyonderClass {
             }
 
              */
-            if (hasFullSilverArmor(livingEntity)) {
+            if (DawnWeaponry.hasFullSilverArmor(livingEntity)) {
                 physicalReduction += 0.5f;
                 supernaturalReduction += 0.2f;
-            } else if (hasFullDawnArmor(livingEntity) && isSupernatural) {
+            } else if (DawnWeaponry.hasFullDawnArmor(livingEntity) && isSupernatural) {
 
                 supernaturalReduction += (0.4f) - (sequence * 0.05f);
             }

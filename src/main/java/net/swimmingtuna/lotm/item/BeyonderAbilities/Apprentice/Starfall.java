@@ -59,7 +59,7 @@ public class Starfall extends SimpleAbilityItem {
             tag.putInt("starfallX", baseX);
             tag.putInt("starfallY", baseY);
             tag.putInt("starfallZ", baseZ);
-            tag.putInt("starfallTimer", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.STARFALL.get()));
+            tag.putInt("starfallTimer", (int) BeyonderUtil.getDamage(player,ItemInit.STARFALL.get()));
         }
     }
 

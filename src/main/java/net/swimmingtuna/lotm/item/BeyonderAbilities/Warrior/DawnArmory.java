@@ -1,4 +1,4 @@
-package net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems;
+package net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior;
 
 
 import net.minecraft.ChatFormatting;
@@ -32,9 +32,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
-
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.DawnWeaponry.hasFullDawnArmor;
-import static net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.FinishedItems.DawnWeaponry.hasFullSilverArmor;
 
 public class DawnArmory extends SimpleAbilityItem {
 
@@ -257,7 +254,7 @@ public class DawnArmory extends SimpleAbilityItem {
                 removeDawnArmorAttributes(entity);
                 EventManager.removeFromRegularLoop(entity, EFunctions.DAWN_ARMOR_TICK.get());
             }
-            if (hasFullDawnArmor(entity)) {
+            if (DawnWeaponry.hasFullDawnArmor(entity)) {
                 BeyonderUtil.useSpirituality(entity, 40 - (BeyonderUtil.getSequence(entity) * 3));
                 updateDawnArmorAttributes(entity);
             } else {
@@ -297,7 +294,7 @@ public class DawnArmory extends SimpleAbilityItem {
         } else if (!livingEntity.getPersistentData().getBoolean("dawnArmorOn") && target != null) {
             return 100;
         }
-        if (hasFullSilverArmor(livingEntity)) {
+        if (DawnWeaponry.hasFullSilverArmor(livingEntity)) {
             return 0;
         }
         return 0;

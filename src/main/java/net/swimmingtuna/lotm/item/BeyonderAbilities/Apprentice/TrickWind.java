@@ -57,13 +57,14 @@ public class TrickWind extends LeftClickHandlerSkillP {
 
     public static void pull(LivingEntity player) {
         if (!player.level().isClientSide()) {
+            int damage = (int) BeyonderUtil.getDamage(player, ItemInit.TRICKWIND.get());
             Vec3 playerLookVector = player.getViewVector(1.0F);
             double fovAngle = Math.toRadians(70.0);
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(player);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
                 player.sendSystemMessage(Component.literal("You created a suction force around your Dimensional Sight Target").withStyle(ChatFormatting.AQUA));
                 LivingEntity scry = dimensionalSightTileEntity.getScryTarget();
-                for (LivingEntity livingEntity : BeyonderUtil.checkEntitiesInLocation(scry, BeyonderUtil.getDamage(player).get(ItemInit.TRICKWIND.get()), (float) scry.getX(), (float) scry.getY(), (float) scry.getZ())) {
+                for (LivingEntity livingEntity : BeyonderUtil.checkEntitiesInLocation(scry, damage, (float) scry.getX(), (float) scry.getY(), (float) scry.getZ())) {
                     if (livingEntity != player && !BeyonderUtil.areAllies(livingEntity, player)) {
                         Vec3 playerPos = dimensionalSightTileEntity.getScryTarget().position();
                         Vec3 entityPos = livingEntity.position();
@@ -81,7 +82,7 @@ public class TrickWind extends LeftClickHandlerSkillP {
                     }
                 }
             } else {
-                for (Entity entity : BeyonderUtil.getNonAlliesNearby(player, BeyonderUtil.getDamage(player).get(ItemInit.TRICKWIND.get()))) {
+                for (Entity entity : BeyonderUtil.getNonAlliesNearby(player, damage)) {
                     Vec3 playerPos = player.position();
                     Vec3 entityPos = entity.position();
                     Vec3 toEntityVector = entityPos.subtract(playerPos).normalize();
@@ -104,12 +105,12 @@ public class TrickWind extends LeftClickHandlerSkillP {
         if (!player.level().isClientSide()) {
             Vec3 playerLookVector = player.getViewVector(1.0F);
             double fovAngle = Math.toRadians(70.0);
-
+            int damage = (int) BeyonderUtil.getDamage(player, ItemInit.TRICKWIND.get());
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(player);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
                 player.sendSystemMessage(Component.literal("You created a pushing force around your Dimensional Sight Target").withStyle(ChatFormatting.AQUA));
                 LivingEntity scry = dimensionalSightTileEntity.getScryTarget();
-                for (LivingEntity entity : BeyonderUtil.checkEntitiesInLocation(scry, BeyonderUtil.getDamage(player).get(ItemInit.TRICKWIND.get()), (float) scry.getX(), (float) scry.getY(), (float) scry.getZ())) {
+                for (LivingEntity entity : BeyonderUtil.checkEntitiesInLocation(scry, damage, (float) scry.getX(), (float) scry.getY(), (float) scry.getZ())) {
                     if (entity != player && !BeyonderUtil.areAllies(entity, player)) {
                         Vec3 playerPos = dimensionalSightTileEntity.getScryTarget().position();
                         Vec3 entityPos = entity.position();
@@ -125,7 +126,7 @@ public class TrickWind extends LeftClickHandlerSkillP {
                     }
                 }
             } else {
-                for (LivingEntity living : BeyonderUtil.getNonAlliesNearby(player, BeyonderUtil.getDamage(player).get(ItemInit.TRICKWIND.get()))) {
+                for (LivingEntity living : BeyonderUtil.getNonAlliesNearby(player, damage)) {
                     Vec3 playerPos = player.position();
                     Vec3 entityPos = living.position();
                     Vec3 toEntityVector = entityPos.subtract(playerPos).normalize();

@@ -43,10 +43,10 @@ public class EnvisionDeath extends LeftClickHandlerSkillP {
 
     private void envisionDeath(LivingEntity player) {
         if (!player.level().isClientSide()) {
-            float damage = BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_DEATH.get());
+            float damage = BeyonderUtil.getDamage(player, ItemInit.ENVISION_DEATH.get());
             for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(damage * 10))) {
                 if (entity != player && !BeyonderUtil.areAllies(player, entity)) {
-                    float maxAmount = BeyonderUtil.getDamage(player).get(ItemInit.ENVISION_DEATH.get());
+                    float maxAmount = BeyonderUtil.getDamage(player, ItemInit.ENVISION_DEATH.get());
                     if (!(entity instanceof Player)) {
                         maxAmount *= 25;
                     } else {
@@ -79,7 +79,7 @@ public class EnvisionDeath extends LeftClickHandlerSkillP {
 
     @Override
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
-        float damage = BeyonderUtil.getDamage(livingEntity).get(this);
+        float damage = BeyonderUtil.getDamage(livingEntity, ItemInit.ENVISION_DEATH.get());
         if (target != null && target.getHealth() <= damage) {
             return 100;
         } else {

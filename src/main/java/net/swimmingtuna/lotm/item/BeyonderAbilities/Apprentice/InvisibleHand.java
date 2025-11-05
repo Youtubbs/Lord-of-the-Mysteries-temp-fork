@@ -227,7 +227,7 @@ public class InvisibleHand extends LeftClickHandlerSkill {
                     CompoundTag tag = livingEntity.getPersistentData();
                     double distance = tag.getDouble("invisibleHandDistance");
                     double minDistance = 3;
-                    float maxDistance = BeyonderUtil.getDamage(livingEntity).get(ItemInit.INVISIBLEHAND.get());
+                    float maxDistance = BeyonderUtil.getDamage(livingEntity,ItemInit.INVISIBLEHAND.get());
                     if (livingEntity.isShiftKeyDown()) {
                         if (tag.getBoolean("invisibleHandIncrease")) {
                             if (distance < maxDistance) {
@@ -258,7 +258,7 @@ public class InvisibleHand extends LeftClickHandlerSkill {
                 int counter = tag.getInt("invisibleHandCounter");
                 UUID targetUUID = tag.getUUID("invisibleHandUUID");
                 double distance = tag.getDouble("invisibleHandDistance");
-                float maxDistance = BeyonderUtil.getDamage(livingEntity).get(ItemInit.INVISIBLEHAND.get());
+                float maxDistance = BeyonderUtil.getDamage(livingEntity,ItemInit.INVISIBLEHAND.get());
                 double minDistance = 3;
                 Entity target = getLivingEntityFromUUID(livingEntity.level(), targetUUID);
                 if (target == null) target = getCustomFallingBlockFromUUID(livingEntity.level(), targetUUID);

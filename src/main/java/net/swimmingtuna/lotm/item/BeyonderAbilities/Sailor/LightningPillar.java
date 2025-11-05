@@ -53,7 +53,7 @@ public class LightningPillar extends SimpleAbilityItem {
 
     private void lightningPillar(LivingEntity player) {
         if (!player.level().isClientSide()) {
-            int damage = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.LIGHTNING_PILLAR.get());
+            int damage = (int) BeyonderUtil.getDamage(player,ItemInit.LIGHTNING_PILLAR.get());
             Vec3 lookVector = player.getLookAngle();
             Vec3 spawnPos = player.position().add(lookVector.scale(50));
             LightningPillarEntity lightningPillar = new LightningPillarEntity(EntityInit.LIGHTNING_PILLAR.get(), player.level());
@@ -68,7 +68,7 @@ public class LightningPillar extends SimpleAbilityItem {
 
     private void lightningPillar(LivingEntity player, LivingEntity interactionTarget) {
         if (!player.level().isClientSide()) {
-            int damage = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.LIGHTNING_PILLAR.get());
+            int damage = (int) BeyonderUtil.getDamage(player, ItemInit.LIGHTNING_PILLAR.get());
             LightningPillarEntity lightningPillar = new LightningPillarEntity(EntityInit.LIGHTNING_PILLAR.get(), player.level());
             lightningPillar.setPos(interactionTarget.getX(), interactionTarget.getY(), interactionTarget.getZ());
             lightningPillar.setWidth((int) (damage * 1.2));

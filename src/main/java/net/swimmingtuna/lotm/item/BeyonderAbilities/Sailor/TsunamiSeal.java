@@ -54,7 +54,7 @@ public class TsunamiSeal extends LeftClickHandlerSkillP {
     public static void startTsunami(LivingEntity player) {
         if (!player.level().isClientSide()) {
             EventManager.addToRegularLoop(player, EFunctions.TSUNAMI.get());
-            player.getPersistentData().putInt("sailorTsunamiSeal", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TSUNAMI_SEAL.get()));
+            player.getPersistentData().putInt("sailorTsunamiSeal", (int) BeyonderUtil.getDamage(player,ItemInit.TSUNAMI_SEAL.get()));
             float yaw = player.getYRot();
             String direction = getDirectionFromYaw(yaw);
             player.getPersistentData().putString("sailorTsunamiSealDirection", direction);

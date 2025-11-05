@@ -94,6 +94,7 @@ public class DoorLayering extends LeftClickHandlerSkillP {
         Level level = livingEntity.level();
         if (!level.isClientSide()) {
             EventManager.addToRegularLoop(livingEntity, EFunctions.DOOR_LAYERING_TICK.get());
+            int damage = (int) BeyonderUtil.getDamage(livingEntity,ItemInit.DOOR_LAYERING.get());
             int doorLayeringDistance = livingEntity.getPersistentData().getInt("doorLayering");
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(livingEntity);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
@@ -101,7 +102,7 @@ public class DoorLayering extends LeftClickHandlerSkillP {
                 livingEntity.getPersistentData().putInt("doorLayeringX", (int) dimensionalSightTileEntity.getScryTarget().getX());
                 livingEntity.getPersistentData().putInt("doorLayeringY", (int) dimensionalSightTileEntity.getScryTarget().getY());
                 livingEntity.getPersistentData().putInt("doorLayeringZ", (int) dimensionalSightTileEntity.getScryTarget().getZ());
-                livingEntity.getPersistentData().putInt("doorLayeringDamage", (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DOOR_LAYERING.get()));
+                livingEntity.getPersistentData().putInt("doorLayeringDamage", damage);
             } else {
                 if (livingEntity instanceof Mob mob && mob.getTarget() != null) {
                     doorLayeringDistance = (int) mob.distanceTo(mob.getTarget());
@@ -113,7 +114,7 @@ public class DoorLayering extends LeftClickHandlerSkillP {
                 livingEntity.getPersistentData().putInt("doorLayeringX", pos.getX());
                 livingEntity.getPersistentData().putInt("doorLayeringY", pos.getY());
                 livingEntity.getPersistentData().putInt("doorLayeringZ", pos.getZ());
-                livingEntity.getPersistentData().putInt("doorLayeringDamage", (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DOOR_LAYERING.get()));
+                livingEntity.getPersistentData().putInt("doorLayeringDamage", damage);
             }
         }
     }
@@ -146,7 +147,7 @@ public class DoorLayering extends LeftClickHandlerSkillP {
             livingEntity.getPersistentData().putInt("doorLayeringX", (int) living.getX());
             livingEntity.getPersistentData().putInt("doorLayeringY", (int) living.getY());
             livingEntity.getPersistentData().putInt("doorLayeringZ", (int) living.getZ());
-            livingEntity.getPersistentData().putInt("doorLayeringDamage", (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DOOR_LAYERING.get()));
+            livingEntity.getPersistentData().putInt("doorLayeringDamage", (int) BeyonderUtil.getDamage(livingEntity,ItemInit.DOOR_LAYERING.get()));
         }
     }
 

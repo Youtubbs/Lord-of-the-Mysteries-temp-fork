@@ -82,7 +82,7 @@ public class WindManipulationBlade extends LeftClickHandlerSkillP {
         if (!living.level().isClientSide() && !interactionTarget.level().isClientSide()) {
             EventManager.addToRegularLoop(living, EFunctions.WIND_BLADE_TICK.get());
             living.getPersistentData().putUUID("windManipulationBladeUUID", interactionTarget.getUUID());
-            living.getPersistentData().putInt("windManipulationBlade", (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.WIND_MANIPULATION_BLADE.get()) * 20);
+            living.getPersistentData().putInt("windManipulationBlade", (int) BeyonderUtil.getDamage(living, ItemInit.WIND_MANIPULATION_BLADE.get()) * 20);
         }
     }
 
@@ -107,7 +107,7 @@ public class WindManipulationBlade extends LeftClickHandlerSkillP {
                     WindBladeEntity windBladeEntity = new WindBladeEntity(living.level(), living, velocity.x(), velocity.y(), velocity.z());
                     windBladeEntity.shoot(directionToTarget.x, directionToTarget.y, directionToTarget.z, 2.0f, 0.1f);
                     windBladeEntity.hurtMarked = true;
-                    int damage = (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.WIND_MANIPULATION_BLADE.get());
+                    int damage = (int) BeyonderUtil.getDamage(living, ItemInit.WIND_MANIPULATION_BLADE.get());
                     if (!windBladeEntity.level().isClientSide()) {
                         BeyonderUtil.setScale(windBladeEntity, damage);
                     }

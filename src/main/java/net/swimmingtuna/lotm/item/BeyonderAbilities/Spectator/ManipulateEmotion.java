@@ -53,7 +53,7 @@ public class ManipulateEmotion extends LeftClickHandlerSkillP {
 
     private static void manipulateEmotion(LivingEntity player) {
         if (!player.level().isClientSide()) {
-            float damage = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MANIPULATE_EMOTION.get());
+            float damage = (int) BeyonderUtil.getDamage(player, ItemInit.MANIPULATE_EMOTION.get());
             for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(250))) {
                 if (entity != player && BeyonderUtil.hasManipulation(entity) && !BeyonderUtil.areAllies(player, entity)) {
                     int sequence = BeyonderUtil.getSequence(player);

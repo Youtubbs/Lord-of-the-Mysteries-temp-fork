@@ -80,10 +80,10 @@ public class MindStorm extends SimpleAbilityItem {
 
     public void mindStorm(LivingEntity player, LivingEntity interactionTarget) {
         if (!player.level().isClientSide()) {
-            int damage = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MIND_STORM.get());
+            int damage = (int) BeyonderUtil.getDamage(player, ItemInit.MIND_STORM.get());
             int duration = damage * 10;
             if (BeyonderUtil.getDreamIntoReality(player) == 2) {
-                damage = (int) ((int) (float) 1.5 * BeyonderUtil.getDamage(player).get(ItemInit.MIND_STORM.get()));
+                damage = (int) ((int) 1.5 * BeyonderUtil.getDamage(player, ItemInit.MIND_STORM.get()));
             }
             BeyonderUtil.applyAwe(interactionTarget, duration / 2);
             interactionTarget.addEffect(new MobEffectInstance(MobEffects.DARKNESS, duration, 1, false, false));

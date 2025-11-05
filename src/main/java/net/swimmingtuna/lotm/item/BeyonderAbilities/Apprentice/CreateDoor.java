@@ -56,7 +56,7 @@ public class CreateDoor extends SimpleAbilityItem {
             BlockPos posRelativeTo = context.getClickedPos().relative(context.getClickedFace());
             Direction direction = context.getClickedFace().getOpposite();
 
-            if (!checkAll(player, BeyonderClassInit.APPRENTICE.get(), 9, 70 * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.CREATEDOOR.get()), false)) {
+            if (!checkAll(player, BeyonderClassInit.APPRENTICE.get(), 9, 70 * (int) BeyonderUtil.getDamage(player,ItemInit.CREATEDOOR.get()), false)) {
                 return InteractionResult.FAIL;
             }
             if (!canCreateDoor(player, targetPos, posRelativeTo)) {
@@ -64,7 +64,7 @@ public class CreateDoor extends SimpleAbilityItem {
             }
             createDoor(player, level, targetPos, posRelativeTo, direction);
             addCooldown(player);
-            useSpirituality(player, 70 * (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.CREATEDOOR.get()));
+            useSpirituality(player, 70 * (int) BeyonderUtil.getDamage(player,ItemInit.CREATEDOOR.get()));
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.SUCCESS;

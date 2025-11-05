@@ -132,7 +132,7 @@ public class DragonBreathEntity extends BeamEntity {
         }
         dragonBreath.setSize(Math.max(1, 3 - (BeyonderUtil.getSequence(player) * 2)));
         dragonBreath.setIsDragonbreath(true);
-        dragonBreath.setFrenzyTime((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.DRAGON_BREATH.get()));
+        dragonBreath.setFrenzyTime((int) BeyonderUtil.getDamage(player, ItemInit.DRAGON_BREATH.get()));
         dragonBreath.setDuration(12);
         dragonBreath.setRange(200);
         player.level().addFreshEntity(dragonBreath);
@@ -149,7 +149,7 @@ public class DragonBreathEntity extends BeamEntity {
         }
         dragonBreath.setSize(3);
         dragonBreath.setIsDragonbreath(true);
-        dragonBreath.setFrenzyTime((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.DRAGON_BREATH.get()));
+        dragonBreath.setFrenzyTime((int) BeyonderUtil.getDamage(player, ItemInit.DRAGON_BREATH.get()));
         dragonBreath.setDuration(12);
         dragonBreath.setRange(200);
         player.level().addFreshEntity(dragonBreath);

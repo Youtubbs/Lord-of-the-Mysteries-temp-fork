@@ -54,6 +54,7 @@ public class TrickTumble extends LeftClickHandlerSkillP {
 
     public static void tumble(LivingEntity living) {
         if (!living.level().isClientSide()) {
+            int damage = (int) BeyonderUtil.getDamage(living, ItemInit.TRICKTUMBLE.get());
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(living);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
                 LivingEntity scry = dimensionalSightTileEntity.getScryTarget();
@@ -63,14 +64,14 @@ public class TrickTumble extends LeftClickHandlerSkillP {
                         Vec3 movement = livingEntity.getDeltaMovement();
                         if (BeyonderUtil.getSequence(living) >= 5) {
                             if (livingEntity.onGround()) {
-                                BeyonderUtil.applyMobEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN, (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKTUMBLE.get()), 1, false, false);
-                                BeyonderUtil.applyMobEffect(livingEntity, ModEffects.TUMBLE.get(), (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKTUMBLE.get()), 1, false, false);
+                                BeyonderUtil.applyMobEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN, damage, 1, false, false);
+                                BeyonderUtil.applyMobEffect(livingEntity, ModEffects.TUMBLE.get(), damage, 1, false, false);
                                 livingEntity.setDeltaMovement(Math.min(3, movement.x * 1.5f), movement.y(), Math.min(3, movement.z() * 1.5f));
                                 livingEntity.hurtMarked = true;
                             }
                         } else {
-                            BeyonderUtil.applyMobEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN, (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKTUMBLE.get()), 1, false, false);
-                            BeyonderUtil.applyMobEffect(livingEntity, ModEffects.TUMBLE.get(), (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKTUMBLE.get()), 1, false, false);
+                            BeyonderUtil.applyMobEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN, damage, 1, false, false);
+                            BeyonderUtil.applyMobEffect(livingEntity, ModEffects.TUMBLE.get(), damage, 1, false, false);
                             livingEntity.setDeltaMovement(Math.min(3, movement.x * 1.5f), movement.y(), Math.min(3, movement.z() * 1.5f));
                             livingEntity.hurtMarked = true;
                         }
@@ -81,14 +82,14 @@ public class TrickTumble extends LeftClickHandlerSkillP {
                     Vec3 movement = livingEntity.getDeltaMovement();
                     if (BeyonderUtil.getSequence(living) >= 5) {
                         if (livingEntity.onGround()) {
-                            BeyonderUtil.applyMobEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN, (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.TRICKTUMBLE.get()), 1, false, false);
-                            BeyonderUtil.applyMobEffect(livingEntity, ModEffects.TUMBLE.get(), (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.TRICKTUMBLE.get()), 1, false, false);
+                            BeyonderUtil.applyMobEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN, damage, 1, false, false);
+                            BeyonderUtil.applyMobEffect(livingEntity, ModEffects.TUMBLE.get(), damage, 1, false, false);
                             livingEntity.setDeltaMovement(Math.min(3, movement.x * 1.5f), movement.y(), Math.min(3, movement.z() * 1.5f));
                             livingEntity.hurtMarked = true;
                         }
                     } else {
-                        BeyonderUtil.applyMobEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN, (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.TRICKTUMBLE.get()), 1, false, false);
-                        BeyonderUtil.applyMobEffect(livingEntity, ModEffects.TUMBLE.get(), (int) (float) BeyonderUtil.getDamage(living).get(ItemInit.TRICKTUMBLE.get()), 1, false, false);
+                        BeyonderUtil.applyMobEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN, damage, 1, false, false);
+                        BeyonderUtil.applyMobEffect(livingEntity, ModEffects.TUMBLE.get(), damage, 1, false, false);
                         livingEntity.setDeltaMovement(Math.min(3, movement.x * 1.5f), movement.y(), Math.min(3, movement.z() * 1.5f));
                         livingEntity.hurtMarked = true;
                     }

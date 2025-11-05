@@ -51,7 +51,7 @@ public class TravelersDoorWaypoint extends LeftClickHandlerSkill {
         if (player.isShiftKeyDown()) {
             setWaypoint(player, tag);
         } else {
-            useSpirituality(player, 300 *  (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TRAVELERSDOORHOME.get()));
+            useSpirituality(player, 300 *  (int) BeyonderUtil.getDamage(player, ItemInit.TRAVELERSDOORHOME.get()));
             teleportToWaypoint(player, tag);
         }
         addCooldown(player);

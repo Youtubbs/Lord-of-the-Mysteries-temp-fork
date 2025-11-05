@@ -48,7 +48,7 @@ public class CalamityIncarnationTsunami extends LeftClickHandlerSkillP {
             int x = player.getPersistentData().getInt("calamityIncarnationTsunami");
             if (x == 0) {
                 EventManager.addToRegularLoop(player, EFunctions.CALAMITYINCARNATIONTSUNAMI.get());
-                player.getPersistentData().putInt("calamityIncarnationTsunami", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.CALAMITY_INCARNATION_TSUNAMI.get()));
+                player.getPersistentData().putInt("calamityIncarnationTsunami", (int) BeyonderUtil.getDamage(player, ItemInit.CALAMITY_INCARNATION_TSUNAMI.get()));
             } else {
                 player.getPersistentData().putInt("calamityIncarnationTsunami", 0);
                 if (player instanceof Player pPlayer) {
@@ -80,7 +80,7 @@ public class CalamityIncarnationTsunami extends LeftClickHandlerSkillP {
         Level level = livingEntity.level();
         tag.putInt("calamityIncarnationTsunami", calamityIncarnationTsunami - 1);
         BlockPos playerPos = livingEntity.blockPosition();
-        float damage = BeyonderUtil.getDamage(livingEntity).get(ItemInit.CALAMITY_INCARNATION_TORNADO.get());
+        float damage = BeyonderUtil.getDamage(livingEntity,ItemInit.CALAMITY_INCARNATION_TORNADO.get());
         double radius = damage / 8;
         double minRemovalRadius = damage / 7;
         double maxRemovalRadius = damage / 6;

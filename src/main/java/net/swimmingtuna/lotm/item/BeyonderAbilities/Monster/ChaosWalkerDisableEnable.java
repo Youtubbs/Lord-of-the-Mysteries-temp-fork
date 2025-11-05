@@ -94,7 +94,7 @@ public class ChaosWalkerDisableEnable extends SimpleAbilityItem {
             if (pPlayer.getHealth() <= pPlayer.getMaxHealth() * 0.75 && pPlayer.tickCount % 500 == 0 && tag.getInt("chaosWalkerCombat") == 0 && tag.getBoolean("monsterChaosWalkerCombat")) {
                 tag.putInt("chaosWalkerCombat", 300);
                 Random random = new Random();
-                int radius = (int) (float) BeyonderUtil.getDamage(pPlayer).get(ItemInit.CHAOSWALKERCOMBAT.get());
+                int radius = (int) BeyonderUtil.getDamage(pPlayer,ItemInit.CHAOSWALKERCOMBAT.get());
                 tag.putInt("chaosWalkerSafeX", (int) (pPlayer.getX() + (random.nextInt(radius) - (radius * 0.5))));
                 tag.putInt("chaosWalkerSafeZ", (int) (pPlayer.getZ() + (random.nextInt(radius) - (radius * 0.5))));
                 tag.putInt("chaosWalkerRadius", radius);

@@ -85,7 +85,7 @@ public class ExtremeColdness extends LeftClickHandlerSkillP {
         //EXTREME COLDNESS
         int extremeColdness = tag.getInt("sailorExtremeColdness");
         if (extremeColdness >= 1) {
-            if (extremeColdness >= BeyonderUtil.getDamage(livingEntity).get(ItemInit.EXTREME_COLDNESS.get())) {
+            if (extremeColdness >= BeyonderUtil.getDamage(livingEntity, ItemInit.EXTREME_COLDNESS.get())) {
                 tag.putInt("sailorExtremeColdness", 0);
             } else {
                 tag.putInt("sailorExtremeColdness", extremeColdness + 1);
@@ -174,9 +174,9 @@ public class ExtremeColdness extends LeftClickHandlerSkillP {
                     BeyonderUtil.applyAwe(entity, 100);
                     tag.putInt("affectedBySailorExtremeColdness", 0);
                     if (causer == null) {
-                        entity.hurt(BeyonderUtil.freezeSource(entity, entity), BeyonderUtil.getDamage(entity).get(ItemInit.EXTREME_COLDNESS.get()) / 4);
+                        entity.hurt(BeyonderUtil.freezeSource(entity, entity), BeyonderUtil.getDamage(entity, ItemInit.EXTREME_COLDNESS.get()) / 4);
                     } else {
-                        entity.hurt(BeyonderUtil.freezeSource(causer, entity), BeyonderUtil.getDamage(entity).get(ItemInit.EXTREME_COLDNESS.get()) / 4);
+                        entity.hurt(BeyonderUtil.freezeSource(causer, entity), BeyonderUtil.getDamage(entity, ItemInit.EXTREME_COLDNESS.get()) / 4);
                     }
                 }
             }

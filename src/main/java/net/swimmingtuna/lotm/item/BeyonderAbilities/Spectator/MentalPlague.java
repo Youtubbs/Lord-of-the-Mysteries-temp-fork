@@ -42,7 +42,7 @@ public class MentalPlague extends SimpleAbilityItem {
             }
             useSpirituality(player);
             mentalPlauge(interactionTarget);
-            addCooldown(player, this, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.MENTAL_PLAGUE.get()));
+            addCooldown(player, this, (int) (float) BeyonderUtil.getDamage(player, ItemInit.MENTAL_PLAGUE.get()));
         }
         return InteractionResult.SUCCESS;
     }

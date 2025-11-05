@@ -60,8 +60,8 @@ public class Tornado extends SimpleAbilityItem {
     public static void summonTornado(LivingEntity player, int sequence) {
         if (!player.level().isClientSide()) {
             TornadoEntity tornado = new TornadoEntity(player.level(), player, 0, 0, 0);
-            tornado.setTornadoHeight((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TORNADO.get()));
-            tornado.setTornadoRadius((int) ((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TORNADO.get()) / 2.5));
+            tornado.setTornadoHeight((int) BeyonderUtil.getDamage(player, ItemInit.TORNADO.get()));
+            tornado.setTornadoRadius((int) ((int)  BeyonderUtil.getDamage(player, ItemInit.TORNADO.get()) / 2.5));
             if (sequence <= 0) {
                 tornado.setTornadoLightning(true);
                 tornado.setTornadoLifecount(400);

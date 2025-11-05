@@ -102,7 +102,7 @@ public class EnableDisableRipple extends SimpleAbilityItem {
                 player.getPersistentData().putBoolean("monsterRipple", false);
                 player.sendSystemMessage(Component.literal("Ripple of Misfortune turned off due to not enough spirituality").withStyle(ChatFormatting.RED));
             }
-            for (LivingEntity livingEntity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.ENABLEDISABLERIPPLE.get())))) {
+            for (LivingEntity livingEntity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate((int) BeyonderUtil.getDamage(player,ItemInit.ENABLEDISABLERIPPLE.get())))) {
                 Random random = new Random();
                 if (livingEntity != player && !BeyonderUtil.areAllies(player, livingEntity) && livingEntity.getMaxHealth() >= 15) {
                     int randomInt = random.nextInt(14);

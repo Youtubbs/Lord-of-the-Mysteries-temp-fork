@@ -117,7 +117,7 @@ public class SailorLightTransformation extends SimpleAbilityItem {
                         List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, boundingBox);
                         for (LivingEntity entity : entities) {
                             if (entity != player && !BeyonderUtil.areAllies(player, entity)) {
-                                entity.getPersistentData().putInt("sailorLightDamage", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.LIGHT_TRANSFORMATION.get()));
+                                entity.getPersistentData().putInt("sailorLightDamage", (int) BeyonderUtil.getDamage(player, ItemInit.LIGHT_TRANSFORMATION.get()));
                                 entity.getPersistentData().putInt("sailorLightTransformationHurt", 40);
                                 entity.getPersistentData().putUUID("sailorLightTransformationHurtOwner", player.getUUID());
                                 EventManager.addToRegularLoop(entity, EFunctions.LIGHTTRANSFORMATIONHURT.get());

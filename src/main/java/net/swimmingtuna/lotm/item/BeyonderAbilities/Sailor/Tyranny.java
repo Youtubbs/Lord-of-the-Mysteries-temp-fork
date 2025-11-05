@@ -39,7 +39,7 @@ public class Tyranny extends SimpleAbilityItem {
     private void tyranny(LivingEntity player) {
         if (!player.level().isClientSide()) {
             double radius = 500;
-            int duration = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.TYRANNY.get());
+            int duration = (int) BeyonderUtil.getDamage(player, ItemInit.TYRANNY.get());
             for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius))) {
                 if (entity != player && !BeyonderUtil.areAllies(player, entity)) {
                     int sequence = BeyonderUtil.getSequence(entity);

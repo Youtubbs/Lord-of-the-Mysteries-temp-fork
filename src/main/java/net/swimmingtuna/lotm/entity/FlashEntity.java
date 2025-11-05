@@ -97,7 +97,7 @@ public class FlashEntity extends AbstractHurtingProjectile {
                             if (livingEntity instanceof Mob mob && mob.getTarget() != null) {
                                 mob.setTarget(null);
                             }
-                            BeyonderUtil.applyMobEffect(livingEntity, ModEffects.FLASH.get(), (int) ((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKFLASH.get()) * BeyonderUtil.getScale(this)), 1, true, true);
+                            BeyonderUtil.applyMobEffect(livingEntity, ModEffects.FLASH.get(), (int) ((int) (float) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKFLASH.get()) * BeyonderUtil.getScale(this)), 1, true, true);
                         }
                     }
                 }

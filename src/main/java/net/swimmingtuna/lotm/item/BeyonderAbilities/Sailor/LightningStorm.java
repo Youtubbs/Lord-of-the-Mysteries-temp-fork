@@ -60,9 +60,9 @@ public class LightningStorm extends LeftClickHandlerSkill {
             player.getPersistentData().putDouble("sailorStormVecY", targetY);
             player.getPersistentData().putDouble("sailorStormVecZ", targetZ);
             CompoundTag persistentData = player.getPersistentData();
-            persistentData.putInt("sailorLightningStorm", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.LIGHTNING_STORM.get()));
+            persistentData.putInt("sailorLightningStorm", (int) BeyonderUtil.getDamage(player, ItemInit.LIGHTNING_STORM.get()));
             if (sequence <= 0) {
-                persistentData.putInt("sailorLightningStormTyrant", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.LIGHTNING_STORM.get()));
+                persistentData.putInt("sailorLightningStormTyrant", (int) BeyonderUtil.getDamage(player, ItemInit.LIGHTNING_STORM.get()));
             }
         }
     }
@@ -145,7 +145,7 @@ public class LightningStorm extends LeftClickHandlerSkill {
                 lightningEntity.setMaxLength(30);
                 lightningEntity.setOwner(livingEntity);
                 lightningEntity.setMentalDamage(lightningEntity.getMentalDamage());
-                lightningEntity.setDamage((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.LIGHTNING_STORM.get()) / 30);
+                lightningEntity.setDamage((int) BeyonderUtil.getDamage(livingEntity, ItemInit.LIGHTNING_STORM.get()) / 30);
                 lightningEntity.setNoUp(true);
                 lightningEntity.teleportTo(sailorStormVecX + ((Math.random() * distance) - distance / 2), sailorStormVecY + 130, sailorStormVecZ + ((Math.random() * distance) - distance / 2));
                 livingEntity.level().addFreshEntity(lightningEntity);

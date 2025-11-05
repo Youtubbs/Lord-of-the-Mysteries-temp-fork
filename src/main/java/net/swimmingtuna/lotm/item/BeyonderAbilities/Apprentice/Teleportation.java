@@ -118,7 +118,7 @@ public class Teleportation extends SimpleAbilityItem {
                     playerMobEntity.addTag(tag);
                 }
                 if (BeyonderUtil.canFly(player)) {
-                    BeyonderUtil.startFlying(playerMobEntity, 0.12f * BeyonderUtil.getDamage(player).get(ItemInit.TELEPORTATION.get()), 100);
+                    BeyonderUtil.startFlying(playerMobEntity, 0.12f * BeyonderUtil.getDamage(player,ItemInit.TELEPORTATION.get()), 100);
                 }
 
                 playerMobEntity.setCreator(player);
@@ -180,7 +180,7 @@ public class Teleportation extends SimpleAbilityItem {
 
 
                 if (BeyonderUtil.canFly(player)) {
-                    BeyonderUtil.startFlying(playerMobEntity, 0.12f * BeyonderUtil.getDamage(player).get(ItemInit.TELEPORTATION.get()), 5000);
+                    BeyonderUtil.startFlying(playerMobEntity, 0.12f * BeyonderUtil.getDamage(player, ItemInit.TELEPORTATION.get()), 5000);
                 }
                 if (BeyonderUtil.inCombat(player)) {
                     playerMobEntity.setTarget(player.getLastHurtMob());

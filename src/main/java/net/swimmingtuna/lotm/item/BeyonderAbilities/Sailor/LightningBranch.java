@@ -60,7 +60,7 @@ public class LightningBranch extends SimpleAbilityItem {
             lightningEntity.setOwner(player);
             lightningEntity.setMentalDamage(lightningEntity.mentalDamageAmount());
             lightningEntity.setBranchOut(true);
-            lightningEntity.setDamage((int) (float) BeyonderUtil.getDamage(player).get(ItemInit.LIGHTNING_BRANCH.get()));
+            lightningEntity.setDamage((int) BeyonderUtil.getDamage(player, ItemInit.LIGHTNING_BRANCH.get()));
             lightningEntity.teleportTo(player.getX(), player.getY(), player.getZ());
             player.level().addFreshEntity(lightningEntity);
         }

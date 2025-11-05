@@ -197,7 +197,7 @@ public class DreamWeaving extends SimpleAbilityItem {
             double z = interactionTarget.getZ();
             interactionTarget.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 150, 1, false, false));
             RandomSource random = player.getRandom();
-            int times = (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.DREAM_WEAVING.get());
+            int times = (int) BeyonderUtil.getDamage(player, ItemInit.DREAM_WEAVING.get());
             for (int i = 0; i < times; i++) {
                 int randomNumber = random.nextInt(10);
                 EntityType<? extends Mob> entityType = MOB_TYPES.get(randomNumber);

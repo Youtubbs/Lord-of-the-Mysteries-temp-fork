@@ -71,7 +71,7 @@ public class AcidicRain extends SimpleAbilityItem {
         }
         livingEntity.getPersistentData().putInt("sailorAcidicRain", acidicRain + 1);
         AcidicRain.spawnAcidicRainParticles(livingEntity);
-        double radius1 = BeyonderUtil.getDamage(livingEntity).get(ItemInit.ACIDIC_RAIN.get());
+        double radius1 = BeyonderUtil.getDamage(livingEntity, ItemInit.ACIDIC_RAIN.get());
         double radius2 = radius1 / 5;
 
 
@@ -80,7 +80,7 @@ public class AcidicRain extends SimpleAbilityItem {
                 if (entity == livingEntity || BeyonderUtil.areAllies(livingEntity, entity)) {
                     continue;
                 }
-                entity.hurt(BeyonderUtil.genericSource(livingEntity, entity), BeyonderUtil.getDamage(livingEntity).get(ItemInit.ACIDIC_RAIN.get()) / 4);
+                entity.hurt(BeyonderUtil.genericSource(livingEntity, entity), (float) (radius1 / 4));
                 if (entity instanceof Player player) {
                     damagePlayerArmor(player, (int) (radius1 / 2));
                 }

@@ -244,7 +244,7 @@ public abstract class SimpleAbilityItem extends Item implements Ability {
                     player.getCooldowns().addCooldown(item, finalCooldown);
                 } else {
                     int maxReduction = finalCooldown / 2;
-                    int actualReduction = Math.min(maxReduction * (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.SEPARATE_WORM_OF_STAR.get()), wormOfStarAmount);
+                    int actualReduction = Math.min(maxReduction * (int) (float) BeyonderUtil.getDamage(livingEntity, ItemInit.SEPARATE_WORM_OF_STAR.get()), wormOfStarAmount);
                     int newCooldown = finalCooldown - Math.min(500, actualReduction);
                     BeyonderUtil.useWormOfStar(player, Math.min(500, actualReduction));
                     if (player instanceof ServerPlayer serverPlayer) {

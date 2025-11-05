@@ -102,7 +102,7 @@ public class Symbolization extends SimpleAbilityItem {
         LivingEntity attacked = event.getEntity();
         if (!attacked.level().isClientSide()) {
             if (attacked.getPersistentData().getBoolean("planeswalkerSymbolization")) {
-                if (event.getAmount() <= BeyonderUtil.getDamage(attacked).get(ItemInit.SYMBOLIZATION.get())) {
+                if (event.getAmount() <= BeyonderUtil.getDamage(attacked, ItemInit.SYMBOLIZATION.get())) {
                     event.setCanceled(true);
                 }
             }

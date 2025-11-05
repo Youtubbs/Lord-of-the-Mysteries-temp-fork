@@ -52,7 +52,7 @@ public class GravityManipulation extends SimpleAbilityItem {
                 dimensionalSightTileEntity.getScryTarget().getPersistentData().putInt("affectedByGravityManipulation", 500);
                 EventManager.addToRegularLoop(dimensionalSightTileEntity.getScryTarget(), EFunctions.GRAVITY_MANIPULATION.get());
             } else {
-                player.getPersistentData().putInt("keyOfStarsGravityManipulation", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.GRAVITY_MANIPULATION.get()));
+                player.getPersistentData().putInt("keyOfStarsGravityManipulation", (int) BeyonderUtil.getDamage(player, ItemInit.GRAVITY_MANIPULATION.get()));
             }
             EventManager.addToRegularLoop(player, EFunctions.GRAVITY_MANIPULATION.get());
         }

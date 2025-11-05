@@ -110,7 +110,7 @@ public class DoorMirage extends SimpleAbilityItem {
                     event.setCanceled(true);
                     return;
                 }
-                int requiredCounter = (int) (float) BeyonderUtil.getDamage(attacked).get(ItemInit.DOOR_MIRAGE.get());
+                int requiredCounter = (int) BeyonderUtil.getDamage(attacked,ItemInit.DOOR_MIRAGE.get());
                 if (counter >= requiredCounter) {
                     event.setCanceled(true);
                     if (attacked instanceof Player player) {

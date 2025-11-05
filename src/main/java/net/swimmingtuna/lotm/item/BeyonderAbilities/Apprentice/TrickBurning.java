@@ -59,12 +59,12 @@ public class TrickBurning extends LeftClickHandlerSkillP {
                     dimensionalSightTileEntity.getScryTarget().setSecondsOnFire(20);
                 } else {
                     livingEntity.sendSystemMessage(Component.literal("You exploded your Dimensional Sight Target").withStyle(ChatFormatting.AQUA));
-                    Explosion explosion = new Explosion(dimensionalSightTileEntity.getScryTarget().level(), null, dimensionalSightTileEntity.getScryTarget().getX(), dimensionalSightTileEntity.getScryTarget().getY(), dimensionalSightTileEntity.getScryTarget().getZ(), (float) (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKBURNING.get()) / 12, true, Explosion.BlockInteraction.DESTROY);
+                    Explosion explosion = new Explosion(dimensionalSightTileEntity.getScryTarget().level(), null, dimensionalSightTileEntity.getScryTarget().getX(), dimensionalSightTileEntity.getScryTarget().getY(), dimensionalSightTileEntity.getScryTarget().getZ(), (float) (int) BeyonderUtil.getDamage(livingEntity,ItemInit.TRICKBURNING.get()) / 12, true, Explosion.BlockInteraction.DESTROY);
                     explosion.explode();
                     explosion.finalizeExplosion(true);
                 }
             } else {
-                for (Projectile projectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKBURNING.get())))) {
+                for (Projectile projectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKBURNING.get())))) {
                     if (projectile.getOwner() != null && projectile.getOwner() instanceof LivingEntity) {
                         float scale = ScaleTypes.BASE.getScaleData(projectile).getScale();
                         int minDistanceToAlly = Integer.MAX_VALUE;
@@ -188,7 +188,7 @@ public class TrickBurning extends LeftClickHandlerSkillP {
     @Override
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
         int projectileSize = 0;
-        for (Projectile projectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(this)))) {
+        for (Projectile projectile : livingEntity.level().getEntitiesOfClass(Projectile.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKBURNING.get())))) {
             projectileSize += 10;
         }
         return projectileSize;

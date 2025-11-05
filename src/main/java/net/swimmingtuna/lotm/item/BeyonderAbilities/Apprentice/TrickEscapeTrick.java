@@ -60,7 +60,7 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
 
     public static void escape(LivingEntity entity){
         if(!entity.level().isClientSide()){
-            int maxEscapes = (int) (float) BeyonderUtil.getDamage(entity).get(ItemInit.TRICKESCAPETRICK.get());
+            int maxEscapes = (int) BeyonderUtil.getDamage(entity, ItemInit.TRICKESCAPETRICK.get());
             CompoundTag tag = entity.getPersistentData();
             if(entity instanceof Player player) {
                 if(player.isShiftKeyDown()) {
@@ -83,7 +83,7 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
     public static void escapeTrickAttackEvent(LivingAttackEvent event) {
         LivingEntity attacked = event.getEntity();
         if (!attacked.level().isClientSide() && attacked.getPersistentData().getInt("escapeTrickCount") >= 1) {
-            int range = (int) (float) BeyonderUtil.getDamage(attacked).get(ItemInit.TRICKESCAPETRICK.get()) * 10;
+            int range = (int) BeyonderUtil.getDamage(attacked, ItemInit.TRICKESCAPETRICK.get()) * 10;
             double distanceMultiplier = 0.4;
             int adjustedRange = (int) (range * distanceMultiplier);
             boolean teleported = tryTeleportToSafeLocation(attacked, attacked.level(), adjustedRange);
@@ -166,7 +166,7 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
         LivingEntity attacked = event.getEntity();
         if(attacked.getPersistentData().getInt("escapeTrickCount") > 0) {
             if (BeyonderUtil.currentPathwayMatches(attacked, BeyonderClassInit.APPRENTICE.get()) && BeyonderUtil.getSequence(attacked) > 4) {
-                int range = (int) (float) BeyonderUtil.getDamage(attacked).get(ItemInit.TRICKESCAPETRICK.get()) * 2;
+                int range = (int) BeyonderUtil.getDamage(attacked,ItemInit.TRICKESCAPETRICK.get()) * 2;
                 boolean teleported = tryTeleportToSafeLocation(attacked, attacked.level(), range);
                 if (teleported) {
                     attacked.getPersistentData().putInt("escapeTrickCount", attacked.getPersistentData().getInt("escapeTrickCount") - 1);
@@ -219,7 +219,7 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
         if (PlayerMobEntity.isCopy(livingEntity)) {
             return 0;
         }
-        int maxEscapes = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TRICKESCAPETRICK.get());
+        int maxEscapes = (int) BeyonderUtil.getDamage(livingEntity,ItemInit.TRICKESCAPETRICK.get());
         int escapeTrickCount = livingEntity.getPersistentData().getInt("escapeTrickCount");
         if (target == null && escapeTrickCount < maxEscapes) {
             return 30;

@@ -47,7 +47,7 @@ public class WaterSphere extends SimpleAbilityItem {
     private static void waterSphere(LivingEntity player) {
         if (!player.level().isClientSide()) {
             EventManager.addToRegularLoop(player, EFunctions.WATERSPHERE.get());
-            player.getPersistentData().putInt("sailorSphere", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.WATER_SPHERE.get()));
+            player.getPersistentData().putInt("sailorSphere", (int) BeyonderUtil.getDamage(player, ItemInit.WATER_SPHERE.get()));
         }
     }
     public static void waterSphereCheck(LivingEntity livingEntity) {

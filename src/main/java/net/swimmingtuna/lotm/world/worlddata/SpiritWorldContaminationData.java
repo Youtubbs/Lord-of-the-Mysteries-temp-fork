@@ -1,6 +1,7 @@
 package net.swimmingtuna.lotm.world.worlddata;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobSpawnType;
@@ -67,16 +68,45 @@ public class SpiritWorldContaminationData {
             return;
         }
         for (ServerLevel level : event.getServer().getAllLevels()) {
-            if (level.getGameTime() % 1000 != 0) {
+            if (level.getGameTime() % 100 != 0) {
                 continue;
             }
 
             ContaminatedChunkData data = level.getDataStorage().computeIfAbsent(ContaminatedChunkData::load, ContaminatedChunkData::new, "spiritworld_contamination");
             for (ChunkPos pos : data.getContaminatedChunks()) {
                 if (level.hasChunk(pos.x, pos.z)) {
-                    spawnSpiritEater(level, pos);
+                    if (isPlayerNearby(level, pos)) {
+                        spawnAshParticles(level, pos);
+                    }
+                    if (level.getGameTime() % 2000 == 0) {
+                        spawnSpiritEater(level, pos);
+                    }
                 }
             }
+        }
+    }
+
+    private static boolean isPlayerNearby(ServerLevel level, ChunkPos chunkPos) {
+        double chunkCenterX = chunkPos.getMinBlockX() + 8;
+        double chunkCenterZ = chunkPos.getMinBlockZ() + 8;
+
+        return level.players().stream()
+                .anyMatch(player -> {
+                    double dx = player.getX() - chunkCenterX;
+                    double dz = player.getZ() - chunkCenterZ;
+                    double distanceSq = dx * dx + dz * dz;
+                    return distanceSq < 64 * 64;
+                });
+    }
+
+    private static void spawnAshParticles(ServerLevel level, ChunkPos chunkPos) {
+        Random random = new Random();
+        for (int i = 0; i < 100; i++) {
+            double x = chunkPos.getMinBlockX() + random.nextDouble() * 16;
+            double z = chunkPos.getMinBlockZ() + random.nextDouble() * 16;
+            double baseY = 100;
+            double y = baseY + (random.nextDouble() * 20 - 10);
+            level.sendParticles(ParticleTypes.ASH, x, y, z, 1, 0, 0, 0, 0.02);
         }
     }
 

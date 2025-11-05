@@ -42,7 +42,7 @@ public class ThunderClap extends SimpleAbilityItem {
     private void thunderClap(LivingEntity player) {
         if (!player.level().isClientSide()) {
             int sequence = BeyonderUtil.getSequence(player);
-            double radius = BeyonderUtil.getDamage(player).get(ItemInit.THUNDER_CLAP.get());
+            double radius = BeyonderUtil.getDamage(player, ItemInit.THUNDER_CLAP.get());
             int duration = 100 - (sequence * 20);
             for (LivingEntity entity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius))) {
                 if (entity != player && !BeyonderUtil.areAllies(player, entity)) {

@@ -43,7 +43,7 @@ public class DestructiveWaterDrops extends SimpleAbilityItem {
     private void acidicRain(LivingEntity player) {
         if (!player.level().isClientSide()) {
             EventManager.addToRegularLoop(player, EFunctions.DESTRUCTIVE_WATER_DROP_TICK.get());
-            player.getPersistentData().putInt("destructiveWaterDrops", (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.DESTRUCTIVE_WATER_DROPS.get()));
+            player.getPersistentData().putInt("destructiveWaterDrops", (int) BeyonderUtil.getDamage(player, ItemInit.DESTRUCTIVE_WATER_DROPS.get()));
         }
     }
 
@@ -75,7 +75,7 @@ public class DestructiveWaterDrops extends SimpleAbilityItem {
                         waterDrop.setPos(livingEntity.getX() + xOffset, livingEntity.getY() + livingEntity.getEyeHeight() + yOffset, livingEntity.getZ() + zOffset);
                         waterDrop.setNoGravity(true);
                         waterDrop.setMaxLife(400);
-                        waterDrop.setDamage((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DESTRUCTIVE_WATER_DROPS.get()) / 6);
+                        waterDrop.setDamage((int) BeyonderUtil.getDamage(livingEntity, ItemInit.DESTRUCTIVE_WATER_DROPS.get()) / 6);
                         waterDrop.setRadius(10);
                         livingEntity.level().addFreshEntity(waterDrop);
                     }

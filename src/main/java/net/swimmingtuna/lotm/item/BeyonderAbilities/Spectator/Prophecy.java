@@ -113,15 +113,16 @@ public class Prophecy extends LeftClickHandlerSkill {
         if (!livingEntity.level().isClientSide()) {
             CompoundTag tag = livingEntity.getPersistentData();
             int prophecy = tag.getInt("spectatorProphecyItem");
+            int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.PROPHECY.get());
             if (prophecy == 1) {
                 if (livingEntity instanceof Player player) {
                     player.sendSystemMessage(Component.literal("You prophesized meteors into the world").withStyle(BeyonderUtil.getStyle(livingEntity)));
                 }
-                for (int i = 0; i < BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()); i++) {
+                for (int i = 0; i < damage; i++) {
                     MeteorEntity.summonMultipleMeteors(livingEntity);
                 }
             } else if (prophecy == 2) {
-                for (int i = 0; i < BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()); i++) {
+                for (int i = 0; i < damage; i++) {
                     MeteorNoLevelEntity.summonMultipleMeteors(livingEntity);
                 }
                 if (livingEntity instanceof Player player) {
@@ -129,8 +130,8 @@ public class Prophecy extends LeftClickHandlerSkill {
                 }
             } else if (prophecy == 3) {
                 TornadoEntity tornado = new TornadoEntity(livingEntity.level(), livingEntity, 0, 0, 0);
-                tornado.setTornadoHeight((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TORNADO.get()));
-                tornado.setTornadoRadius((int) ((int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.TORNADO.get()) / 2.5));
+                tornado.setTornadoHeight((int) BeyonderUtil.getDamage(livingEntity, ItemInit.TORNADO.get()));
+                tornado.setTornadoRadius((int) ((int)  BeyonderUtil.getDamage(livingEntity, ItemInit.TORNADO.get()) / 2.5));
                 if (BeyonderUtil.getSequence(livingEntity) <= 0) {
                     tornado.setTornadoLightning(true);
                     tornado.setTornadoLifecount(400);
@@ -145,13 +146,13 @@ public class Prophecy extends LeftClickHandlerSkill {
                 }
             } else if (prophecy == 4) {
                 EventManager.addToRegularLoop(livingEntity, EFunctions.PROPHECY.get());
-                tag.putInt("prophecyEarthquake", (int) (BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 15));
+                tag.putInt("prophecyEarthquake", damage * 15);
                 if (livingEntity instanceof Player player) {
                     player.sendSystemMessage(Component.literal("You prophesized an eartuquake into the world").withStyle(BeyonderUtil.getStyle(livingEntity)));
                 }
             } else if (prophecy == 5) {
                 EventManager.addToRegularLoop(livingEntity, EFunctions.PROPHECY.get());
-                tag.putInt("prophecyPlague",  (int) (BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 10));
+                tag.putInt("prophecyPlague",  damage * 10);
                 if (livingEntity instanceof Player player) {
                     player.sendSystemMessage(Component.literal("You prophesized a plague around you into the world").withStyle(BeyonderUtil.getStyle(livingEntity)));
                 }
@@ -161,7 +162,7 @@ public class Prophecy extends LeftClickHandlerSkill {
                 tag.putInt("prophecySinkholeX", (int) livingEntity.getX());
                 tag.putInt("prophecySinkholeY", (int) livingEntity.getY());
                 tag.putInt("prophecySinkholeZ", (int) livingEntity.getZ());
-                int sinkholeRadius = (int) (BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 3);
+                int sinkholeRadius = damage * 3;
                 sinkholeRadius = Math.max(5, sinkholeRadius);
                 if (livingEntity instanceof Player player) {
                     player.sendSystemMessage(Component.literal("You prophesized a sinkhole into the world").withStyle(BeyonderUtil.getStyle(livingEntity)));
@@ -171,7 +172,7 @@ public class Prophecy extends LeftClickHandlerSkill {
                 if (livingEntity instanceof Player player) {
                     player.sendSystemMessage(Component.literal("You prophesized fortune onto yourself").withStyle(BeyonderUtil.getStyle(livingEntity)));
                 }
-                tag.putDouble("luck", tag.getInt("luck") + BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 8);
+                tag.putDouble("luck", tag.getInt("luck") + damage * 8);
             }
         }
     }
@@ -184,9 +185,10 @@ public class Prophecy extends LeftClickHandlerSkill {
             int y = tag.getInt("prophecyPlague");
             int z = tag.getInt("prophecySinkhole");
             if (x >= 1) {
+                int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.PROPHECY.get());
                 tag.putInt("prophecyEarthquake", x - 1);
                 int sequence = BeyonderUtil.getSequence(livingEntity);
-                int radius = (int) (BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 4);
+                int radius = damage * 4;
                 if (x % 20 == 0) {
                     for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate((radius)))) {
                         if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity)) {
@@ -231,9 +233,10 @@ public class Prophecy extends LeftClickHandlerSkill {
                 }
             }
             if (y >= 1) {
+                int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.PROPHECY.get());
                 tag.putInt("prophecyPlague", y - 1);
                 if (livingEntity.tickCount % 10 == 0) {
-                    for (LivingEntity living : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 5))) {
+                    for (LivingEntity living : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(damage * 5))) {
                         if (living != livingEntity && !BeyonderUtil.areAllies(livingEntity, living)) {
                             BeyonderUtil.applyNoRegeneration(living, 100);
                             BeyonderUtil.applyMobEffect(living, MobEffects.WITHER, 200, 5, true, true);
@@ -254,7 +257,7 @@ public class Prophecy extends LeftClickHandlerSkill {
                     tag.putInt("sinkholeCurrentDepth", 0);
                 }
 
-                int sinkholeRadius = (int) (BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROPHECY.get()) * 1.5);
+                int sinkholeRadius = (int) (BeyonderUtil.getDamage(livingEntity, ItemInit.PROPHECY.get()) * 1.5);
                 sinkholeRadius = Math.max(5, sinkholeRadius);
                 BlockPos center = new BlockPos(livingX, livingY, livingZ);
                 if (currentDepth < 40) {

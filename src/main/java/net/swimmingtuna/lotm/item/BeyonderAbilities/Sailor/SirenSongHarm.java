@@ -95,7 +95,7 @@ public class SirenSongHarm extends LeftClickHandlerSkillP {
             SirenSongStrengthen.spawnParticlesInSphere(livingEntity, harmCounter);
         }
         if (sirenSongHarm % 20 == 0 && sirenSongHarm != 0) {
-            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.SIREN_SONG_HARM.get())))) {
+            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.SIREN_SONG_HARM.get())))) {
                 if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity)) {
                     BeyonderUtil.applyMentalDamage(livingEntity, entity, (float) ((double) 6 - (0.5 * sequence)));
                 }
@@ -133,7 +133,7 @@ public class SirenSongHarm extends LeftClickHandlerSkillP {
         }
 
         if (sirenSongWeaken % 20 == 0 && sirenSongWeaken != 0) {
-            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.SIREN_SONG_WEAKEN.get())))) {
+            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.SIREN_SONG_WEAKEN.get())))) {
                 if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity)) {
                     entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 21, 2, false, false));
                     entity.addEffect(new MobEffectInstance(ModEffects.ABILITY_WEAKNESS.get(), 21, 1, false, false));
@@ -173,7 +173,7 @@ public class SirenSongHarm extends LeftClickHandlerSkillP {
         }
 
         if (sirenSongStun % 20 == 0 && sirenSongStun != 0) {
-            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.SIREN_SONG_STUN.get())))) {
+            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.SIREN_SONG_STUN.get())))) {
                 if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity)) {
                     BeyonderUtil.applyParalysis(entity, 19 - (sequence * 2));
                 }
@@ -211,19 +211,17 @@ public class SirenSongHarm extends LeftClickHandlerSkillP {
             tag.putInt("sirenSongStun", sirenSongStun - 1);
         }
         if (sirenSongStrengthen % 20 == 0 && sirenSongStrengthen != 0) {
-            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity).get(ItemInit.SIREN_SONG_STUN.get())))) {
+            for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(BeyonderUtil.getDamage(livingEntity, ItemInit.SIREN_SONG_STUN.get())))) {
                 if (entity == livingEntity || BeyonderUtil.areAllies(livingEntity, entity)) {
                     if (entity.hasEffect(MobEffects.DAMAGE_BOOST)) {
-                        int strengthAmp = entity.getEffect(MobEffects.DAMAGE_BOOST).getAmplifier();
-                        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, (int) (float) BeyonderUtil.getDamage(entity).get(ItemInit.SIREN_SONG_STRENGTHEN.get()), Math.max(4, SailorClass.strength + 2)));
+                        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, (int) BeyonderUtil.getDamage(livingEntity, ItemInit.SIREN_SONG_STRENGTHEN.get()), Math.max(4, SailorClass.strength + 2)));
                     } else if (!entity.hasEffect(MobEffects.DAMAGE_BOOST)) {
-                        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, (int) (float) BeyonderUtil.getDamage(entity).get(ItemInit.SIREN_SONG_STRENGTHEN.get()), 2));
+                        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, (int) BeyonderUtil.getDamage(livingEntity, ItemInit.SIREN_SONG_STRENGTHEN.get()), 2));
                     }
                     if (entity.hasEffect(MobEffects.REGENERATION)) {
-                        int regenAmp = entity.getEffect(MobEffects.REGENERATION).getAmplifier();
-                        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, (int) (float) BeyonderUtil.getDamage(entity).get(ItemInit.SIREN_SONG_STRENGTHEN.get()), Math.max(4, SailorClass.regeneration + 4)));
+                        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, (int) BeyonderUtil.getDamage(livingEntity, ItemInit.SIREN_SONG_STRENGTHEN.get()), Math.max(4, SailorClass.regeneration + 4)));
                     } else if (!entity.hasEffect(MobEffects.REGENERATION)) {
-                        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, (int) (float) BeyonderUtil.getDamage(entity).get(ItemInit.SIREN_SONG_STRENGTHEN.get()), 2));
+                        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, (int) BeyonderUtil.getDamage(livingEntity, ItemInit.SIREN_SONG_STRENGTHEN.get()), 2));
                     }
                 }
             }

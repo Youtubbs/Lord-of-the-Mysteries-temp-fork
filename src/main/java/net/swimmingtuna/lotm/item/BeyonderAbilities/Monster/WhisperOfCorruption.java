@@ -39,7 +39,7 @@ public class WhisperOfCorruption extends SimpleAbilityItem {
 
     private void whisper(LivingEntity player) {
         if (!player.level().isClientSide()) {
-            WhisperOfCorruptionEntity.summonWhispersInLookVec(player, (int) (float) BeyonderUtil.getDamage(player).get(ItemInit.WHISPEROFCORRUPTION.get()));
+            WhisperOfCorruptionEntity.summonWhispersInLookVec(player, (int) BeyonderUtil.getDamage(player, ItemInit.WHISPEROFCORRUPTION.get()));
         }
     }
 

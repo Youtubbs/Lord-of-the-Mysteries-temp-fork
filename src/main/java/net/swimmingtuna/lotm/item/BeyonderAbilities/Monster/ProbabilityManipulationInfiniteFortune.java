@@ -97,7 +97,7 @@ public class ProbabilityManipulationInfiniteFortune extends LeftClickHandlerSkil
     public static void giveInfiniteFortune(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
             EventManager.addToRegularLoop(livingEntity, EFunctions.PROBABILITY_MANIPULATION_INFINITE.get());
-            livingEntity.getPersistentData().putInt("probabilityManipulationInfiniteFortune", (int) (float)BeyonderUtil.getDamage(livingEntity).get(ItemInit.PROBABILITYINFINITEFORTUNE.get()));
+            livingEntity.getPersistentData().putInt("probabilityManipulationInfiniteFortune", (int) BeyonderUtil.getDamage(livingEntity,ItemInit.PROBABILITYINFINITEFORTUNE.get()));
         }
 
     }

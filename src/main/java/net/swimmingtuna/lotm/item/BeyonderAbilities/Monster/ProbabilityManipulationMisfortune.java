@@ -104,7 +104,7 @@ public class ProbabilityManipulationMisfortune extends LeftClickHandlerSkillP {
         Level level = player.level();
         if (!level.isClientSide()) {
             for (Player pPlayer : level.players()) {
-                for (LivingEntity livingEntity : pPlayer.level().getEntitiesOfClass(LivingEntity.class, pPlayer.getBoundingBox().inflate(BeyonderUtil.getDamage(player).get(ItemInit.PROBABILITYMISFORTUNE.get())))) {
+                for (LivingEntity livingEntity : pPlayer.level().getEntitiesOfClass(LivingEntity.class, pPlayer.getBoundingBox().inflate(BeyonderUtil.getDamage(player,ItemInit.PROBABILITYMISFORTUNE.get())))) {
                     if (!player.isShiftKeyDown()) {
                         if (livingEntity != player && !BeyonderUtil.areAllies(player, livingEntity)) {
                             giveMisfortuneEvents(livingEntity);

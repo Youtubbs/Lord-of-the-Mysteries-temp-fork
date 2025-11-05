@@ -104,8 +104,8 @@ public class BlinkState extends SimpleAbilityItem {
                     int distance = blockPos1.distManhattan(blockPos2);
                     int blinkStateDistance = tag.getInt("doorBlinkStateDistance");
                     tag.putInt("doorBlinkStateDistance", blinkStateDistance + distance);
-                    if (BeyonderUtil.getSpirituality(livingEntity) >= distance *  (Math.max(1, BeyonderUtil.getDamage(livingEntity).get(ItemInit.BLINK_STATE.get()) / 2))) {
-                        BeyonderUtil.useSpirituality(livingEntity, distance * (int) (float) (Math.max(1,BeyonderUtil.getDamage(livingEntity).get(ItemInit.BLINK_STATE.get()) / 2)));
+                    if (BeyonderUtil.getSpirituality(livingEntity) >= distance *  (Math.max(1, BeyonderUtil.getDamage(livingEntity, ItemInit.BLINK_STATE.get()) / 2))) {
+                        BeyonderUtil.useSpirituality(livingEntity, distance * (int) (Math.max(1,BeyonderUtil.getDamage(livingEntity, ItemInit.BLINK_STATE.get()) / 2)));
                     } else {
                         tag.putBoolean("doorBlinkState", false);
                         BeyonderUtil.stopFlying(livingEntity);

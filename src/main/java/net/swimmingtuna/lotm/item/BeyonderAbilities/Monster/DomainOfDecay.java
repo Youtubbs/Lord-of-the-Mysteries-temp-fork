@@ -57,12 +57,12 @@ public class DomainOfDecay extends LeftClickHandlerSkill {
             CompoundTag tag = livingEntity.getPersistentData();
             int radius = tag.getInt("monsterDomainRadius");
             if (livingEntity.tickCount % 10000 == 0) {
-                int maxRadius = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DECAYDOMAIN.get());
+                int maxRadius = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.DECAYDOMAIN.get());
                 tag.putInt("monsterDomainMaxRadius", maxRadius);
             }
             if (livingEntity.isShiftKeyDown() && (livingEntity.getMainHandItem().getItem() instanceof DomainOfDecay || livingEntity.getMainHandItem().getItem() instanceof DomainOfProvidence)) {
                 tag.putInt("monsterDomainRadius", radius + 5);
-                int maxRadius = (int) (float) BeyonderUtil.getDamage(livingEntity).get(ItemInit.DECAYDOMAIN.get());
+                int maxRadius = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.DECAYDOMAIN.get());
                 if (livingEntity instanceof Player player) {
                     player.displayClientMessage(Component.literal("Current Domain Radius is " + radius).withStyle(BeyonderUtil.getStyle(player)), true);
                 }

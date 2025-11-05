@@ -59,7 +59,7 @@ public class LightningBall extends SimpleAbilityItem {
             lightningBall.teleportTo(player.getX(), player.getY() + 1.5, player.getZ());
             lightningBall.setOwner(player);
             ScaleData scaleData = ScaleTypes.BASE.getScaleData(lightningBall);
-            scaleData.setScale(BeyonderUtil.getDamage(player).get(ItemInit.LIGHTNING_BALL.get()));
+            scaleData.setScale(BeyonderUtil.getDamage(player, ItemInit.LIGHTNING_BALL.get()));
             scaleData.markForSync(true);
             player.level().addFreshEntity(lightningBall);
         }

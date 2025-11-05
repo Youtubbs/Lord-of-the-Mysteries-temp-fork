@@ -79,7 +79,7 @@ public class SpearOfDawn extends SwordItem implements GeoItem {
             spearOfDawn.setOwner(thrower);
             spearOfDawn.hurtMarked = true;
             spearOfDawn.teleportTo(thrower.getX(), thrower.getY() + thrower.getEyeHeight(), thrower.getZ());
-            BeyonderUtil.setScale(spearOfDawn, BeyonderUtil.getDamage(thrower).get(ItemInit.SPEAROFDAWN.get()));
+            BeyonderUtil.setScale(spearOfDawn, BeyonderUtil.getDamage(thrower, ItemInit.SPEAROFDAWN.get()));
             level.addFreshEntity(spearOfDawn);
         }
     }
@@ -92,7 +92,7 @@ public class SpearOfDawn extends SwordItem implements GeoItem {
             spearOfDawn.setOwner(thrower);
             spearOfDawn.hurtMarked = true;
             spearOfDawn.teleportTo(thrower.getX(), thrower.getY() + thrower.getEyeHeight(), thrower.getZ());
-            BeyonderUtil.setScale(spearOfDawn, BeyonderUtil.getDamage(thrower).get(ItemInit.SPEAROFDAWN.get()) * 0.6f);
+            BeyonderUtil.setScale(spearOfDawn, BeyonderUtil.getDamage(thrower, ItemInit.SPEAROFDAWN.get()) * 0.6f);
             level.addFreshEntity(spearOfDawn);
         }
     }
@@ -134,7 +134,7 @@ public class SpearOfDawn extends SwordItem implements GeoItem {
             spearOfDawn.setOwner(livingEntity);
             spearOfDawn.hurtMarked = true;
             spearOfDawn.teleportTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
-            BeyonderUtil.setScale(spearOfDawn, BeyonderUtil.getDamage(livingEntity).get(ItemInit.SPEAROFDAWN.get()));
+            BeyonderUtil.setScale(spearOfDawn, BeyonderUtil.getDamage(livingEntity, ItemInit.SPEAROFDAWN.get()));
             livingEntity.level().addFreshEntity(spearOfDawn);
             removeItemFromSlot(livingEntity, stack);
         }

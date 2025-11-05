@@ -1,6 +1,7 @@
 package net.swimmingtuna.lotm.entity.Renderers.MobRenderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -23,8 +24,11 @@ public class SpiritEaterRenderer extends GeoEntityRenderer<SpiritEaterEntity> {
 
     @Override
     public void render(SpiritEaterEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        poseStack.scale(3.0f,3.0f,3.0f);
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
+        poseStack.scale(4.0f, 4.0f, 4.0f);
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        poseStack.popPose();
     }
 
     @Override

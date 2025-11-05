@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -27,6 +28,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.entity.EntityGoals.PeriodicNearestTargetGoal;
+import net.swimmingtuna.lotm.entity.EntityGoals.SpiritEaterRandomFloatGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.TrackTargetGoal;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
@@ -54,7 +57,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
     private AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 
     // Animation durations (in ticks at 20 TPS)
-    private static final int ATTACK_DURATION = 46; // 2.2917 seconds * 20 ticks
+    private static final int ATTACK_DURATION = 31; // 2.2917 seconds * 20 ticks
 
     public enum SpiritEaterAnimationState {
         FLOAT(0),
@@ -87,11 +90,13 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(1, new SpiritEaterRandomFloatGoal(this));
+        this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(2, new TrackTargetGoal(this));
+        this.targetSelector.addGoal(3, new PeriodicNearestTargetGoal(this));
+
     }
 
     @Override
@@ -141,7 +146,6 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
         if (pTarget == this) {
             return;
         }
-        // Don't clear target during attack animation
         if (pTarget == null && this.isAttacking()) {
             return;
         }
@@ -151,6 +155,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
     @Override
     public void handleFlyingWithTarget(LivingEntity target) {
         this.getNavigation().stop();
+        this.getNavigation().setCanFloat(false);
         double idealDistance = this.getIdealDistanceFromTarget();
         double currentDistance = this.distanceTo(target);
 
@@ -163,9 +168,9 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
             deltaY /= distance;
             deltaZ /= distance;
             double targetX = target.getX() + deltaX * idealDistance;
-            double targetY = target.getY() + deltaY * idealDistance + -3.0;
+            double targetY = target.getY() + deltaY * idealDistance + 3.0;
             double targetZ = target.getZ() + deltaZ * idealDistance;
-            double moveStrength = this.getFlySpeed() / 40;
+            double moveStrength = this.getFlySpeed() / 25;
             if (Math.abs(currentDistance - idealDistance) > 1.0) {
                 double moveX = (targetX - this.getX()) * moveStrength;
                 double moveY = (targetY - this.getY()) * moveStrength;
@@ -174,7 +179,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
                 this.hurtMarked = true;
             }
         }
-        if (distance >= 5) {
+        if (distance >= 3) {
             forceLookAtEntity(target);
         }
     }
@@ -193,16 +198,15 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
                 if (attackTicks > 0) {
                     attackTicks--;
                     setAttackTicks(attackTicks);
-                    if (attackTicks == 26 && this.getTarget() != null) {
+                    if (attackTicks == 12 && this.getTarget() != null) {
                         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0))) {
                             if (entity instanceof SpiritEaterEntity) continue;
                             if (BeyonderUtil.isLookingAt(this, entity, 60)) {
-                                entity.hurt(this.level().damageSources().mobAttack(this), 15.0F);
+                                entity.hurt(this.level().damageSources().mobAttack(this), 25.0F);
                             }
                         }
                     }
 
-                    // End attack animation
                     if (attackTicks == 0) {
                         setIsAttacking(false);
                         setAnimationState(SpiritEaterAnimationState.FLOAT);
@@ -335,6 +339,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
 
     private <T extends GeoAnimatable> PlayState predicate(AnimationState<T> animationState) {
         if (isAttacking()) {
+            animationState.getController().setAnimationSpeed(1.5);
             animationState.getController().setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
             return PlayState.CONTINUE;
         }

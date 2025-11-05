@@ -149,6 +149,10 @@ public abstract class LOTMob extends PathfinderMob {
         }
     }
 
+    public boolean shouldStopNavigation() {
+        return this.getIsFlying() && this.getTarget() != null;
+    }
+
 
     @Override
     public void tick() {
@@ -169,6 +173,9 @@ public abstract class LOTMob extends PathfinderMob {
                         this.hurtMarked = true;
                     }
                 }
+            }
+            if (this.shouldStopNavigation()) {
+                this.getNavigation().stop();
             }
 
             if (this.tickCount % 70 == 0) {

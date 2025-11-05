@@ -18,11 +18,14 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.entity.DragonBreathEntity;
@@ -240,15 +243,15 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         if (!this.level().isClientSide()) {
             if (this.tickCount == 5) {
                 AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
-                int newHealth = 600;
+                int newHealth = 300;
                 if (this.getCurrentSequence() == 6) {
-                    newHealth = 800;
+                    newHealth = 500;
                 } if (this.getCurrentSequence() == 5) {
-                    newHealth = 1100;
+                    newHealth = 800;
                 } if (this.getCurrentSequence() == 4) {
-                    newHealth = 2000;
+                    newHealth = 1300;
                 } if (this.getCurrentSequence() == 3) {
-                    newHealth = 3400;
+                    newHealth = 2000;
                 }
                 if (maxHealth != null) {
                     maxHealth.setBaseValue(newHealth);
@@ -303,7 +306,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                     for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(6.0 + (10 - this.getCurrentSequence())))) {
                         if (entity instanceof DragonEntity) continue;
                         if (BeyonderUtil.isLookingAt(this, entity, 90)) {
-                            entity.hurt(this.level().damageSources().mobAttack(this), 70.0F);
+                            entity.hurt(this.level().damageSources().mobAttack(this), 70.0F - (this.getCurrentSequence() * 8.0f));
                         }
                     }
                 }
@@ -321,7 +324,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                 for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(12.0 + (20 - this.getCurrentSequence() * 2)))) {
                     if (entity instanceof DragonEntity) continue;
                     if (BeyonderUtil.isLookingAt(this, entity, 90)) {
-                        entity.hurt(this.level().damageSources().mobAttack(this), 180.0F + (90 - this.getCurrentSequence() * 15));
+                        entity.hurt(this.level().damageSources().mobAttack(this), 130.0F + (70 - this.getCurrentSequence() * 10));
                         BeyonderUtil.applyParalysis(entity, 40);
                     }
                 }
@@ -422,7 +425,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(20.0 + (20 - this.getCurrentSequence() * 2)))) {
             if (entity instanceof DragonEntity) continue;
             if (BeyonderUtil.isLookingAt(this, entity, 90)) {
-                entity.hurt(this.level().damageSources().mobAttack(this), 120.0F + (100 - this.getCurrentSequence() * 15));
+                entity.hurt(this.level().damageSources().mobAttack(this), 900.0F + (70 - this.getCurrentSequence() * 10));
                 BeyonderUtil.applyBleeding(entity, 200, 7 - this.getCurrentSequence());
             }
         }
@@ -493,7 +496,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         dragonBreath.setOwner(this);
         dragonBreath.setIsLivingOwner(true);
         dragonBreath.setCharge(0);
-        dragonBreath.setDamage(40 - (this.getCurrentSequence() * 3));
+        dragonBreath.setDamage(25 - (this.getCurrentSequence() * 2));
         dragonBreath.setSize(9 - this.getCurrentSequence());
         dragonBreath.setFrenzyTime((int) (float) BeyonderUtil.getDamage(this).get(ItemInit.DRAGON_BREATH.get()));
         dragonBreath.setDuration(12);
@@ -675,7 +678,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
 
     public static AttributeSupplier setAttributes() {
         return Animal.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 600)
+                .add(Attributes.MAX_HEALTH, 300)
                 .add(Attributes.ATTACK_DAMAGE, 30.0f)
                 .add(Attributes.FOLLOW_RANGE, 150.0f)
                 .add(Attributes.ARMOR, 18.0f)
@@ -925,15 +928,15 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                 this.setSequence(6);
             }
             AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
-            int newHealth = 600;
+            int newHealth = 300;
             if (setSequence == 6) {
-                newHealth = 800;
+                newHealth = 500;
             } if (setSequence == 5) {
-                newHealth = 1100;
+                newHealth = 800;
             } if (setSequence == 4) {
-                newHealth = 2000;
+                newHealth = 1300;
             } if (setSequence == 3) {
-                newHealth = 3400;
+                newHealth = 2000;
             }
             if (maxHealth != null) {
                 maxHealth.setBaseValue(newHealth);
@@ -943,6 +946,42 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         int random = (int) BeyonderUtil.getPositiveRandomInRange(10);
         this.setTextureChoice(random);
         return result;
+    }
+
+    @Override
+    public void customServerAiStep() {
+        if (this.getCurrentSequence() <= 4) {
+            if (this.tickCount % 5 != 0) {
+                return;
+            }
+        }
+        super.customServerAiStep();
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level world) {
+        FlyingPathNavigation navigation = new FlyingPathNavigation(this, world);
+        navigation.setCanOpenDoors(false);
+        navigation.setCanFloat(true);
+        navigation.setCanPassDoors(true);
+        return navigation;
+    }
+
+    @Override
+    public float getPathfindingMalus(BlockPathTypes pathType) {
+        // For flying entities, we want to prioritize open air
+        if (pathType == BlockPathTypes.OPEN) {
+            return 0.0F;
+        }
+        if (pathType == BlockPathTypes.BLOCKED || pathType == BlockPathTypes.FENCE) {
+            return -1.0F; // Avoid these entirely
+        }
+        return super.getPathfindingMalus(pathType);
+    }
+
+    @Override
+    public int getMaxFallDistance() {
+        return this.getIsFlying() ? 100 : 3;
     }
 
     public static boolean checkDragonSpawnRules(EntityType<? extends DragonEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
@@ -955,6 +994,13 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         }
 
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
+    }
+
+    @Override
+    public boolean shouldStopNavigation() {
+        if (this.getIsFlying() && this.getTarget() != null) {
+            return true;
+        } else return this.getIsResting();
     }
 
     @Override

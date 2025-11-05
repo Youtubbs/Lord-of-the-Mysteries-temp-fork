@@ -85,6 +85,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
 
     public SpiritEaterEntity(EntityType<? extends SpiritEaterEntity> spiritEaterEntityType, Level level) {
         super(spiritEaterEntityType, level);
+        this.setNoGravity(true);
     }
 
     @Override
@@ -215,6 +216,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
                     triggerAttack();
                 }
             }
+            this.getPersistentData().putInt("matterAccelerationEntitiesIgnoreCollision", 20);
         }
     }
 

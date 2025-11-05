@@ -39,6 +39,7 @@ import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -95,6 +96,7 @@ import net.swimmingtuna.lotm.world.worlddata.BeyonderEntityData;
 import net.swimmingtuna.lotm.world.worlddata.CalamityEnhancementData;
 import net.swimmingtuna.lotm.world.worlddata.Faction.FactionData;
 import net.swimmingtuna.lotm.world.worlddata.Sequence0Data;
+import net.swimmingtuna.lotm.world.worlddata.SpiritWorldContaminationData;
 import net.swimmingtuna.lotm.world.worldgen.MirrorWorldChunkGenerator;
 import net.swimmingtuna.lotm.world.worldgen.dimension.DimensionInit;
 
@@ -650,6 +652,11 @@ public class ModEvents {
         }
     }
 
+    @SubscribeEvent
+    public static void blockBreakEvent(BlockEvent.BreakEvent event) {
+        SpiritWorldContaminationData.onBlockBreak(event);
+    }
+
 
     @SubscribeEvent
     public static void attackEvent(LivingAttackEvent event) {
@@ -1202,7 +1209,7 @@ public class ModEvents {
                     }
                 }
             }
-            if ((entity instanceof DragonEntity || entity instanceof DeepSeaMarlinEntity)) {
+            if ((entity instanceof DragonEntity || entity instanceof SpiritEaterEntity) && !event.isCanceled()) {
                 LOTM.LOGGER.info(entity.getName().getString() + " SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
             }
             DreamWeaving.vexRemover(event);

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,6 +23,7 @@ import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.server.ServerLifecycleHooks;
@@ -52,6 +54,7 @@ import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.DestructionQueue;
 import net.swimmingtuna.lotm.world.worlddata.Faction.FactionData;
 import net.swimmingtuna.lotm.world.worlddata.PlayerMobTracker;
+import net.swimmingtuna.lotm.world.worlddata.SpiritWorldContaminationData;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -742,7 +745,7 @@ public class ServerEvents {
                 factionData.updateFactionPower(level);
             }
         }
-
+        SpiritWorldContaminationData.spawnSpiritEaters(event);
     }
 
     @SubscribeEvent
@@ -761,5 +764,10 @@ public class ServerEvents {
                 tracker.removePlayerMob(playerMob, playerMob.getUUID(), (ServerLevel) event.getLevel());
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        SpiritWorldContaminationData.onChunkLoad(event);
     }
 }

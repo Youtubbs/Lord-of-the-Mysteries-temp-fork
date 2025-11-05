@@ -5,7 +5,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.SpiritEaterEntity;
+import net.swimmingtuna.lotm.util.BeyonderUtil;
 
 import java.util.EnumSet;
 
@@ -21,10 +23,10 @@ public class SpiritEaterRandomFloatGoal extends Goal {
     private final int maxHeight;
     private final int horizontalRange;
     private int ticksSinceTargetChange;
-    private static final int TARGET_CHANGE_INTERVAL = 60; // Change target every 3 seconds
+    private static final int TARGET_CHANGE_INTERVAL = 300;
 
     public SpiritEaterRandomFloatGoal(SpiritEaterEntity spiritEater) {
-        this(spiritEater, 0.08, 5, 15, 20);
+        this(spiritEater, 0.212, 5, 20, 20);
     }
 
     public SpiritEaterRandomFloatGoal(SpiritEaterEntity spiritEater, double floatSpeed, int minHeight, int maxHeight, int horizontalRange) {
@@ -39,33 +41,20 @@ public class SpiritEaterRandomFloatGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        // Don't float randomly if we have a target
         if (this.spiritEater.getTarget() != null) {
             return false;
         }
 
-        // Don't float if attacking
-        if (this.spiritEater.isAttacking()) {
-            return false;
-        }
-
-        // Always try to float when not in combat
-        return true;
+        return !this.spiritEater.isAttacking();
     }
 
     @Override
     public boolean canContinueToUse() {
-        // Stop if we get a target
         if (this.spiritEater.getTarget() != null) {
             return false;
         }
 
-        // Stop if we start attacking
-        if (this.spiritEater.isAttacking()) {
-            return false;
-        }
-
-        return true;
+        return !this.spiritEater.isAttacking();
     }
 
     @Override
@@ -84,7 +73,6 @@ public class SpiritEaterRandomFloatGoal extends Goal {
     public void tick() {
         this.ticksSinceTargetChange++;
 
-        // Pick new target position when reached or after interval
         if (this.targetPosition == null || this.hasReachedTarget() || this.ticksSinceTargetChange >= TARGET_CHANGE_INTERVAL) {
             this.targetPosition = this.findRandomFloatTarget();
             this.ticksSinceTargetChange = 0;
@@ -94,27 +82,19 @@ public class SpiritEaterRandomFloatGoal extends Goal {
             return;
         }
 
-        // Calculate direction to target
         double dx = this.targetPosition.x - this.spiritEater.getX();
         double dy = this.targetPosition.y - this.spiritEater.getY();
         double dz = this.targetPosition.z - this.spiritEater.getZ();
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-
         if (distance > 0.5) {
-            // Normalize and scale by float speed
             dx = (dx / distance) * this.floatSpeed;
             dy = (dy / distance) * this.floatSpeed;
             dz = (dz / distance) * this.floatSpeed;
-
-            // Smooth movement for more ethereal floating
             Vec3 currentMovement = this.spiritEater.getDeltaMovement();
             Vec3 targetMovement = new Vec3(dx, dy, dz);
-            Vec3 smoothedMovement = currentMovement.scale(0.8).add(targetMovement.scale(0.2));
-
+            Vec3 smoothedMovement = currentMovement.scale(0.8).add(targetMovement.scale(0.3));
             this.spiritEater.setDeltaMovement(smoothedMovement);
             this.spiritEater.hurtMarked = true;
-
-            // Update rotation to face movement direction
             double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
             if (horizontalDistance > 0.001) {
                 float yaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
@@ -130,38 +110,21 @@ public class SpiritEaterRandomFloatGoal extends Goal {
      */
     private Vec3 findRandomFloatTarget() {
         Level level = this.spiritEater.level();
-
-        // Random offset from current position
         double offsetX = (this.spiritEater.getRandom().nextDouble() - 0.5) * 2 * this.horizontalRange;
         double offsetZ = (this.spiritEater.getRandom().nextDouble() - 0.5) * 2 * this.horizontalRange;
-
+        double offsetY = (this.spiritEater.getRandom().nextDouble() - 0.3) * 25.0;
         double targetX = this.spiritEater.getX() + offsetX;
+        double targetY = this.spiritEater.getY() + offsetY;
         double targetZ = this.spiritEater.getZ() + offsetZ;
-
-        // Find ground level
-        BlockPos groundPos = new BlockPos((int) targetX, (int) this.spiritEater.getY(), (int) targetZ);
-        while (groundPos.getY() > level.getMinBuildHeight() && level.isEmptyBlock(groundPos)) {
-            groundPos = groundPos.below();
-        }
-
-        // Random height above ground
-        int heightAboveGround = this.spiritEater.getRandom().nextInt(this.maxHeight - this.minHeight) + this.minHeight;
-        double targetY = groundPos.getY() + heightAboveGround;
-
-        // Clamp to valid world bounds
-        targetY = Mth.clamp(targetY, level.getMinBuildHeight() + 5, level.getMaxBuildHeight() - 5);
+        targetY = Mth.clamp(targetY, level.getMinBuildHeight() + 10, BeyonderUtil.findSurfaceY(this.spiritEater,targetX, targetZ, this.spiritEater.level().dimension()) + 70);
 
         return new Vec3(targetX, targetY, targetZ);
     }
 
-    /**
-     * Checks if the spirit eater has reached the target position
-     */
     private boolean hasReachedTarget() {
         if (this.targetPosition == null) {
             return true;
         }
-        // Within 2 blocks
         return this.spiritEater.distanceToSqr(this.targetPosition) < 4.0;
     }
 

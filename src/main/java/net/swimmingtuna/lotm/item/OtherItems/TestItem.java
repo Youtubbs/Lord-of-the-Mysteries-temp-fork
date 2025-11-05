@@ -76,6 +76,7 @@ public class TestItem extends SimpleAbilityItem {
                     }
                 }
             }
+            BeyonderUtil.getSpiritWorldContaminationData(level).addContaminatedChunk(livingEntity.getOnPos());
             /*
             MinecraftServer server = livingEntity.getServer();
             if (server != null && livingEntity instanceof Player pPlayer) {

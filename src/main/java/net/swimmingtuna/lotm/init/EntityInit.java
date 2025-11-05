@@ -217,7 +217,7 @@ public class EntityInit {
 
     public static final RegistryObject<EntityType<SpiritEaterEntity>> SPIRIT_EATER = ENTITIES.register("spirit_eater", () ->
             EntityType.Builder.<SpiritEaterEntity>of(SpiritEaterEntity::new, MobCategory.CREATURE)
-                    .sized(1.0F, 1.5F)
+                    .sized(1.0F, 3.0F)
                     .clientTrackingRange(90)
                     .build(new ResourceLocation(LOTM.MOD_ID, "spirit_eater").toString())
     );

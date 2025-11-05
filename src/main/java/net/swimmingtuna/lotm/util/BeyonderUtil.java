@@ -2647,6 +2647,14 @@ public class BeyonderUtil {
         return living.getPersistentData().getInt("LOTMinCombat") >= 1;
     }
 
+    public static SpiritWorldContaminationData.ContaminatedChunkData getSpiritWorldContaminationData (Level level) {
+        if (level instanceof ServerLevel serverLevel) {
+            SpiritWorldContaminationData.ContaminatedChunkData data = serverLevel.getDataStorage().computeIfAbsent(SpiritWorldContaminationData.ContaminatedChunkData::load, SpiritWorldContaminationData.ContaminatedChunkData::new, "spiritworld_contamination");
+            return data;
+        }
+        return null;
+    }
+
     public static void createSphereOfParticlesFromCenter(ServerLevel level, Vec3 center, ParticleOptions particleOptions, int particleCount, double travelDistance, float speed) {
         if (!(level instanceof ServerLevel)) {
             return;

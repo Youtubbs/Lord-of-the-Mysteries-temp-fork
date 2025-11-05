@@ -113,6 +113,8 @@ public class DragonEntity extends LOTMob implements GeoEntity {
 
     public DragonEntity(EntityType<? extends DragonEntity> dragonEntityEntityType, Level level) {
         super(dragonEntityEntityType, level);
+        int random = (int) BeyonderUtil.getPositiveRandomInRange(10);
+        this.setTextureChoice(random);
     }
 
     @Override
@@ -830,11 +832,19 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         };
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     protected void dropCustomDeathLoot(@NotNull DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
-        //this.spawnAtLocation(ItemInit.SHADOWLESS_DEMONIC_WOLF_HEART.get());
+        if (this.getCurrentPathway() != null) {
+            int sequence = this.getCurrentSequence();
+            if (sequence == 6 || sequence == 5) {
+                this.spawnAtLocation(ItemInit.ADULT_MIND_DRAGON_BRAIN.get());
+            } else if (sequence == 4) {
+                this.spawnAtLocation(ItemInit.ELDERLY_MIND_DRAGON_BRAIN.get());
+            } else if (sequence == 3) {
+                this.spawnAtLocation(ItemInit.DREAM_DRAGON_BRAIN.get());
+            }
+        }
     }
 
     @Override
@@ -943,8 +953,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
                 this.setHealth(newHealth);
             }
         }
-        int random = (int) BeyonderUtil.getPositiveRandomInRange(10);
-        this.setTextureChoice(random);
         return result;
     }
 

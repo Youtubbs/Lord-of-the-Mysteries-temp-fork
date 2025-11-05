@@ -346,6 +346,9 @@ public class CreativeTabInit {
                         event.accept(ItemInit.GEM_DEVOURING_WORM.get());
                         event.accept(ItemInit.SHADOWLESS_DEMONIC_WOLF_HEART.get());
                         event.accept(ItemInit.ASMANN_BRAIN.get());
+                        event.accept(ItemInit.ADULT_MIND_DRAGON_BRAIN.get());
+                        event.accept(ItemInit.ELDERLY_MIND_DRAGON_BRAIN.get());
+                        event.accept(ItemInit.DREAM_DRAGON_BRAIN.get());
                     })
                     .build());
 

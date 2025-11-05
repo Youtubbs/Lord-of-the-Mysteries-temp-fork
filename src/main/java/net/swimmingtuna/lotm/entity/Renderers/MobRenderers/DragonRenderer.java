@@ -18,7 +18,7 @@ public class DragonRenderer extends GeoEntityRenderer<DragonEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(DragonEntity entity) {
-        if (entity.getTextureChoice() > 5) {
+        if (entity.getTextureChoice() >= 5) {
             return new ResourceLocation(LOTM.MOD_ID, "textures/entity/dragon_green.png");
         }
         return new ResourceLocation(LOTM.MOD_ID, "textures/entity/dragon.png");

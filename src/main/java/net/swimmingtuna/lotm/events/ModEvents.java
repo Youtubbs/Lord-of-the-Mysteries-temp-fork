@@ -658,8 +658,8 @@ public class ModEvents {
         DamageSource source = event.getSource();
         if (!attacked.level().isClientSide()) {
             if (AttributeHelper.getJumpBoost(attacked) >= 1) {
-                int fallCancel = (int) (AttributeHelper.getJumpBoost(attacked) * 5.0);
-                if (source.is(DamageTypes.FALL) && attacked.fallDistance < fallCancel) {
+                int fallCancel = (int) (AttributeHelper.getJumpBoost(attacked) * 10.0);
+                if (source.is(DamageTypes.FALL) && event.getAmount() < fallCancel) {
                     event.setCanceled(true);
                 }
             }

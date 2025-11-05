@@ -410,7 +410,7 @@ public class SpectatorClass implements BeyonderClass {
                 if (prophesizedEarthquake % 20 == 0) {
                     for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate((radius)))) {
                         if (entity.onGround()) {
-                            entity.hurt(BeyonderUtil.fallSource(livingEntity, entity), 20);
+                            entity.hurt(BeyonderUtil.genericSource(livingEntity, entity), 20);
                         }
                     }
                 }

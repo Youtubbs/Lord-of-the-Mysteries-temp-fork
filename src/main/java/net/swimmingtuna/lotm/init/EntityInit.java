@@ -215,6 +215,13 @@ public class EntityInit {
                     .build(new ResourceLocation(LOTM.MOD_ID, "deep_sea_marlin").toString())
     );
 
+    public static final RegistryObject<EntityType<SpiritEaterEntity>> SPIRIT_EATER = ENTITIES.register("spirit_eater", () ->
+            EntityType.Builder.<SpiritEaterEntity>of(SpiritEaterEntity::new, MobCategory.CREATURE)
+                    .sized(1.0F, 1.5F)
+                    .clientTrackingRange(90)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "spirit_eater").toString())
+    );
+
 
     public static void registerEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(PLAYER_MOB_ENTITY.get(), PlayerMobEntity.registerAttributes().build());

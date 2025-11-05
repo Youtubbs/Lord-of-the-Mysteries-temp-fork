@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.entity.DragonBreathEntity;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonAttackGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.DragonRandomFlyGoal;
-import net.swimmingtuna.lotm.entity.EntityGoals.DragonTrackTargetGoal;
+import net.swimmingtuna.lotm.entity.EntityGoals.TrackTargetGoal;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
@@ -121,7 +121,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-        this.targetSelector.addGoal(2, new DragonTrackTargetGoal(this));
+        this.targetSelector.addGoal(2, new TrackTargetGoal(this));
     }
 
     @Override

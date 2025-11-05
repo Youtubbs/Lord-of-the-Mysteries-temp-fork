@@ -191,7 +191,7 @@ public class Prophecy extends LeftClickHandlerSkill {
                     for (LivingEntity entity : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate((radius)))) {
                         if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity)) {
                             if (entity.onGround()) {
-                                entity.hurt(livingEntity.damageSources().fall(), 25 - (sequence * 5));
+                                entity.hurt(livingEntity.damageSources().generic(), 25 - (sequence * 5));
                             }
                         }
                     }

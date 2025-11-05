@@ -8,7 +8,7 @@ import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
 
 import java.util.EnumSet;
 
-public class DragonTrackTargetGoal extends TargetGoal {
+public class TrackTargetGoal extends TargetGoal {
     private static final TargetingConditions TRACK_TARGET_CONDITIONS =
             TargetingConditions.forCombat().ignoreLineOfSight().range(100.0);
 
@@ -17,7 +17,7 @@ public class DragonTrackTargetGoal extends TargetGoal {
     private int persistTime;
     private int cooldown = 0;
 
-    public DragonTrackTargetGoal(LOTMob dragon) {
+    public TrackTargetGoal(LOTMob dragon) {
         super(dragon, false);
         this.dragon = dragon;
         this.setFlags(EnumSet.of(Flag.TARGET));

@@ -1,339 +1,105 @@
 package net.swimmingtuna.lotm.item.BeyonderAbilities.Monster;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.util.Lazy;
-import net.swimmingtuna.lotm.init.BeyonderClassInit;
-import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
-import net.swimmingtuna.lotm.util.ReachChangeUUIDs;
+import net.minecraft.world.entity.vehicle.Minecart;
+import net.swimmingtuna.lotm.client.ClientConfigs;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
-public class LuckFutureTelling extends SimpleAbilityItem {
-    private final Lazy<Multimap<Attribute, AttributeModifier>> lazyAttributeMap = Lazy.of(this::createAttributeMap);
+public class LuckFutureTelling {
 
-    public LuckFutureTelling(Properties properties) {
-        super(properties, BeyonderClassInit.MONSTER, 5, 50, 60,80,80);
-    }
+    record ProphecyInfo(String tagKey, String messageTemplate, ResourceLocation location , ChatFormatting color, boolean isTimeBased, boolean hasSpecialFormat) {
 
 
-    @SuppressWarnings("deprecation")
-    @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            return this.lazyAttributeMap.get();
+        public ProphecyInfo(String tagKey, String messageTemplate, ResourceLocation location, ChatFormatting color, boolean isTimeBased) {
+            this(tagKey, messageTemplate, location, color, isTimeBased, false);
         }
-        return super.getDefaultAttributeModifiers(slot);
-    }
 
-    private Multimap<Attribute, AttributeModifier> createAttributeMap() {
+        ProphecyInfo(String tagKey, String messageTemplate, ResourceLocation location, ChatFormatting color, boolean isTimeBased, boolean hasSpecialFormat) {
+            this.tagKey = tagKey;
+            this.messageTemplate = messageTemplate;
+            this.location = location;
+            this.color = color;
+            this.isTimeBased = isTimeBased;
+            this.hasSpecialFormat = hasSpecialFormat;
+        }
 
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> attributeBuilder = ImmutableMultimap.builder();
-        attributeBuilder.putAll(super.getDefaultAttributeModifiers(EquipmentSlot.MAINHAND));
-        attributeBuilder.put(ForgeMod.ENTITY_REACH.get(), new AttributeModifier(ReachChangeUUIDs.BEYONDER_ENTITY_REACH, "Reach modifier", 80, AttributeModifier.Operation.ADDITION)); //adds a 12 block reach for interacting with entities
-        attributeBuilder.put(ForgeMod.BLOCK_REACH.get(), new AttributeModifier(ReachChangeUUIDs.BEYONDER_BLOCK_REACH, "Reach modifier", 80, AttributeModifier.Operation.ADDITION)); //adds a 12 block reach for interacting with blocks, p much useless for this item
-        return attributeBuilder.build();
-    }
+        Component buildMessage(int value, boolean isThirdPerson) {
+            String pronoun = isThirdPerson ? "their" : "your";
+            String subject = isThirdPerson ? "they" : "you";
+            String object = isThirdPerson ? "them" : "you";
+            String areVerb = isThirdPerson ? "they're" : "you're";
 
-    @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.literal("Upon use on an entity, tells you what fortunate or misfortunate events will occur to them and when"));
-        tooltipComponents.add(Component.literal("Spirituality Used: ").append(Component.literal("50").withStyle(ChatFormatting.YELLOW)));
-        tooltipComponents.add(Component.literal("Cooldown: ").append(Component.literal("3 Seconds").withStyle(ChatFormatting.YELLOW)));
-        tooltipComponents.add(SimpleAbilityItem.getPathwayText(this.requiredClass.get()));
-        tooltipComponents.add(SimpleAbilityItem.getClassText(this.requiredSequence, this.requiredClass.get()));
-        super.baseHoverText(stack, level, tooltipComponents, tooltipFlag);
-    }
+            String formatted = messageTemplate
+                    .replace("{pronoun}", pronoun)
+                    .replace("{subject}", subject)
+                    .replace("{object}", object)
+                    .replace("{are}", areVerb);
 
-    @Override
-    public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
-        if (!player.level().isClientSide()) {
-            if (!checkAll(player)) {
-                return InteractionResult.FAIL;
+            if (isTimeBased) {
+                String timeText = value == 1 ? " in one second." : " in " + value + " seconds.";
+                return Component.literal(formatted + timeText).withStyle(color);
+            } else if (hasSpecialFormat) {
+                return Component.literal(formatted + ".").withStyle(color);
+            } else {
+                String plural = value > 1 ? "s" : "";
+                String countText = value > 1 ? value + " " : "";
+                return Component.literal(formatted
+                                .replace("{count}", countText)
+                                .replace("{plural}", plural) + ".")
+                        .withStyle(color);
             }
-            addCooldown(player);
-            useSpirituality(player);
-            luckFutureTell(player, interactionTarget);
         }
-        return InteractionResult.SUCCESS;
     }
 
-    @Override
-    public InteractionResult useAbility(Level level, LivingEntity player, InteractionHand hand) {
-        if (!player.level().isClientSide()) {
-            if (!checkAll(player)) {
-                return InteractionResult.FAIL;
+    private static final List<ProphecyInfo> PROPHECY_TYPES = List.of(
+            new ProphecyInfo("luckMeteor", "A meteor will drop on {pronoun} head", new ResourceLocation("lotm:/textures/particle/meteor.png"), ChatFormatting.DARK_RED, true),
+            new ProphecyInfo("luckLightningLOTM",  "A strengthened lightning bolt will strike {object}", new ResourceLocation("lotm:/textures/particle/lotmlightning.png"), ChatFormatting.RED, true),
+            new ProphecyInfo("luckParalysis", "{subject} will be paralyzed temporarily", new ResourceLocation("lotm:/textures/particle/googaze.png"), ChatFormatting.RED, true), //todo add real para
+            new ProphecyInfo("luckUnequipArmor", "{subject}'s armor will be unequipped", new ResourceLocation("lotm:/textures/particle/windunequiparmor.png"), ChatFormatting.RED, true),
+            new ProphecyInfo("luckWarden", "A warden will spawn at {pronoun} location", new ResourceLocation("lotm:/textures/particle/warden.png"), ChatFormatting.RED, true),
+            new ProphecyInfo("luckPoison", "{subject} will be poisoned", new ResourceLocation("lotm:poison"), ChatFormatting.RED, true),
+            new ProphecyInfo("luckTornado", "A tornado will spawn at {pronoun} location", new ResourceLocation("lotm:/textures/particle/tornado.png"), ChatFormatting.DARK_RED, true),
+            new ProphecyInfo("luckStone", "A stone block will drop on {pronoun} head", new ResourceLocation("lotm:/textures/particle/fallingstone.png"), ChatFormatting.RED, true),
+            new ProphecyInfo("luckDiamonds", "Diamonds will appear at {pronoun} feet", new ResourceLocation("lotm:/textures/particle/luckdiamond.png"), ChatFormatting.GREEN, true),
+
+            new ProphecyInfo("luckDoubleDamage", "{subject}'s next {count} attack{plural} will deal double damage", new ResourceLocation("lotm:/textures/particle/doubledamage.png"), ChatFormatting.RED, false),
+            new ProphecyInfo("luckIgnoreDamage", "{subject} will ignore {count} next damage instance{plural}", new ResourceLocation("lotm:/textures/particle/ignoredamage.png"), ChatFormatting.GREEN, false),
+            new ProphecyInfo("luckHalveDamage", "{subject} will take only half damage for the next {count} hit{plural}", new ResourceLocation("lotm:/textures/particle/halfdamage.png"), ChatFormatting.GREEN, false),
+            new ProphecyInfo("luckAttackerPoisoned", "{subject}'s next attacker will be poisoned", new ResourceLocation("lotm:/textures/particle/attackerpoisoned.png"), ChatFormatting.GREEN, false),
+            new ProphecyInfo("luckIgnoreMobs", "The next time {are} targeted by a mob, the mob will ignore {object}", new ResourceLocation("lotm:/textures/particle/ignoremobs.png"), ChatFormatting.GREEN, false),
+            new ProphecyInfo("windMovingProjectilesCounter", "The next time a projectile heads toward {object}, the wind will deflect it", new ResourceLocation("lotm:/textures/particle/windmovingprojectiles.png"), ChatFormatting.GREEN, false, false),
+
+            new ProphecyInfo("luckLightningMC", "A lightning bolt will strike near {object} the next time {are} at low health", new ResourceLocation("lotm:/textures/particle/mclightning.png"), ChatFormatting.RED, false, true),
+            new ProphecyInfo("luckRegeneration", "The next time {are} at low health, {subject} will rapidly regenerate", new ResourceLocation("lotm:/textures/particle/regeneration.png"), ChatFormatting.GREEN, false, true)
+    );
+
+    public static List<Object> displayProphecies(@NotNull LivingEntity target, boolean isThirdPerson) {
+        CompoundTag tag = target.getPersistentData();
+        List<Object> prophecies = new ArrayList<>();
+
+        for (ProphecyInfo prophecy : PROPHECY_TYPES) {
+            if (ClientConfigs.SHOW_PROPHECY_AMOUNT.get() > 0 && prophecies.size() >= ClientConfigs.SHOW_PROPHECY_AMOUNT.get()){
+                break;
             }
-            useSpirituality(player);
-            luckFutureTellPlayer(player);
-            addCooldown(player);
-        }
-        return InteractionResult.SUCCESS;
-    }
-
-    public static void luckFutureTell(LivingEntity pPlayer, LivingEntity interactionTarget) {
-        CompoundTag tag = interactionTarget.getPersistentData();
-        int meteor = tag.getInt("luckMeteor");
-        int doubleDamage = tag.getInt("luckDoubleDamage");
-        int ignoreDamage = tag.getInt("luckIgnoreDamage");
-        int halveDamage = tag.getInt("luckHalveDamage");
-        int lotmLightning = tag.getInt("luckLightningLOTM");
-        int paralysis = tag.getInt("luckParalysis");
-        int unequipArmor = tag.getInt("luckUnequipArmor");
-        int wardenSpawn = tag.getInt("luckWarden");
-        int mcLightning = tag.getInt("luckLightningMC");
-        int poison = tag.getInt("luckPoison");
-        int attackerPoisoned = tag.getInt("luckAttackerPoisoned");
-        int tornadoInt = tag.getInt("luckTornado");
-        int stone = tag.getInt("luckStone");
-        int luckIgnoreMobs = tag.getInt("luckIgnoreMobs");
-        int regeneration = tag.getInt("luckRegeneration");
-        int diamondsDropped = tag.getInt("luckDiamonds");
-        int windMovingProjectiles = tag.getInt("windMovingProjectilesCounter");
-        if (meteor == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A meteor will drop on their head in one second").withStyle(ChatFormatting.DARK_RED));
-        }
-        if (meteor >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A meteor will drop on their head in " + meteor + " seconds").withStyle(ChatFormatting.DARK_RED));
-        }
-        if (doubleDamage == 1) {
-            pPlayer.sendSystemMessage(Component.literal("Their next damage will be doubled").withStyle(ChatFormatting.RED));
-        }
-        if (doubleDamage >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("Their next " + doubleDamage + "damage instances will be doubled").withStyle(ChatFormatting.RED));
-        }
-        if (ignoreDamage == 1) {
-            pPlayer.sendSystemMessage(Component.literal("They will ignore their next damage").withStyle(ChatFormatting.GREEN));
-        }
-        if (ignoreDamage >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("They will ignore their next " + ignoreDamage + " damage instances").withStyle(ChatFormatting.GREEN));
-        }
-        if (halveDamage == 1) {
-            pPlayer.sendSystemMessage(Component.literal("They will halve their next damage").withStyle(ChatFormatting.GREEN));
-        }
-        if (halveDamage >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("They will halve their next " + halveDamage + " damage instances").withStyle(ChatFormatting.GREEN));
-        }
-        if (lotmLightning == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A strenghtened lightning will strike them in one second").withStyle(ChatFormatting.RED));
-        }
-        if (lotmLightning >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A strengthened lightning will strike them in " + lotmLightning + " seconds").withStyle(ChatFormatting.RED));
-        }
-        if (paralysis == 1) {
-            pPlayer.sendSystemMessage(Component.literal("They will be paralyzed temporarily in one second").withStyle(ChatFormatting.RED));
-        }
-        if (paralysis >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("They will be be paralyzed temporarily in " + paralysis + " seconds").withStyle(ChatFormatting.RED));
-        }
-        if (unequipArmor == 1) {
-            pPlayer.sendSystemMessage(Component.literal("Their armor will be unequipped in one second").withStyle(ChatFormatting.RED));
-        }
-        if (unequipArmor >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("Their armor will be unequipped in " + unequipArmor + "seconds").withStyle(ChatFormatting.RED));
-        }
-        if (wardenSpawn == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A warden will spawn at their location in one seconds").withStyle(ChatFormatting.RED));
-        }
-        if (wardenSpawn >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A warden will spawn at their location in " + wardenSpawn + " seconds").withStyle(ChatFormatting.RED));
-        }
-        if (mcLightning == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A lightning bolt will strike them the next time they're at low health").withStyle(ChatFormatting.RED));
-        }
-        if (mcLightning >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A lightning bolt will strike them the next time they're low " + mcLightning + " second's onward").withStyle(ChatFormatting.RED));
-        }
-        if (poison == 1) {
-            pPlayer.sendSystemMessage(Component.literal("They will be poisoned in one second").withStyle(ChatFormatting.RED));
-        }
-        if (poison >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("They will be poisoned in " + poison + "seconds").withStyle(ChatFormatting.RED));
-        }
-        if (attackerPoisoned == 1) {
-            pPlayer.sendSystemMessage(Component.literal("Their next attacker will be poisoned").withStyle(ChatFormatting.GREEN));
-        }
-        if (attackerPoisoned >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("Their next " + attackerPoisoned + " attackers will be poisoned").withStyle(ChatFormatting.GREEN));
-        }
-        if (tornadoInt == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A tornado will spawn at their location in one second").withStyle(ChatFormatting.DARK_RED));
-        }
-        if (tornadoInt >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A tornado will spawn at their location in " + tornadoInt + " seconds").withStyle(ChatFormatting.DARK_RED));
-        }
-        if (stone == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A stone block will drop on their head in one second").withStyle(ChatFormatting.RED));
-        }
-        if (stone >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A stone block will drop on their head in " + stone + "seconds").withStyle(ChatFormatting.RED));
-        }
-        if (luckIgnoreMobs == 1) {
-            pPlayer.sendSystemMessage(Component.literal("The next time they're targeted by a mob, the mob will ignore them").withStyle(ChatFormatting.GREEN));
-        }
-        if (luckIgnoreMobs >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("The next " + luckIgnoreMobs + " times they're targeted by a mob, the mob will ignore them").withStyle(ChatFormatting.GREEN));
-        }
-        if (regeneration == 1) {
-            pPlayer.sendSystemMessage(Component.literal("The next time they're at low health, they'll gain rapid regeneration").withStyle(ChatFormatting.GREEN));
-        }
-        if (diamondsDropped == 1) {
-            pPlayer.sendSystemMessage(Component.literal("Diamonds will drop at their feet in one second").withStyle(ChatFormatting.GREEN));
-        }
-        if (diamondsDropped >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("Diamonds will drop at their feet in " + diamondsDropped + " seconds").withStyle(ChatFormatting.GREEN));
-        }
-        if (windMovingProjectiles == 1) {
-            pPlayer.sendSystemMessage(Component.literal("The next time a projectile is heading towards them, the wind will move it").withStyle(ChatFormatting.GREEN));
-        }
-        if (windMovingProjectiles >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("The next " + windMovingProjectiles + " times a projectile is heading towards them, the wind will move it ").withStyle(ChatFormatting.GREEN));
-        }
-    }
-
-    public static void luckFutureTellPlayer(LivingEntity pPlayer) {
-        CompoundTag tag = pPlayer.getPersistentData();
-        int meteor = tag.getInt("luckMeteor");
-        int doubleDamage = tag.getInt("luckDoubleDamage");
-        int ignoreDamage = tag.getInt("luckIgnoreDamage");
-        int halveDamage = tag.getInt("luckHalveDamage");
-        int lotmLightning = tag.getInt("luckLightningLOTM");
-        int paralysis = tag.getInt("luckParalysis");
-        int unequipArmor = tag.getInt("luckUnequipArmor");
-        int wardenSpawn = tag.getInt("luckWarden");
-        int mcLightning = tag.getInt("luckLightningMC");
-        int poison = tag.getInt("luckPoison");
-        int attackerPoisoned = tag.getInt("luckAttackerPoisoned");
-        int tornadoInt = tag.getInt("luckTornado");
-        int stone = tag.getInt("luckStone");
-        int luckIgnoreMobs = tag.getInt("luckIgnoreMobs");
-        int regeneration = tag.getInt("luckRegeneration");
-        int diamondsDropped = tag.getInt("luckDiamonds");
-        int windMovingProjectiles = tag.getInt("windMovingProjectilesCounter");
-        if (meteor == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A meteor will drop on your head in one second").withStyle(ChatFormatting.DARK_RED));
-        }
-        if (meteor >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A meteor will drop on your head in " + meteor + " seconds").withStyle(ChatFormatting.DARK_RED));
-        }
-        if (doubleDamage == 1) {
-            pPlayer.sendSystemMessage(Component.literal("Your next damage will be doubled").withStyle(ChatFormatting.RED));
-        }
-        if (doubleDamage >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("Your next " + doubleDamage + " damage instances will be doubled").withStyle(ChatFormatting.RED));
-        }
-        if (ignoreDamage == 1) {
-            pPlayer.sendSystemMessage(Component.literal("You will ignore your next damage").withStyle(ChatFormatting.GREEN));
-        }
-        if (ignoreDamage >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("You will ignore your next " + ignoreDamage + " damage instances").withStyle(ChatFormatting.GREEN));
-        }
-        if (halveDamage == 1) {
-            pPlayer.sendSystemMessage(Component.literal("You will halve your next damage").withStyle(ChatFormatting.GREEN));
-        }
-        if (halveDamage >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("You will halve your next " + halveDamage + " damage instances").withStyle(ChatFormatting.GREEN));
-        }
-        if (lotmLightning == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A strenghtened lightning will strike you in one second").withStyle(ChatFormatting.RED));
-        }
-        if (lotmLightning >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A strengthened lightning will strike you in " + lotmLightning + " seconds").withStyle(ChatFormatting.RED));
-        }
-        if (paralysis == 1) {
-            pPlayer.sendSystemMessage(Component.literal("You will be paralyzed temporarily in one second").withStyle(ChatFormatting.RED));
-        }
-        if (paralysis >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("You will be be paralyzed temporarily in " + paralysis + " seconds").withStyle(ChatFormatting.RED));
-        }
-        if (unequipArmor == 1) {
-            pPlayer.sendSystemMessage(Component.literal("Your armor will be unequipped in one second").withStyle(ChatFormatting.RED));
-        }
-        if (unequipArmor >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("Your armor will be unequipped in " + unequipArmor + "seconds").withStyle(ChatFormatting.RED));
-        }
-        if (wardenSpawn == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A warden will spawn at your location in one seconds").withStyle(ChatFormatting.RED));
-        }
-        if (wardenSpawn >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A warden will spawn at your location in " + wardenSpawn + " seconds").withStyle(ChatFormatting.RED));
-        }
-        if (mcLightning == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A lightning bolt will strike you the next time you're at low health").withStyle(ChatFormatting.RED));
-        }
-        if (mcLightning >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A lightning bolt will strike you the next time you're at low health " + mcLightning + " second's onward").withStyle(ChatFormatting.RED));
-        }
-        if (poison == 1) {
-            pPlayer.sendSystemMessage(Component.literal("You will be poisoned in one second").withStyle(ChatFormatting.RED));
-        }
-        if (poison >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("You will be poisoned in " + poison + "seconds").withStyle(ChatFormatting.RED));
-        }
-        if (attackerPoisoned == 1) {
-            pPlayer.sendSystemMessage(Component.literal("Your next attacker will be poisoned").withStyle(ChatFormatting.GREEN));
-        }
-        if (attackerPoisoned >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("Your next " + attackerPoisoned + " attackers will be poisoned").withStyle(ChatFormatting.GREEN));
-        }
-        if (tornadoInt == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A tornado will spawn at your location in one second").withStyle(ChatFormatting.DARK_RED));
-        }
-        if (tornadoInt >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A tornado will spawn at your location in " + tornadoInt + " seconds").withStyle(ChatFormatting.DARK_RED));
-        }
-        if (stone == 1) {
-            pPlayer.sendSystemMessage(Component.literal("A stone block will drop on your head in one second").withStyle(ChatFormatting.RED));
-        }
-        if (stone >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("A stone block will drop on your head in " + stone + "seconds").withStyle(ChatFormatting.RED));
-        }
-        if (luckIgnoreMobs == 1) {
-            pPlayer.sendSystemMessage(Component.literal("The next time you're targeted by a mob, the mob will ignore you").withStyle(ChatFormatting.GREEN));
-        }
-        if (luckIgnoreMobs >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("The next " + luckIgnoreMobs + " times  you're targeted by a mob, the mob will ignore you").withStyle(ChatFormatting.GREEN));
-        }
-        if (regeneration == 1) {
-            pPlayer.sendSystemMessage(Component.literal("The next time you're at low health, you'll gain rapid regeneration").withStyle(ChatFormatting.GREEN));
-        }
-        if (diamondsDropped == 1) {
-            pPlayer.sendSystemMessage(Component.literal("Diamonds will drop at your feet in one second").withStyle(ChatFormatting.GREEN));
-        }
-        if (diamondsDropped >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("Diamonds will drop at your feet in " + diamondsDropped + " seconds").withStyle(ChatFormatting.GREEN));
-        }
-        if (windMovingProjectiles == 1) {
-            pPlayer.sendSystemMessage(Component.literal("The next time a projectile is heading towards you, the wind will move it").withStyle(ChatFormatting.GREEN));
-        }
-        if (windMovingProjectiles >= 2) {
-            pPlayer.sendSystemMessage(Component.literal("The next " + windMovingProjectiles + " times a projectile is heading towards you, the wind will move it ").withStyle(ChatFormatting.GREEN));
-        }
-    }
-    @Override
-    public Rarity getRarity(ItemStack pStack) {
-        return Rarity.create("MONSTER_ABILITY", ChatFormatting.GRAY);
-    }
-
-    @Override
-    public int getPriority(LivingEntity livingEntity, LivingEntity target) {
-        return 0;
+            int value = tag.getInt(prophecy.tagKey());
+            if (value >= 1) {
+                var manager = Minecraft.getInstance().getResourceManager();
+                if (prophecy.location() != null && manager.getResource(prophecy.location()).isPresent()) {
+                    prophecies.add(prophecy.location());
+                } else {
+                    prophecies.add(prophecy.buildMessage(value, isThirdPerson));
+                }
+            }
+        }
+        return prophecies;
     }
 
 }

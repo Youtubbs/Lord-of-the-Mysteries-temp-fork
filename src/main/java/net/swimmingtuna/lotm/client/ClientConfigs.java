@@ -9,8 +9,10 @@ public class ClientConfigs {
     public static final ForgeConfigSpec.ConfigValue<Integer> SPIRITUALITY_BAR_X_OFFSET;
     public static final ForgeConfigSpec.ConfigValue<Boolean> SPIRITUALITY_BAR_TEXT_VISIBLE;
     public static final ForgeConfigSpec.ConfigValue<SpiritualityBarOverlay.Anchor> SPIRITUALITY_BAR_ANCHOR;
+    public static final ForgeConfigSpec.IntValue SHOW_PROPHECY_AMOUNT = BUILDER.defineInRange("showProphecyAmount", -1, -1, 256);
+    public static final ForgeConfigSpec.ConfigValue<OverlayPosition> LUCK_OVERLAY_POSITION;
+
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.IntValue TRAJECTORY_START = BUILDER.defineInRange("Start preview from this distance away maxmimum", 2,1,256);
 
     static {
         SPIRITUALITY_BAR_DISPLAY = BUILDER.defineEnum("spiritualityBarDisplay", SpiritualityBarOverlay.Display.CONTEXTUAL);
@@ -18,6 +20,16 @@ public class ClientConfigs {
         SPIRITUALITY_BAR_X_OFFSET = BUILDER.define("manaBarXOffset", 0);
         SPIRITUALITY_BAR_TEXT_VISIBLE = BUILDER.define("manaBarTextVisible", true);
         SPIRITUALITY_BAR_ANCHOR = BUILDER.defineEnum("manaBarAnchor", SpiritualityBarOverlay.Anchor.HUNGER);
+
+        LUCK_OVERLAY_POSITION = BUILDER
+                .comment("Position of the Luck overlays (Perception and Prophesizing)")
+                .defineEnum("luckOverlayPosition", OverlayPosition.TOP_RIGHT);
+
         SPEC = BUILDER.build();
+    }
+
+    public enum OverlayPosition {
+        TOP_LEFT,
+        TOP_RIGHT,
     }
 }

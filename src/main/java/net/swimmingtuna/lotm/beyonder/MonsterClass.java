@@ -183,14 +183,14 @@ public class MonsterClass implements BeyonderClass {
 
         items.put(8, ItemInit.MONSTERPROJECTILECONTROL.get());
 
-        items.put(7, ItemInit.LUCKPERCEPTION.get());
+        //items.put(7, ItemInit.LUCKPERCEPTION.get());
 
         items.put(6, ItemInit.PSYCHESTORM.get());
 
         items.put(5, ItemInit.LUCK_MANIPULATION.get());
         items.put(5, ItemInit.LUCKGIFTING.get());
         items.put(5, ItemInit.MISFORTUNEBESTOWAL.get());
-        items.put(5, ItemInit.LUCKFUTURETELLING.get());
+        //items.put(5, ItemInit.LUCKFUTURETELLING.get());
 
         items.put(4, ItemInit.DECAYDOMAIN.get());
         items.put(4, ItemInit.PROVIDENCEDOMAIN.get());

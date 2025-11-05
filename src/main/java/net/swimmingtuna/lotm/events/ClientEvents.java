@@ -142,6 +142,8 @@ public class ClientEvents {
         event.registerAboveAll("anger_overlay", AngerOverlay.INSTANCE);
         //event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "lotm_health_overlay", HealthBarOverlay.INSTANCE);
         event.registerAboveAll("ability_overlay", AbilityOverlay.INSTANCE);
+        event.registerAbove(VanillaGuiOverlay.AIR_LEVEL.id(), "monster_perception_overlay", LuckPerceptionOverlay.INSTANCE);
+        event.registerAbove(VanillaGuiOverlay.AIR_LEVEL.id(), "monster_prophecy_overlay", LuckProphesizingOverlay.INSTANCE);
     }
 
     @SubscribeEvent

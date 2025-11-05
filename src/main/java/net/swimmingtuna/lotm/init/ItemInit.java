@@ -93,8 +93,8 @@ public class ItemInit {
             () -> new DomainOfProvidence(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> DECAYDOMAIN = ITEMS.register("misfortunedomain",
             () -> new DomainOfDecay(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> LUCKPERCEPTION = ITEMS.register("luckperception",
-            () -> new LuckPerception(new Item.Properties().stacksTo(1)));
+    //public static final RegistryObject<Item> LUCKPERCEPTION = ITEMS.register("luckperception",
+    //        () -> new LuckPerception(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PSYCHESTORM = ITEMS.register("psychestorm",
             () -> new PsycheStorm(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MONSTERPROJECTILECONTROL = ITEMS.register("monsterprojectilecontrol",
@@ -105,8 +105,8 @@ public class ItemInit {
             () -> new LuckGifting(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MISFORTUNEBESTOWAL = ITEMS.register("misfortunebestowal",
             () -> new MisfortuneBestowal(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> LUCKFUTURETELLING = ITEMS.register("luckfuturetelling",
-            () -> new LuckFutureTelling(new Item.Properties().stacksTo(1)));
+    //public static final RegistryObject<Item> LUCKFUTURETELLING = ITEMS.register("luckfuturetelling",
+    //        () -> new LuckFutureTelling(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MISFORTUNEIMPLOSION = ITEMS.register("misfortuneimplosion",
             () -> new MisfortuneImplosion(new Item.Properties().stacksTo(1)));
 

@@ -643,8 +643,7 @@ public class BeyonderUtil {
 
             }
             if (sequence <= 7) {
-                abilityNames.add(ItemInit.LUCKPERCEPTION.get());
-
+                //abilityNames.add(ItemInit.LUCKPERCEPTION.get());
             }
             if (sequence <= 6) {
                 abilityNames.add(ItemInit.PSYCHESTORM.get());
@@ -653,7 +652,7 @@ public class BeyonderUtil {
                 abilityNames.add(ItemInit.LUCK_MANIPULATION.get());
                 abilityNames.add(ItemInit.LUCKGIFTING.get());
                 abilityNames.add(ItemInit.MISFORTUNEBESTOWAL.get());
-                abilityNames.add(ItemInit.LUCKFUTURETELLING.get());
+                //abilityNames.add(ItemInit.LUCKFUTURETELLING.get());
             }
             if (sequence <= 4) {
                 abilityNames.add(ItemInit.DECAYDOMAIN.get());
@@ -1570,10 +1569,10 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.FORTUNEAPPROPIATION.get(), applyAbilityStrengthened((300.0f - (sequence * 60)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCKCHANNELING.get(), applyAbilityStrengthened((150.0f - (sequence * 37.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MONSTER_8_RECIPE.get(), applyAbilityStrengthened((2700.0f - (sequence * 225)) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.LUCKFUTURETELLING.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
+        //damageMap.put(ItemInit.LUCKFUTURETELLING.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCKGIFTING.get(), applyAbilityStrengthened((151.5f - (sequence * 7.5f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.LUCK_MANIPULATION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
-        damageMap.put(ItemInit.LUCKPERCEPTION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
+        //damageMap.put(ItemInit.LUCKPERCEPTION.get(), applyAbilityStrengthened((0.0f) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MISFORTUNEBESTOWAL.get(), applyAbilityStrengthened((90.0f - (sequence * 10.5f) + (enhancement * 15)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MISFORTUNEIMPLOSION.get(), applyAbilityStrengthened((375.0f - (sequence * 150) + (enhancement * 75)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.MISFORTUNEMANIPULATION.get(), applyAbilityStrengthened((22.5f - sequence * 3) / abilityWeakness, abilityStrengthened));
@@ -1832,12 +1831,12 @@ public class BeyonderUtil {
         abilityNames.add(ItemInit.SPIRITVISION.get());
         abilityNames.add(ItemInit.MONSTERDANGERSENSE.get());
         abilityNames.add(ItemInit.MONSTERPROJECTILECONTROL.get());
-        abilityNames.add(ItemInit.LUCKPERCEPTION.get());
+        //abilityNames.add(ItemInit.LUCKPERCEPTION.get());
         abilityNames.add(ItemInit.PSYCHESTORM.get());
         abilityNames.add(ItemInit.LUCK_MANIPULATION.get());
         abilityNames.add(ItemInit.LUCKGIFTING.get());
         abilityNames.add(ItemInit.MISFORTUNEBESTOWAL.get());
-        abilityNames.add(ItemInit.LUCKFUTURETELLING.get());
+        //abilityNames.add(ItemInit.LUCKFUTURETELLING.get());
         abilityNames.add(ItemInit.DECAYDOMAIN.get());
         abilityNames.add(ItemInit.PROVIDENCEDOMAIN.get());
         abilityNames.add(ItemInit.LUCKCHANNELING.get());

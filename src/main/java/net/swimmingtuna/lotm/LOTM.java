@@ -226,7 +226,7 @@ public class LOTM {
             event.accept(ItemInit.ENVISION_HEALTH);
             event.accept(ItemInit.LUCK_MANIPULATION);
             event.accept(ItemInit.LUCKGIFTING);
-            event.accept(ItemInit.LUCKFUTURETELLING);
+            //event.accept(ItemInit.LUCKFUTURETELLING);
             event.accept(ItemInit.MISFORTUNEIMPLOSION);
             event.accept(ItemInit.MISFORTUNEBESTOWAL);
             event.accept(ItemInit.MONSTERDANGERSENSE);
@@ -234,7 +234,7 @@ public class LOTM {
             event.accept(ItemInit.MISFORTUNEMANIPULATION);
             event.accept(ItemInit.MONSTERDOMAINTELEPORATION);
             event.accept(ItemInit.MONSTERPROJECTILECONTROL);
-            event.accept(ItemInit.LUCKPERCEPTION);
+            //event.accept(ItemInit.LUCKPERCEPTION);
             event.accept(ItemInit.PSYCHESTORM);
             event.accept(ItemInit.SPIRITVISION);
             event.accept(ItemInit.MONSTERCALAMITYATTRACTION);

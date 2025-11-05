@@ -250,11 +250,6 @@ public class LOTMNetworkHandler {
                 .encoder(SyncPathwaySequencePacketS2C::encode)
                 .consumerMainThread(SyncPathwaySequencePacketS2C::handle)
                 .add();
-        INSTANCE.messageBuilder(SyncSequencePacketS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(SyncSequencePacketS2C::new)
-                .encoder(SyncSequencePacketS2C::encode)
-                .consumerMainThread(SyncSequencePacketS2C::handle)
-                .add();
         INSTANCE.messageBuilder(SyncLeftClickCooldownS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(SyncLeftClickCooldownS2C::new)
                 .encoder(SyncLeftClickCooldownS2C::encode)
@@ -354,6 +349,26 @@ public class LOTMNetworkHandler {
                 .decoder(ClientShouldntRenderS2C::decode)
                 .encoder(ClientShouldntRenderS2C::encode)
                 .consumerMainThread(ClientShouldntRenderS2C::handle)
+                .add();
+        INSTANCE.messageBuilder(RequestEntityLuckC2S.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(RequestEntityLuckC2S::decode)
+                .encoder(RequestEntityLuckC2S::encode)
+                .consumerMainThread(RequestEntityLuckC2S::handle)
+                .add();
+        INSTANCE.messageBuilder(ClientSyncEntityLuckS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(ClientSyncEntityLuckS2C::decode)
+                .encoder(ClientSyncEntityLuckS2C::encode)
+                .consumerMainThread(ClientSyncEntityLuckS2C::handle)
+                .add();
+        INSTANCE.messageBuilder(RequestLuckFutureTellingOnEntityC2S.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(RequestLuckFutureTellingOnEntityC2S::decode)
+                .encoder(RequestLuckFutureTellingOnEntityC2S::encode)
+                .consumerMainThread(RequestLuckFutureTellingOnEntityC2S::handle)
+                .add();
+        INSTANCE.messageBuilder(ClientLuckFutureTellingOnEntityS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(ClientLuckFutureTellingOnEntityS2C::decode)
+                .encoder(ClientLuckFutureTellingOnEntityS2C::encode)
+                .consumerMainThread(ClientLuckFutureTellingOnEntityS2C::handle)
                 .add();
     }
 

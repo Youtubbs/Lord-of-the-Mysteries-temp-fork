@@ -56,6 +56,8 @@ public abstract class LOTMob extends PathfinderMob {
     protected static final EntityDataAccessor<Integer> DISTANCE_FROM_TARGET = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> USE_CUSTOM_ABILITIES = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Integer> IN_LOVE = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> DESTROY_BLOCKS = SynchedEntityData.defineId(LOTMob.class, EntityDataSerializers.BOOLEAN);
+
 
 
     private List<Item> customAbilities = new ArrayList<>();
@@ -82,6 +84,7 @@ public abstract class LOTMob extends PathfinderMob {
         this.entityData.define(DISTANCE_FROM_TARGET, 10);
         this.entityData.define(USE_CUSTOM_ABILITIES, false);
         this.entityData.define(IN_LOVE, 0);
+        this.entityData.define(DESTROY_BLOCKS, false);
 
     }
 
@@ -101,6 +104,7 @@ public abstract class LOTMob extends PathfinderMob {
         compound.putInt("DistanceFromTarget", this.getIdealDistanceFromTarget());
         compound.putBoolean("UseCustomAbilities", this.hasCustomAbilities());
         compound.putInt("InLove", this.getInLove());
+        compound.putBoolean("DestroyBlocks", this.getDestroyBlocks());
         if (this.loveCause != null) {
             compound.putUUID("LoveCause", this.loveCause);
         }
@@ -120,6 +124,7 @@ public abstract class LOTMob extends PathfinderMob {
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setSequence(compound.getInt("Sequence"));
+        this.setDestroyBlocks(compound.getBoolean("DestroyBlocks"));
         this.setGoToTarget(compound.getBoolean("goToTarget"));
         this.entityData.set(PATHWAY, compound.getString("Pathway"));
         this.setMentalStrength(compound.getInt("MentalStrength"));
@@ -153,6 +158,13 @@ public abstract class LOTMob extends PathfinderMob {
         return this.getIsFlying() && this.getTarget() != null;
     }
 
+    public boolean getDestroyBlocks() {
+        return this.entityData.get(DESTROY_BLOCKS);
+    }
+
+    public void setDestroyBlocks(boolean destroyBlocks) {
+        this.entityData.set(DESTROY_BLOCKS, destroyBlocks);
+    }
 
     @Override
     public void tick() {

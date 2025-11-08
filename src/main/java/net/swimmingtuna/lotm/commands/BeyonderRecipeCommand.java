@@ -191,10 +191,10 @@ public class BeyonderRecipeCommand {
                                 .requires(source -> source.hasPermission(2))
                                 .executes(BeyonderRecipeCommand::clearAllRecipes)
                         )
-                        .then(literal("load")
-                                .requires(source -> source.hasPermission(2))
-                                .executes(BeyonderRecipeCommand::loadModpackRecipes)
-                        )
+                        //.then(literal("load")
+                        //        .requires(source -> source.hasPermission(2))
+                        //        .executes(BeyonderRecipeCommand::loadModpackRecipes)
+                        //)
         );
     }
 

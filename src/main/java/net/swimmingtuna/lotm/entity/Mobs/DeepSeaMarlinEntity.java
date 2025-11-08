@@ -65,6 +65,7 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
     private static final EntityDataAccessor<Boolean> IS_DASHING = SynchedEntityData.defineId(DeepSeaMarlinEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> TIME_OUT_OF_WATER = SynchedEntityData.defineId(DeepSeaMarlinEntity.class, EntityDataSerializers.INT);
 
+
     // Animation states enum
     public enum MarlinAnimationState {
         IDLE(0),
@@ -432,7 +433,7 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
 
     @Override
     public double getMeleeAttackRangeSqr(LivingEntity pEntity) {
-        return 16.0D;
+        return 12.0D;
     }
 
     @Override

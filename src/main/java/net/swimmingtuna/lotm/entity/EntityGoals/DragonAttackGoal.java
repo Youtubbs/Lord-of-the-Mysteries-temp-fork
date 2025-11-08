@@ -45,7 +45,9 @@ public class DragonAttackGoal extends Goal {
             return false;
         }
         int random = (int) BeyonderUtil.getPositiveRandomInRange(100);
-        if (random <= 15) {
+        int armorLevel = this.target.getArmorValue();
+        int randomChance = Math.max(15, Math.min(40, armorLevel));
+        if (random <= randomChance) {
             this.currentAttackType = AttackType.FIRE_BREATH;
             return true;
         } else if (random <= 60) {

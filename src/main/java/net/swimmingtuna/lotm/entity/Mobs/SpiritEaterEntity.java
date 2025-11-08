@@ -1,32 +1,30 @@
 package net.swimmingtuna.lotm.entity.Mobs;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.entity.EntityGoals.PeriodicNearestTargetGoal;
 import net.swimmingtuna.lotm.entity.EntityGoals.SpiritEaterRandomFloatGoal;
@@ -45,8 +43,6 @@ import software.bernie.geckolib.core.object.PlayState;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 
 public class SpiritEaterEntity extends LOTMob implements GeoEntity {
 
@@ -112,7 +108,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
 
     @Override
     public float getFlySpeed() {
-        return 0.2f;
+        return 0.1f;
     }
 
     @Override
@@ -153,13 +149,26 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
         super.setTarget(pTarget);
     }
 
+    private double getDistanceToGround() {
+        BlockPos.MutableBlockPos searchPos = new BlockPos.MutableBlockPos(this.getBlockX(), this.getBlockY(), this.getBlockZ());
+        int minHeight = this.level().getMinBuildHeight();
+
+        while (searchPos.getY() > minHeight) {
+            searchPos.move(0, -1, 0);
+            if (!this.level().getBlockState(searchPos).isAir()) {
+                return this.getY() - searchPos.getY();
+            }
+        }
+
+        return 100.0;
+    }
+
     @Override
     public void handleFlyingWithTarget(LivingEntity target) {
         this.getNavigation().stop();
         this.getNavigation().setCanFloat(false);
         double idealDistance = this.getIdealDistanceFromTarget();
         double currentDistance = this.distanceTo(target);
-
         double deltaX = this.getX() - target.getX();
         double deltaY = this.getY() - target.getY();
         double deltaZ = this.getZ() - target.getZ();
@@ -169,13 +178,27 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
             deltaY /= distance;
             deltaZ /= distance;
             double targetX = target.getX() + deltaX * idealDistance;
-            double targetY = target.getY() + deltaY * idealDistance + 3.0;
+            double targetY = target.getY() + deltaY * idealDistance + 6.0;
             double targetZ = target.getZ() + deltaZ * idealDistance;
+            BlockPos targetPos = new BlockPos((int) targetX, (int) targetY, (int) targetZ);
+            BlockPos surfacePos = findSuitableAirPosition(targetPos, target);
+            if (surfacePos != null) {
+                targetY = surfacePos.getY();
+            }
             double moveStrength = this.getFlySpeed() / 25;
             if (Math.abs(currentDistance - idealDistance) > 1.0) {
                 double moveX = (targetX - this.getX()) * moveStrength;
                 double moveY = (targetY - this.getY()) * moveStrength;
                 double moveZ = (targetZ - this.getZ()) * moveStrength;
+                double distanceToGround = getDistanceToGround();
+                if (distanceToGround < 3.0) {
+                    if (moveY < 0) {
+                        moveY = Math.max(moveY,0);
+                    }
+                    if (distanceToGround < 1.5) {
+                        moveY = Math.max(moveY, 0.1);
+                    }
+                }
                 this.setDeltaMovement(this.getDeltaMovement().add(moveX, moveY, moveZ));
                 this.hurtMarked = true;
             }
@@ -183,6 +206,83 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
         if (distance >= 3) {
             forceLookAtEntity(target);
         }
+    }
+
+
+    private boolean isStuckInGround() {
+        BlockPos currentPos = this.blockPosition();
+        return !this.level().getBlockState(currentPos.above(2)).isAir();
+    }
+
+    /**
+     * Teleports the entity out of the ground and spawns smoke particles
+     */
+    private void teleportOutOfGround() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (this.getTarget() != null) {
+            this.teleportTo(this.getTarget().getX(), this.getTarget().getY() + 2, this.getTarget().getZ());
+            for (int p = 0; p < 10 * BeyonderUtil.getScale(this); p++) {
+                float randomOffset = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(this));
+                serverLevel.sendParticles(
+                        ParticleTypes.LARGE_SMOKE,
+                        this.getX() + randomOffset,
+                        this.getY() + randomOffset,
+                        this.getZ() + randomOffset,
+                        0, 0, 0, 0, 0f
+                );
+            }
+        } else {
+            BlockPos.MutableBlockPos searchPos = new BlockPos.MutableBlockPos(this.getBlockX(), this.getBlockY(), this.getBlockZ());
+            int worldHeight = serverLevel.getMaxBuildHeight();
+            while (searchPos.getY() < worldHeight) {
+                searchPos.move(0, 1, 0);
+                BlockState blockState = serverLevel.getBlockState(searchPos);
+                BlockState blockAbove = serverLevel.getBlockState(searchPos.above());
+                if (blockState.isAir() && blockAbove.isAir()) {
+                    this.teleportTo(searchPos.getX() + 0.5, searchPos.getY(), searchPos.getZ() + 0.5);
+                    for (int p = 0; p < 10 * BeyonderUtil.getScale(this); p++) {
+                        float randomOffset = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(this));
+                        serverLevel.sendParticles(
+                                ParticleTypes.LARGE_SMOKE,
+                                this.getX() + randomOffset,
+                                this.getY() + randomOffset,
+                                this.getZ() + randomOffset,
+                                0, 0, 0, 0, 0f
+                        );
+                    }
+                    return;
+                }
+            }
+            this.teleportTo(this.getX(), worldHeight - 10, this.getZ());
+        }
+    }
+
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource damageSource) {
+        if (damageSource.is(DamageTypes.IN_WALL)) {
+            return true;
+        }
+        return super.isInvulnerableTo(damageSource);
+    }
+
+    private BlockPos findSuitableAirPosition(BlockPos pos, LivingEntity target) {
+        if (this.level().getBlockState(pos).isAir()) {
+            return null;
+        }
+
+        BlockPos searchPos = pos;
+        int maxSearchHeight = 20;
+        for (int i = 0; i < maxSearchHeight; i++) {
+            searchPos = searchPos.above();
+            if (this.level().getBlockState(searchPos).isAir() && this.level().getBlockState(searchPos.above()).isAir()) {
+                return searchPos;
+            }
+        }
+
+        return new BlockPos(pos.getX(), (int) target.getY() + 5, pos.getZ());
     }
 
     @Override
@@ -216,7 +316,14 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
                     triggerAttack();
                 }
             }
-            this.getPersistentData().putInt("matterAccelerationEntitiesIgnoreCollision", 20);
+            if (this.getTarget() == null) {
+                this.getPersistentData().putInt("matterAccelerationEntitiesIgnoreCollision", 3);
+            } else if ((this.getTarget() != null && !this.getSensing().hasLineOfSight(this.getTarget()) && this.tickCount % 60 == 0)) {
+                teleportOutOfGround();
+            }
+            if (this.getPersistentData().getInt("matterAccelerationEntitiesIgnoreCollision") >= 1) {
+                this.getPersistentData().putInt("matterAccelerationEntitiesIgnoreCollision", this.getPersistentData().getInt("matterAccelerationEntitiesIgnoreCollision") - 1);
+            }
         }
     }
 

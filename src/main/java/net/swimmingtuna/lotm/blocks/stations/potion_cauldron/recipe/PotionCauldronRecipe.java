@@ -192,7 +192,12 @@ public class PotionCauldronRecipe implements Recipe<SimpleContainer> {
             String pathway = GsonHelper.getAsString(pSerializedRecipe, "pathway");
             int sequence = GsonHelper.getAsInt(pSerializedRecipe, "sequence");
 
-            ItemStack output = BeyonderPotion.createPotion(BeyonderUtil.getPathwayFromName(pathway), sequence);
+            BeyonderClass beyonderClass = BeyonderUtil.getPathwayFromName(pathway);
+            if (beyonderClass == null) {
+                throw new IllegalStateException("Invalid pathway name in recipe " + pRecipeId + ": " + pathway);
+            }
+
+            ItemStack output = BeyonderPotion.createPotion(beyonderClass, sequence);
             ItemStack flask = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(pSerializedRecipe, "flask"));
 
             JsonArray mainIngredients = GsonHelper.getAsJsonArray(pSerializedRecipe, "main");

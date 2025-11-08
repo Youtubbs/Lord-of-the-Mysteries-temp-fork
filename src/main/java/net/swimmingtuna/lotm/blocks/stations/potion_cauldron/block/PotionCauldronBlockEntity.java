@@ -129,10 +129,6 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
         if (hasRecipe()) {
             craftItem();
         }
-        if (Configs.COMMON.removePotionCauldrons.get()) {
-            BeyonderUtil.setAsBlockIgnoreConfigBE(level1, pos, Blocks.AIR);
-            return;
-        }
         //if (level1.getGameTime() % 50 == 0) {
         //debugPrintRecipes();
         //}

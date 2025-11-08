@@ -39,8 +39,6 @@ public class PeriodicNearestTargetGoal extends TargetGoal {
     @Override
     public boolean canUse() {
         this.ticksSinceLastSearch++;
-
-        // Only search at the specified interval
         if (this.ticksSinceLastSearch < this.intervalTicks) {
             return false;
         }

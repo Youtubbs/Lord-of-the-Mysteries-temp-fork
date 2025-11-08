@@ -2,6 +2,7 @@ package net.swimmingtuna.lotm.item.OtherItems;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -57,9 +58,7 @@ public class TestItem extends SimpleAbilityItem {
     @Override
     public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
         if (!player.level().isClientSide()) {
-            if (interactionTarget instanceof DragonEntity dragonEntity) {
-                dragonEntity.setTextureChoice(9);
-            }
+            player.sendSystemMessage(Component.literal("Sequence of " + interactionTarget.getName().getString() + " is " + BeyonderUtil.getSequence(interactionTarget)));
         }
         return InteractionResult.SUCCESS;
     }

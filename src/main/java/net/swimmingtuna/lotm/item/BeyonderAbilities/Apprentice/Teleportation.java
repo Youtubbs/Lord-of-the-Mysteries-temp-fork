@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
 import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
@@ -57,7 +58,7 @@ public class Teleportation extends SimpleAbilityItem {
         } else {
             removeCopies(player);
             if (player instanceof Player pPlayer) {
-                pPlayer.displayClientMessage(Component.literal("You are no longer flickering between locations").withStyle(ChatFormatting.AQUA), true);
+                pPlayer.sendSystemMessage(Component.literal("You are no longer flickering between locations").withStyle(ChatFormatting.AQUA));
             }
             addCooldown(player);
         }
@@ -65,9 +66,12 @@ public class Teleportation extends SimpleAbilityItem {
     }
 
     public static void removeCopies(LivingEntity player) {
-        for (PlayerMobEntity playerMobEntity : BeyonderUtil.getAllPlayerMobEntities(player.level())) {
-            if (playerMobEntity.getCreator() != null && playerMobEntity.getCreator().is(player) && playerMobEntity.getPersistentData().getBoolean("shouldFlicker")) {
-                playerMobEntity.remove(Entity.RemovalReason.DISCARDED);
+        if (!player.level().isClientSide()) {
+            for (PlayerMobEntity playerMobEntity : BeyonderUtil.getAllPlayerMobEntities(player.level())) {
+                if (playerMobEntity.getCreator() != null && playerMobEntity.getCreator().is(player) && (playerMobEntity.getPersistentData().getBoolean("shouldFlicker") || playerMobEntity.getPersistentData().getBoolean("madeFromTeleportation"))) {
+                    playerMobEntity.remove(Entity.RemovalReason.DISCARDED);
+                    playerMobEntity.discard();
+                }
             }
         }
     }
@@ -80,7 +84,7 @@ public class Teleportation extends SimpleAbilityItem {
                 playerMobEntity.setSequence(BeyonderUtil.getSequence(player));
                 playerMobEntity.setPathway(BeyonderUtil.getPathway(player));
                 Vec3 lookVec = player.getLookAngle().scale(20);
-
+                playerMobEntity.getPersistentData().putBoolean("madeFromTeleportation", true);
                 Vec3 location = new Vec3(player.getX() + lookVec.x(), player.getY() + lookVec.y(), player.getZ() + lookVec.z());
                 int surfaceY = playerMobEntity.level().getHeight(Heightmap.Types.WORLD_SURFACE, (int) location.x, (int) location.z) + 2;
                 DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(player);
@@ -139,6 +143,7 @@ public class Teleportation extends SimpleAbilityItem {
                 player.level().addFreshEntity(playerMobEntity);
             } else {
                 PlayerMobEntity playerMobEntity = flickeringCopy(player);
+                playerMobEntity.getPersistentData().putBoolean("madeFromTeleportation", true);
                 Vec3 lookVec = player.getLookAngle().scale(20);
                 Vec3 location = new Vec3(player.getX() + lookVec.x(), player.getY() + lookVec.y(), player.getZ() + lookVec.z());
                 int surfaceY = playerMobEntity.level().getHeight(Heightmap.Types.WORLD_SURFACE, (int) location.x, (int) location.z) + 2;

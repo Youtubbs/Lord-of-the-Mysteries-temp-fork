@@ -19,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -75,7 +76,7 @@ public class DimensionalSightSealEntity extends AbstractHurtingProjectile {
                                     if (distance >= radius - 0.5 && distance <= radius + 0.5) {
                                         BlockPos blockPos = sealPos.offset(x, y, z);
                                         if (attacker.level().getBlockState(blockPos) == BlockInit.VOID_BLOCK.get().defaultBlockState()) {
-                                            BeyonderUtil.setAir(attacker, blockPos);
+                                            BeyonderUtil.setAsBlockIgnoreConfig(attacker, blockPos, Blocks.AIR);
                                         }
                                     }
                                 }
@@ -242,7 +243,9 @@ public class DimensionalSightSealEntity extends AbstractHurtingProjectile {
                                     double distance = Math.sqrt(x * x + y * y + z * z);
                                     if (distance >= radius - 0.5 && distance <= radius + 0.5) {
                                         BlockPos blockPos = sealPos.offset(x, y, z);
-                                        BeyonderUtil.setAsBlockIgnoreConfig(this, blockPos, BlockInit.VOID_BLOCK.get());
+                                        if (level().getBlockState(blockPos).getBlock() != Blocks.BEDROCK) {
+                                            BeyonderUtil.setAsBlockIgnoreConfig(this, blockPos, BlockInit.VOID_BLOCK.get());
+                                        }
                                     }
                                 }
                             }

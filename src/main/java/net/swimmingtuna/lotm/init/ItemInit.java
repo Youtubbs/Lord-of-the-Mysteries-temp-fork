@@ -11,6 +11,7 @@ import net.minecraftforge.registries.RegistryObject;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.armor.DawnArmorItem;
 import net.swimmingtuna.lotm.armor.SilverArmorItem;
+import net.swimmingtuna.lotm.armor.SolomonArmorItem;
 import net.swimmingtuna.lotm.blocks.stations.condensation_chamber.block.block_item.CondensationChamberBlockItem;
 import net.swimmingtuna.lotm.item.AllyMaker;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.*;
@@ -472,7 +473,8 @@ public class ItemInit {
             () -> new ConcealedBundle(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> CONCEALED_DOOR = ITEMS.register("concealed_door",
             () -> new ConcealedDoor(new Item.Properties().stacksTo(1).durability(250)));
-
+    public static final RegistryObject<Item> SOLOMONS_MASK = ITEMS.register("solomonsmask",
+            () -> new SolomonsMask(ModArmorMaterials.SOLOMONS_MASK, ArmorItem.Type.HELMET, new Item.Properties().stacksTo(1).fireResistant()));
 
 
 

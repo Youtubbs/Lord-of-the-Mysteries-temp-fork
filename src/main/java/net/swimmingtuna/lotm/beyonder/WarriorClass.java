@@ -15,11 +15,13 @@ import net.minecraft.world.item.*;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.WarriorAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.WarriorPassiveEvents;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.DawnArmory;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.DawnWeaponry;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import virtuoel.pehkui.api.ScaleData;
@@ -252,6 +254,11 @@ public class WarriorClass implements BeyonderClass {
             //}
 
             if (DawnWeaponry.hasFullDawnArmor(livingEntity)) {
+                if (BeyonderUtil.getSpirituality(livingEntity) < event.getAmount()) {
+                    DawnArmory.removeArmor(livingEntity);
+                } else {
+                    BeyonderUtil.useSpirituality(livingEntity, (int) event.getAmount() * 2);
+                }
                 float maxDamageAmount = isBeyonder ? 10 - (sequence) : 5 - ((float) sequence / 2);
                 if (originalAmount <= maxDamageAmount) {
                     physicalReduction += 0.75f;

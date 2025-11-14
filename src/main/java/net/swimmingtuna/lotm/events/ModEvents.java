@@ -385,8 +385,8 @@ public class ModEvents {
                 }
             }
         }
-        if (player.getMainHandItem().getItem() == Items.SHEARS && event.getTarget() instanceof Goat goat){
-            if(!goat.getPersistentData().getBoolean("hasBeenSheared")){
+        if (player.getMainHandItem().getItem() == Items.SHEARS && event.getTarget() instanceof Goat goat) {
+            if (!goat.getPersistentData().getBoolean("hasBeenSheared")) {
                 ItemStack beard = new ItemStack(ItemInit.GOAT_BEARD_STRAND.get(), 1 + player.getRandom().nextInt(2));
                 goat.spawnAtLocation(beard);
                 goat.level().playSound(null, goat, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -453,8 +453,6 @@ public class ModEvents {
             }
         }
     }
-
-
 
 
     @SubscribeEvent
@@ -844,9 +842,6 @@ public class ModEvents {
                 if (entitySourceOwner instanceof Projectile projectile && projectile.getOwner() != null) {
                     entitySourceOwner = projectile.getOwner();
                 }
-                if (entitySourceOwner.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1) {
-                    event.setAmount(event.getAmount() * 4.0f);
-                }
                 if (entity.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1) {
                     event.setCanceled(true);
                 }
@@ -867,6 +862,9 @@ public class ModEvents {
                 }
                 CompoundTag sourceTag = entitySource.getPersistentData();
                 if (entity instanceof LivingEntity living) {
+                    if (entitySourceOwner.getPersistentData().getInt("solomonsMask") >= 1 && BeyonderUtil.isEntityAlly(living, entitySourceOwner)) {
+                        event.setAmount(event.getAmount() * 2.0f);
+                    }
                     if (tag.contains("spatialCageSealUUID") && SealedUtils.hasSpecificSeal(living, tag.getUUID("spatialCageSealUUID"))) {
                         event.setCanceled(true);
                     }
@@ -1020,6 +1018,9 @@ public class ModEvents {
             }
         }
         if (!level.isClientSide()) {
+            if (entityAttacker != null) {
+                entityAttacker.getPersistentData().putInt("solomonsMaskDeathTimer", 0);
+            }
             if (ConcealedSpaceUtils.insideConcealedSpace(livingEntity)) {
                 if (level.dimension().equals(DimensionInit.CONCEALED_SPACE_LEVEL_KEY)) {
                     ConcealedUtils.removeConcealment(livingEntity, ConcealedSpaceUtils.getSpaceUUID(livingEntity));

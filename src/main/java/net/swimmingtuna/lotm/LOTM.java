@@ -283,6 +283,7 @@ public class LOTM {
             event.accept(ItemInit.CONCEALED_DOOR);
             event.accept(ItemInit.SYMPHONYOFHATRED);
             event.accept(ItemInit.WINTRYBLADE);
+            event.accept(ItemInit.SOLOMONS_MASK);
             event.accept(ItemInit.SWORDOFDAWN);
             event.accept(ItemInit.SWORDOFTWILIGHT);
             event.accept(ItemInit.SPEAROFDAWN);

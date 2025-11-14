@@ -2,8 +2,8 @@
   "type": "forge:add_spawns",
   "biomes": "#minecraft:is_overworld",
   "spawners": {
-    "type": "lotm:dragon",
-    "weight": 5,
+    "type": "lotm:spirit_eater",
+    "weight": 2,
     "minCount": 1,
     "maxCount": 1
   }

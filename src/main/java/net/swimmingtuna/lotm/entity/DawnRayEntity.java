@@ -91,6 +91,15 @@ public class DawnRayEntity extends Entity {
         this.entityData.set(NEXT_Y_UPDATE, this.tickCount + (20 + random.nextInt(100)));
     }
 
+    @Override
+    public void onAddedToWorld() {
+        if (!this.level().isClientSide()) {
+            this.setPos(this.getX(), this.getY(), this.getZ());
+            this.hasImpulse = true;
+        }
+        super.onAddedToWorld();
+    }
+
     private void updateMovement() {
         float currentX = getCurrentX();
         float currentZ = getCurrentZ();

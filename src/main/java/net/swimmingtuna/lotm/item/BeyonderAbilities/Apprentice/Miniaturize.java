@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -184,130 +185,133 @@ public class Miniaturize extends SimpleAbilityItem {
 
     public void miniaturizeArea(LivingEntity user, int radius) {
         MinecraftServer server = user.getServer();
-
         if (server == null) return;
 
         ResourceKey<Level> dimensionKey = DimensionInit.DOLL_SPACE_LEVEL_KEY;
         ServerLevel level = server.getLevel(dimensionKey);
+        if (level != null) {
+            BlockPos origin = user.blockPosition();
 
-        BlockPos origin = user.blockPosition();
+            double radiusSquared = radius * radius;
 
-        double radiusSquared = radius * radius;
+            BlockPos destination;
+            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+            int attempts = 0;
 
-        BlockPos destination;
-        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-        int attempts = 0;
+            //find clean space for miniaturizing
+            outer:
+            while (true) {
+                BlockPos center = new BlockPos(
+                        ThreadLocalRandom.current().nextInt(-100000, 100001),
+                        50,
+                        ThreadLocalRandom.current().nextInt(-100000, 100001)
+                );
 
-        //find clean space for miniaturizing
-        outer:
-        while (true) {
-            BlockPos center = new BlockPos(
-                    ThreadLocalRandom.current().nextInt(-100000, 100001),
-                    50,
-                    ThreadLocalRandom.current().nextInt(-100000, 100001)
-            );
+                for (int dx = -radius * 2; dx <= radius * 2; dx++) {
+                    for (int dy = -radius * 2; dy <= radius * 2; dy++) {
+                        for (int dz = -radius * 2; dz <= radius * 2; dz++) {
+                            int x = center.getX() + dx;
+                            int y = center.getY() + dy;
+                            int z = center.getZ() + dz;
 
-            for (int dx = -radius * 2; dx <= radius * 2; dx++) {
-                for (int dy = -radius * 2; dy <= radius * 2; dy++) {
-                    for (int dz = -radius * 2; dz <= radius * 2; dz++) {
-                        int x = center.getX() + dx;
-                        int y = center.getY() + dy;
-                        int z = center.getZ() + dz;
+                            ChunkAccess chunk = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, true);
+                            if (chunk == null) continue;
 
-                        ChunkAccess chunk = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, true);
-                        if (chunk == null) continue;
+                            mutablePos.set(x, y, z);
+                            BlockState state = chunk.getBlockState(mutablePos);
 
-                        mutablePos.set(x, y, z);
-                        BlockState state = chunk.getBlockState(mutablePos);
-
-                        if (!state.is(Blocks.GOLD_BLOCK)) {
-                            attempts++;
-                            if (attempts >= 1000) {
-                                if (user instanceof Player player)
-                                    player.displayClientMessage(Component.literal("It wasn't possible to find any safe space to miniaturize"), false);
-                                return;
+                            if (!state.is(Blocks.GOLD_BLOCK)) {
+                                attempts++;
+                                if (attempts >= 1000) {
+                                    if (user instanceof Player player)
+                                        player.displayClientMessage(Component.literal("It wasn't possible to find any safe space to miniaturize"), false);
+                                    return;
+                                }
+                                continue outer;
                             }
-                            continue outer;
                         }
                     }
                 }
+
+                destination = center;
+                break;
             }
 
-            destination = center;
-            break;
-        }
-
-        //break the blocks
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = - radius; dy <= radius; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    int x = destination.getX() + dx;
-                    int y = destination.getY() + dy;
-                    int z = destination.getZ() + dz;
-                    mutablePos.set(x, y, z);
-                    if (level != null) {
+            //break the blocks
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dy = -radius; dy <= radius; dy++) {
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        int x = destination.getX() + dx;
+                        int y = destination.getY() + dy;
+                        int z = destination.getZ() + dz;
+                        mutablePos.set(x, y, z);
                         level.destroyBlock(mutablePos, false);
                     }
                 }
             }
-        }
 
-        //create item
-        if (user instanceof Player player) {
-            ItemStack doll = DollStructure.createWithCapturedStructure(user, radius);
-            CompoundTag tag = doll.getOrCreateTag();
+            //create item
+            if (user instanceof Player player) {
+                ItemStack doll = DollStructure.createWithCapturedStructure(user, radius);
+                CompoundTag tag = doll.getOrCreateTag();
 
-            tag.putInt("centerX", destination.getX());
-            tag.putInt("centerY", destination.getY());
-            tag.putInt("centerZ", destination.getZ());
-            tag.putInt("radius", radius);
+                tag.putInt("centerX", destination.getX());
+                tag.putInt("centerY", destination.getY());
+                tag.putInt("centerZ", destination.getZ());
+                tag.putInt("radius", radius);
 
-            boolean added = player.getInventory().add(doll);
+                boolean added = player.getInventory().add(doll);
 
-            if (!added || !doll.isEmpty()) {
-                ItemEntity itemEntity = player.drop(doll, false);
-                if (itemEntity != null) {
-                    itemEntity.setNoPickUpDelay();
+                if (!added || !doll.isEmpty()) {
+                    ItemEntity itemEntity = player.drop(doll, false);
+                    if (itemEntity != null) {
+                        itemEntity.setNoPickUpDelay();
+                    }
                 }
             }
-        }
 
-        //get the blocks around the user
-        for (int x = -radius; x <= radius; x++) {
-            for (int y = -radius; y <= radius; y++) {
-                for (int z = -radius; z <= radius; z++) {
-                    double distanceSquared = x * x + y * y + z * z;
-                    if (distanceSquared > radiusSquared) continue;
+            //get the blocks around the user
+            for (int x = -radius; x <= radius; x++) {
+                for (int y = -radius; y <= radius; y++) {
+                    for (int z = -radius; z <= radius; z++) {
+                        double distanceSquared = x * x + y * y + z * z;
+                        if (distanceSquared > radiusSquared) {
+                            continue;
+                        }
 
-                    BlockPos sourcePos = origin.offset(x, y, z);
-                    BlockState sourceState = user.level().getBlockState(sourcePos);
+                        BlockPos sourcePos = origin.offset(x, y, z);
+                        BlockState sourceState = user.level().getBlockState(sourcePos);
 
-                    if (sourceState.isAir() || BLOCKED_BLOCKS.contains(sourceState.getBlock())) continue;
+                        if (sourceState.isAir() || BLOCKED_BLOCKS.contains(sourceState.getBlock())) {
+                            continue;
+                        }
 
-                    BlockPos destPos = destination.offset(x, y, z);
+                        BlockPos destPos = destination.offset(x, y, z);
 
-                    CompoundTag beTag = null;
-                    BlockEntity sourceBE = user.level().getBlockEntity(sourcePos);
-                    if (sourceBE != null) {
-                        beTag = sourceBE.saveWithFullMetadata();
-                        if (sourceBE instanceof net.minecraft.world.Container container) {
-                            container.clearContent();
+                        CompoundTag beTag = null;
+                        BlockEntity sourceBE = user.level().getBlockEntity(sourcePos);
+                        if (sourceBE != null) {
+                            beTag = sourceBE.saveWithFullMetadata();
+                            if (sourceBE instanceof Container container) {
+                                container.clearContent();
+                            }
+                        }
+                        if (!BLOCKED_BLOCKS.contains(user.level().getBlockState(destPos).getBlock())) {
+                            level.setBlock(destPos, sourceState, 3);
+                        }
+                        if (beTag != null) {
+                            BlockEntity destBE = level.getBlockEntity(destPos);
+                            if (destBE != null) {
+                                beTag.putInt("x", destPos.getX());
+                                beTag.putInt("y", destPos.getY());
+                                beTag.putInt("z", destPos.getZ());
+                                destBE.load(beTag);
+                            }
+                        }
+                        if (!BLOCKED_BLOCKS.contains(user.level().getBlockState(sourcePos).getBlock())) {
+                            user.level().removeBlock(sourcePos, false);
                         }
                     }
-
-                    level.setBlock(destPos, sourceState, 3);
-
-                    if (beTag != null) {
-                        BlockEntity destBE = level.getBlockEntity(destPos);
-                        if (destBE != null) {
-                            beTag.putInt("x", destPos.getX());
-                            beTag.putInt("y", destPos.getY());
-                            beTag.putInt("z", destPos.getZ());
-                            destBE.load(beTag);
-                        }
-                    }
-
-                    user.level().removeBlock(sourcePos, false);
                 }
             }
         }

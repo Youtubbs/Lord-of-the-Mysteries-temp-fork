@@ -192,10 +192,10 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
         Optional<PotionCauldronRecipe> recipe = getCurrentRecipe();
         ItemStack result = recipe.get().getResultItem(null);
         boolean hasRecipe = true;
-        if (!Configs.COMMON.needToKnowRecipes.get() && !PotionRecipesUtil.haveRecipe(currentPlayer, result)) {
+        if (Configs.COMMON.needToKnowRecipes.get() && !PotionRecipesUtil.haveRecipe(currentPlayer, result)) {
             hasRecipe = false;
         }
-        if (currentPlayer == null || hasRecipe) {
+        if (currentPlayer == null || !hasRecipe) {
             if (currentPlayer != null) {
                 currentPlayer.displayClientMessage(Component.literal("You dont know this recipe").withStyle(ChatFormatting.RED), true);
                 currentPlayer.closeContainer();

@@ -191,8 +191,8 @@ public class DawnWeaponry extends LeftClickHandlerSkill {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.getType() == EquipmentSlot.Type.ARMOR) {
                 ItemStack itemStack = entity.getItemBySlot(slot);
-                if (!(itemStack.getItem() instanceof ArmorItem armor) || armor.getMaterial() != ModArmorMaterials.DAWN) {
-                    return false; // If any slot is not diamond armor, return false
+                if (!(itemStack.getItem() instanceof ArmorItem armor) || armor.getMaterial() != ModArmorMaterials.SILVER) {
+                    return false;
                 }
             }
         }

@@ -252,10 +252,12 @@ public class ApprenticeDoorEntity extends Entity implements GeoEntity {
                 if (!this.level().isClientSide) {
                     handleLife();
                     LivingEntity target = getCreator();
+                    if (target != null) {
                     target.getPersistentData().putDouble("xDoorMirageStuck", this.getX());
                     target.getPersistentData().putDouble("yDoorMirageStuck", this.getY());
                     target.getPersistentData().putDouble("zDoorMirageStuck", this.getZ());
                     teleport(target);
+                    }
                 }
             }
             if (!this.level().isClientSide()) {

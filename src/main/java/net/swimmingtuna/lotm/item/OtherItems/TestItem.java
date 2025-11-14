@@ -15,6 +15,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
@@ -75,6 +76,7 @@ public class TestItem extends SimpleAbilityItem {
                     }
                 }
             }
+            LOTM.sendMessageToAllPlayers("TRACKER HAS " + BeyonderUtil.getAllPlayerMobEntities(level));
             /*
             MinecraftServer server = livingEntity.getServer();
             if (server != null && livingEntity instanceof Player pPlayer) {

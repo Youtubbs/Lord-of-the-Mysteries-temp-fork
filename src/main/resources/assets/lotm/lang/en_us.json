@@ -32,6 +32,7 @@
   "item.lotm.nightmare": "Nightmare",
   "item.lotm.lightningredirection": "Lightning Redirection",
   "item.lotm.deathknell": "Death Knell",
+  "item.lotm.solomonsmask": "Solomon's Mask",
   "item.lotm.wormofstar": "Worm of Star",
   "key.lotm.destruction_switch": "Switch Destruction",
 
@@ -613,6 +614,8 @@
   "item.lotm.gem_devouring_worm_spawn_egg": "Gem Devouring Worm Spawn Egg",
   "item.lotm.shadowless_demonic_wolf_spawn_egg": "Shadowless Demonic Wolf Spawn Egg",
   "item.lotm.deep_sea_marlins_blood": "Deep Sea Marlins Blood",
+  "item.lotm.asmann_brain": "Asmann Brain",
+
   "item.lotm.asmann_spawn_egg": "Asmann Spawn Egg",
   "item.lotm.dragon_spawn_egg": "Dragon Spawn Egg",
   "item.lotm.deep_sea_marlin_spawn_egg": "Deep Sea Marlin Spawn Egg",

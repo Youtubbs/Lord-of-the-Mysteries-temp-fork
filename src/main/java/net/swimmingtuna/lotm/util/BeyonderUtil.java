@@ -1678,6 +1678,9 @@ public class BeyonderUtil {
                 return regularValue * 0.5f;
             }
         }
+        if (livingEntity.getPersistentData().getInt("solomonsMaskAlly") >= 1) {
+            regularValue *= 1.3f;
+        }
         return regularValue;
     }
 
@@ -4123,6 +4126,15 @@ public class BeyonderUtil {
         List<LivingEntity> nonAllies = new ArrayList<>();
         for (LivingEntity entity : living.level().getEntitiesOfClass(LivingEntity.class, living.getBoundingBox().inflate(inflation))) {
             if (!isEntityAlly(living, entity) && living != entity)
+                nonAllies.add(entity);
+        }
+        return nonAllies;
+    }
+
+    public static List<LivingEntity> getAlliesNearby(LivingEntity living, float inflation) {
+        List<LivingEntity> nonAllies = new ArrayList<>();
+        for (LivingEntity entity : living.level().getEntitiesOfClass(LivingEntity.class, living.getBoundingBox().inflate(inflation))) {
+            if (isEntityAlly(living, entity) || living == entity)
                 nonAllies.add(entity);
         }
         return nonAllies;

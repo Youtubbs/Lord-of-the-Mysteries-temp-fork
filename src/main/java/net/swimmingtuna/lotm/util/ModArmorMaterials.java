@@ -9,7 +9,9 @@ import net.swimmingtuna.lotm.LOTM;
 
 public enum ModArmorMaterials implements ArmorMaterial {
     DAWN("dawn", 26, new int[]{ 3, 6, 8, 3}, 25, SoundEvents.ARMOR_EQUIP_GOLD, 2.0f, 1f),
-    SILVER("silver", 15, new int[]{6, 12, 10, 7}, 9, SoundEvents.ARMOR_EQUIP_IRON, 4f, 0.5f);
+    SILVER("silver", 15, new int[]{6, 12, 10, 7}, 9, SoundEvents.ARMOR_EQUIP_IRON, 4f, 0.5f),
+    SOLOMONS_MASK("solomons_mask", 1000, new int[]{15, 15, 15, 15}, 9, SoundEvents.ARMOR_EQUIP_NETHERITE, 8f, 2.0f);
+
 
 
 

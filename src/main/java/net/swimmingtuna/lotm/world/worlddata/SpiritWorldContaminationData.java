@@ -27,7 +27,7 @@ import java.util.Set;
 public class SpiritWorldContaminationData {
 
     private static final long SEED_OFFSET = 5314159265358979L;
-    private static final int CONTAMINATION_CHANCE = 500;
+    private static final int CONTAMINATION_CHANCE = 2000;
 
     public static boolean shouldBeContaminated(ServerLevel level, ChunkPos pos) {
         long worldSeed = level.getSeed();

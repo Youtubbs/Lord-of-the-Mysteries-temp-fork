@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -500,7 +501,14 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
         if (!blockBelow.isValidSpawn(level, pos.below(), entityType)) {
             return false;
         }
-
+        int blockLight = level.getBrightness(LightLayer.BLOCK, pos);
+        if (blockLight > 7) {
+            return false;
+        }
+        
+        if (Math.random() < 0.3) {
+            return false;
+        }
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
     }
 

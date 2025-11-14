@@ -128,6 +128,8 @@ public enum EFunctions {
     CONCEAL_TIMER(new ConcealTickLayer()),
     WINTRY_BLADE_TICK(new WintryBladeTickLayer()),
     DEATH_KNELL_NEGATIVE_TICK(new DeathKnellNegativeTickLayer()),
+    SOLOMONS_MASK_TICK(new SolomonsMaskTickLayer()),
+
     FACTION_DATA_TICK(new FactionDataTickLayer());
 
     private final IFunction func;

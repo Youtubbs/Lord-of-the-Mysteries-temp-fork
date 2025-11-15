@@ -17,6 +17,7 @@ import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
+import net.swimmingtuna.lotm.entity.Mobs.InterdimensionalHunterEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -59,7 +60,13 @@ public class TestItem extends SimpleAbilityItem {
     @Override
     public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
         if (!player.level().isClientSide()) {
-            player.sendSystemMessage(Component.literal("Sequence of " + interactionTarget.getName().getString() + " is " + BeyonderUtil.getSequence(interactionTarget)));
+            if (interactionTarget instanceof InterdimensionalHunterEntity interdimensionalHunterEntity) {
+                if (player.isShiftKeyDown()) {
+                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.SPEAR_STAB);
+                } else {
+                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.CROSSBOW);
+                }
+            }
         }
         return InteractionResult.SUCCESS;
     }
@@ -76,7 +83,6 @@ public class TestItem extends SimpleAbilityItem {
                     }
                 }
             }
-            LOTM.sendMessageToAllPlayers("TRACKER HAS " + BeyonderUtil.getAllPlayerMobEntities(level));
             /*
             MinecraftServer server = livingEntity.getServer();
             if (server != null && livingEntity instanceof Player pPlayer) {

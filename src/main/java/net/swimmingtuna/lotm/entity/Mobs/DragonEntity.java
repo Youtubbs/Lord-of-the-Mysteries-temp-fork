@@ -213,6 +213,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
     @Override
     public void handleFlyingWithTarget(LivingEntity target) {
         this.getNavigation().stop();
+        boolean targetCanFly = BeyonderUtil.canFly(target);
         double idealDistance = this.getIdealDistanceFromTarget();
         double currentDistance = this.distanceTo(target);
 
@@ -228,6 +229,13 @@ public class DragonEntity extends LOTMob implements GeoEntity {
             double targetY = target.getY() + deltaY * idealDistance + -3.0;
             double targetZ = target.getZ() + deltaZ * idealDistance;
             double moveStrength = this.getFlySpeed() / 40;
+            if (targetCanFly) {
+                double surfaceY = BeyonderUtil.findSurfaceY(this, target.getX(), target.getZ(), this.level().dimension());
+                double maxY = surfaceY + 30.0;
+                if (targetY > maxY) {
+                    targetY = maxY;
+                }
+            }
             if (Math.abs(currentDistance - idealDistance) > 1.0) {
                 double moveX = (targetX - this.getX()) * moveStrength;
                 double moveY = (targetY - this.getY()) * moveStrength;

@@ -196,7 +196,7 @@ public class EntityInit {
 
     public static final RegistryObject<EntityType<AsmannEntity>> ASMANN = ENTITIES.register("asmann", () ->
             EntityType.Builder.<AsmannEntity>of(AsmannEntity::new, MobCategory.CREATURE)
-                    .sized(3.0F, 3.0F)
+                    .sized(3.0F, 10.0F)
                     .clientTrackingRange(150)
                     .build(new ResourceLocation(LOTM.MOD_ID, "asmann").toString())
     );

@@ -299,15 +299,16 @@ public abstract class LOTMob extends PathfinderMob {
     }
 
     public void handleFlyingWithTarget(LivingEntity target) {
+        boolean targetCanFly = BeyonderUtil.canFly(target);
         this.getNavigation().stop();
         this.getNavigation().setCanFloat(false);
         double idealDistance = this.getIdealDistanceFromTarget();
         double currentDistance = this.distanceTo(target);
-
         double deltaX = this.getX() - target.getX();
         double deltaY = this.getY() - target.getY();
         double deltaZ = this.getZ() - target.getZ();
         double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+
         if (distance > 0.1) {
             deltaX /= distance;
             deltaY /= distance;
@@ -315,6 +316,16 @@ public abstract class LOTMob extends PathfinderMob {
             double targetX = target.getX() + deltaX * idealDistance;
             double targetY = target.getY() + deltaY * idealDistance + 3.0;
             double targetZ = target.getZ() + deltaZ * idealDistance;
+
+            // If target can fly, cap the height at 30 blocks above surface
+            if (targetCanFly) {
+                double surfaceY = BeyonderUtil.findSurfaceY(this, target.getX(), target.getZ(), this.level().dimension());
+                double maxY = surfaceY + 30.0;
+                if (targetY > maxY) {
+                    targetY = maxY;
+                }
+            }
+
             double moveStrength = this.getFlySpeed();
             if (Math.abs(currentDistance - idealDistance) > 1.0) {
                 double moveX = (targetX - this.getX()) * moveStrength;

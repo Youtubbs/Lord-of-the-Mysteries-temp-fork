@@ -166,6 +166,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
 
     @Override
     public void handleFlyingWithTarget(LivingEntity target) {
+        boolean targetCanFly = BeyonderUtil.canFly(target);
         this.getNavigation().stop();
         this.getNavigation().setCanFloat(false);
         double idealDistance = this.getIdealDistanceFromTarget();
@@ -181,6 +182,16 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
             double targetX = target.getX() + deltaX * idealDistance;
             double targetY = target.getY() + deltaY * idealDistance + 6.0;
             double targetZ = target.getZ() + deltaZ * idealDistance;
+
+            // If target can fly, cap the height at 30 blocks above surface
+            if (targetCanFly) {
+                double surfaceY = BeyonderUtil.findSurfaceY(this, target.getX(), target.getZ(), this.level().dimension());
+                double maxY = surfaceY + 30.0;
+                if (targetY > maxY) {
+                    targetY = maxY;
+                }
+            }
+
             BlockPos targetPos = new BlockPos((int) targetX, (int) targetY, (int) targetZ);
             BlockPos surfacePos = findSuitableAirPosition(targetPos, target);
             if (surfacePos != null) {

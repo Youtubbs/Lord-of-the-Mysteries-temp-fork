@@ -80,7 +80,9 @@ public class SpatialCageEntity extends Entity{
         tag.putDouble("spatialCageX", entity.getX());
         tag.putDouble("spatialCageY", entity.getY());
         tag.putDouble("spatialCageZ", entity.getZ());
-        tag.putUUID("spatialCageSealUUID", sealUUID);
+        if (sealUUID != null) {
+            tag.putUUID("spatialCageSealUUID", sealUUID);
+        }
         EventManager.addToRegularLoop(entity, EFunctions.SPATIAL_CAGE.get());
     }
 

@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -89,12 +91,13 @@ public class Symbolization extends SimpleAbilityItem {
                         }
                     }
                 }
-                if (living.tickCount % 20 == 0) {
+                if (living.tickCount % 10 == 0) {
+                    living.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,20,1,false,false));
                     BeyonderUtil.setInvisible(living, true, 30);
                 }
             }
         } else {
-            EventManager.removeFromRegularLoop(living, EFunctions.SPATIAL_CAGE.get());
+            EventManager.removeFromRegularLoop(living, EFunctions.SYMBOLIZATION.get());
         }
     }
 

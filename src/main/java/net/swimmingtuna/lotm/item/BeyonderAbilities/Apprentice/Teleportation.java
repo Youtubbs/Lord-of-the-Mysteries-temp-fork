@@ -25,9 +25,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
 import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
+import net.swimmingtuna.lotm.entity.Mobs.InterdimensionalHunterEntity;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
@@ -39,6 +39,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 public class Teleportation extends SimpleAbilityItem {
 
@@ -122,7 +123,7 @@ public class Teleportation extends SimpleAbilityItem {
                     playerMobEntity.addTag(tag);
                 }
                 if (BeyonderUtil.canFly(player)) {
-                    BeyonderUtil.startFlying(playerMobEntity, 0.12f * BeyonderUtil.getDamage(player,ItemInit.TELEPORTATION.get()), 100);
+                    BeyonderUtil.startFlying(playerMobEntity, 0.12f * BeyonderUtil.getDamage(player, ItemInit.TELEPORTATION.get()), 100);
                 }
 
                 playerMobEntity.setCreator(player);
@@ -241,7 +242,7 @@ public class Teleportation extends SimpleAbilityItem {
                                 creator.sendSystemMessage(Component.empty().append(Component.literal("Your copy flickering at ").withStyle(ChatFormatting.AQUA)).append(Component.literal(String.format("%.1f, %.1f, %.1f", playerMobEntity.getX(), playerMobEntity.getY(), playerMobEntity.getZ())).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append(Component.literal(" was removed due to too much damage").withStyle(ChatFormatting.AQUA)));
                             }
                         }
-                        if (creator.getHealth() > 10) {
+                        if (BeyonderUtil.getPercentHealthInt(creator) > 10) {
                             event.setCanceled(true);
                             if (x) {
                                 creator.hurt(event.getSource(), amount);
@@ -261,6 +262,31 @@ public class Teleportation extends SimpleAbilityItem {
                     }
                 } else {
                     playerMobEntity.remove(Entity.RemovalReason.DISCARDED);
+                }
+            }
+        } else if (event.getEntity() instanceof InterdimensionalHunterEntity interdimensionalHunterEntity) {
+            LivingEntity entity = event.getEntity();
+            if (entity.getPersistentData().contains("interdimensionalHunterCreator")) {
+                UUID uuid = entity.getPersistentData().getUUID("interdimensionalHunterCreator");
+                LivingEntity creator = BeyonderUtil.getLivingEntityFromUUID(entity.level(), uuid);
+                DamageSource source = event.getSource();
+                Entity entitySourceOwner = source.getEntity();
+                if (source.getEntity() != null) {
+                    if (entitySourceOwner instanceof Projectile projectile && projectile.getOwner() != null) {
+                        entitySourceOwner = projectile.getOwner();
+                    }
+                }
+                if (creator != null && creator.isAlive() && entitySourceOwner == creator) {
+                    return;
+                }
+                if (creator != null) {
+                    if (BeyonderUtil.getPercentHealthInt(creator) > 30) {
+                        creator.hurt(source, event.getAmount());
+                    } else {
+                        entity.discard();
+                    }
+                } else {
+                    entity.discard();
                 }
             }
         }

@@ -453,6 +453,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
             animationState.getController().setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
             return PlayState.CONTINUE;
         }
+        animationState.getController().setAnimationSpeed(1.0);
         animationState.getController().setAnimation(RawAnimation.begin().then("float", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }

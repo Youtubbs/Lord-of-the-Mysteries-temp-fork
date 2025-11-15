@@ -80,10 +80,7 @@ import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
-import net.swimmingtuna.lotm.entity.Mobs.AsmannEntity;
-import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
-import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
-import net.swimmingtuna.lotm.entity.Mobs.ShadowlessDemonicWolfEntity;
+import net.swimmingtuna.lotm.entity.Mobs.*;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Ability;
@@ -3270,7 +3267,7 @@ public class BeyonderUtil {
             if (entity == living) {
                 continue;
             }
-            if ((entity instanceof ShadowlessDemonicWolfEntity || entity instanceof AsmannEntity) && isLookingAt(living, entity, 180)) {
+            if ((entity instanceof ShadowlessDemonicWolfEntity || entity instanceof AsmannEntity || entity instanceof InterdimensionalHunterEntity) && isLookingAt(living, entity, 180)) {
                 if (copyAbilityTest(entity, getSequence(entity), abilitySequence)) {
                     CompoundTag copiedAbilities = entity.getPersistentData().getCompound("copiedAbilities");
                     copiedAbilities.putInt(ability.toString(), copiedAbilities.getInt(ability.toString()) + 1);
@@ -4390,6 +4387,9 @@ public class BeyonderUtil {
             } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
                 playerMobEntity.setIsFlying(true);
                 playerMobEntity.setFlySpeed(boostedFlySpeed);
+            } else if (livingEntity instanceof LOTMob lotMob) {
+                lotMob.setIsFlying(true);
+                lotMob.setFlySpeed(boostedFlySpeed);
             }
             livingEntity.getPersistentData().putInt("LOTMFlying", flyTime);
             livingEntity.getPersistentData().putFloat("LOTMFlySpeed", boostedFlySpeed);
@@ -4401,7 +4401,10 @@ public class BeyonderUtil {
             return player.getAbilities().mayfly;
         } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
             return playerMobEntity.getIsFlying();
-        } else {
+        } else if (livingEntity instanceof LOTMob lotMob) {
+            return lotMob.getIsFlying();
+        }
+        else {
             return livingEntity.getPersistentData().getInt("LOTMFlying") >= 1;
         }
     }

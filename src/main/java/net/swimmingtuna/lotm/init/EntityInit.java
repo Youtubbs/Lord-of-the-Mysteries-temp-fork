@@ -201,6 +201,13 @@ public class EntityInit {
                     .build(new ResourceLocation(LOTM.MOD_ID, "asmann").toString())
     );
 
+    public static final RegistryObject<EntityType<InterdimensionalHunterEntity>> INTERDIMENSIONAL_HUNTER = ENTITIES.register("interdimensional_hunter", () ->
+            EntityType.Builder.<InterdimensionalHunterEntity>of(InterdimensionalHunterEntity::new, MobCategory.CREATURE)
+                    .sized(3.0F, 3.0F)
+                    .clientTrackingRange(500)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "interdimensional_hunter").toString())
+    );
+
     public static final RegistryObject<EntityType<DragonEntity>> DRAGON = ENTITIES.register("dragon", () ->
             EntityType.Builder.<DragonEntity>of(DragonEntity::new, MobCategory.CREATURE)
                     .sized(8.0F, 7.0F)

@@ -445,6 +445,7 @@ public class LOTM {
         public static void onClientSetup(FMLClientSetupEvent event) {
             EntityRenderers.register(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormRenderer::new);
             EntityRenderers.register(EntityInit.ASMANN.get(), AsmannRenderer::new);
+            EntityRenderers.register(EntityInit.INTERDIMENSIONAL_HUNTER.get(), InterdimensionalHunterRenderer::new);
             EntityRenderers.register(EntityInit.SPIRIT_EATER.get(), SpiritEaterRenderer::new);
             EntityRenderers.register(EntityInit.DRAGON.get(), DragonRenderer::new);
             EntityRenderers.register(EntityInit.SHADOWLESS_DEMONIC_WOLF.get(), ShadowlessDemonicWolfRenderer::new);

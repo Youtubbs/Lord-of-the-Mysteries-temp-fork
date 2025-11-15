@@ -926,7 +926,7 @@ public class ApprenticeDoorEntity extends Entity implements GeoEntity {
                 return PlayState.CONTINUE;
             }
         }
-
+        animationState.getController().setAnimationSpeed(1.0f);
         return PlayState.CONTINUE;
     }
 

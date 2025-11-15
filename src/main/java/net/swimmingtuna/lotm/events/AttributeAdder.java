@@ -24,6 +24,7 @@ public class AttributeAdder {
         event.put(EntityInit.GEM_DEVOURING_WORM.get(), GemDevouringWormEntity.setAttributes());
         event.put(EntityInit.SHADOWLESS_DEMONIC_WOLF.get(), ShadowlessDemonicWolfEntity.setAttributes());
         event.put(EntityInit.ASMANN.get(), AsmannEntity.setAttributes());
+        event.put(EntityInit.INTERDIMENSIONAL_HUNTER.get(), InterdimensionalHunterEntity.setAttributes());
         event.put(EntityInit.DRAGON.get(), DragonEntity.setAttributes());
         event.put(EntityInit.DEEP_SEA_MARLIN.get(), DeepSeaMarlinEntity.setAttributes());
         event.put(EntityInit.SPIRIT_EATER.get(), SpiritEaterEntity.setAttributes());

@@ -439,11 +439,11 @@ public class ItemInit {
     public static final RegistryObject<Item> ASMANN_BRAIN = ITEMS.register("asmann_brain",
             () -> new Item(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> DREAM_DRAGON_BRAIN = ITEMS.register("dream_dragon_brain",
-            () -> new Item(new Item.Properties().stacksTo(16)));
+            () -> new Item(new Item.Properties().fireResistant().stacksTo(16)));
     public static final RegistryObject<Item> ELDERLY_MIND_DRAGON_BRAIN = ITEMS.register("elderly_mind_dragon_brain",
-            () -> new Item(new Item.Properties().stacksTo(16)));
+            () -> new Item(new Item.Properties().fireResistant().stacksTo(16)));
     public static final RegistryObject<Item> ADULT_MIND_DRAGON_BRAIN = ITEMS.register("adult_mind_dragon_brain",
-            () -> new Item(new Item.Properties().stacksTo(16)));
+            () -> new Item(new Item.Properties().fireResistant().stacksTo(16)));
 
 
     //UTIL

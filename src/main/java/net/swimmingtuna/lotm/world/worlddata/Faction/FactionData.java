@@ -16,9 +16,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
@@ -227,7 +230,7 @@ public class FactionData extends SavedData {
         return true;
     }
 
-    public boolean invitePlayer(String factionName, UUID inviter, UUID invitee) {
+    public boolean sendInviteToPlayer(String factionName, UUID inviter, ServerPlayer invitee) {
         Faction faction = factions.get(factionName);
         if (faction == null) {
             return false;
@@ -239,13 +242,34 @@ public class FactionData extends SavedData {
             return false; // Inviter doesn't have permission
         }
 
-        if (playerFactions.containsKey(invitee)) {
+        if (playerFactions.containsKey(invitee.getUUID())) {
             return false; // Player already in a faction
         }
 
-        faction.addMember(invitee, FactionRank.MEMBER);
-        playerFactions.put(invitee, factionName);
-        setDirty();
+        // Check if player already has a pending invite
+        if (pendingInvites.containsKey(invitee.getUUID())) {
+            PendingInvite existing = pendingInvites.get(invitee.getUUID());
+            if (!existing.isExpired()) {
+                return false; // Player already has a pending invite
+            }
+        }
+
+        // Create pending invite that expires in 2 minutes (120000 ms)
+        long expirationTime = System.currentTimeMillis() + 120000;
+        pendingInvites.put(invitee.getUUID(), new PendingInvite(factionName, inviter, expirationTime));
+
+        // Send invitation message
+        invitee.sendSystemMessage(Component.literal("═══════════════════════════════════════").withStyle(ChatFormatting.GOLD));
+        invitee.sendSystemMessage(Component.literal("You have been invited to join ")
+                .withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(factionName).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)));
+        invitee.sendSystemMessage(Component.literal("Type ")
+                .withStyle(ChatFormatting.GREEN)
+                .append(Component.literal("YES").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
+                .append(Component.literal(" to accept or any other message to decline").withStyle(ChatFormatting.GREEN)));
+        invitee.sendSystemMessage(Component.literal("This invitation will expire in 2 minutes").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        invitee.sendSystemMessage(Component.literal("═══════════════════════════════════════").withStyle(ChatFormatting.GOLD));
+
         return true;
     }
 
@@ -1000,5 +1024,197 @@ public class FactionData extends SavedData {
         public String getMessage() {
             return message;
         }
+    }
+
+    private static final Map<UUID, PendingInvite> pendingInvites = new HashMap<>();
+
+    public static class PendingInvite {
+        private final String factionName;
+        private final UUID inviter;
+        private final long expirationTime;
+
+        public PendingInvite(String factionName, UUID inviter, long expirationTime) {
+            this.factionName = factionName;
+            this.inviter = inviter;
+            this.expirationTime = expirationTime;
+        }
+
+        public String getFactionName() {
+            return factionName;
+        }
+
+        public UUID getInviter() {
+            return inviter;
+        }
+
+        public boolean isExpired() {
+            return System.currentTimeMillis() > expirationTime;
+        }
+    }
+
+    public static void factionChestProtection(PlayerInteractEvent.RightClickBlock event) {
+        if (!Configs.COMMON.factionsEnabled.get()) {
+            return;
+        }
+
+        Player player = event.getEntity();
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+
+        BlockEntity blockEntity = player.level().getBlockEntity(event.getPos());
+        if (blockEntity == null) {
+            return;
+        }
+        if (!(blockEntity instanceof ChestBlockEntity ||
+                blockEntity instanceof BarrelBlockEntity ||
+                blockEntity instanceof ShulkerBoxBlockEntity ||
+                blockEntity instanceof HopperBlockEntity ||
+                blockEntity instanceof DispenserBlockEntity ||
+                blockEntity instanceof DropperBlockEntity ||
+                blockEntity instanceof FurnaceBlockEntity ||
+                blockEntity instanceof BrewingStandBlockEntity)) {
+            return;
+        }
+
+        if (player.getPersistentData().getInt("ignoreFactionProtection") >= 1) {
+            return;
+        }
+
+        if (player.level() instanceof ServerLevel serverLevel) {
+            ChunkPos chunkPos = new ChunkPos(event.getPos());
+            FactionData factionData = FactionData.getInstance(serverLevel);
+            String chunkOwner = factionData.getChunkOwner(chunkPos, serverLevel.dimension());
+
+            if (chunkOwner == null) {
+                return;
+            }
+
+            String playerFaction = factionData.getPlayerFaction(player.getUUID());
+            if (playerFaction == null || !playerFaction.equals(chunkOwner)) {
+                event.setCanceled(true);
+                serverPlayer.sendSystemMessage(
+                        Component.literal("You cannot open chests in " + chunkOwner + "'s territory!")
+                                .withStyle(ChatFormatting.RED)
+                );
+            }
+        }
+    }
+
+    public static void handleInviteResponse(ServerChatEvent event) {
+        ServerPlayer player = event.getPlayer();
+        UUID playerUUID = player.getUUID();
+
+        // Check if player has a pending invite
+        if (!pendingInvites.containsKey(playerUUID)) {
+            return; // No pending invite, don't interfere with normal chat
+        }
+
+        PendingInvite invite = pendingInvites.get(playerUUID);
+
+        // Check if invite has expired
+        if (invite.isExpired()) {
+            pendingInvites.remove(playerUUID);
+            player.sendSystemMessage(Component.literal("Your faction invitation has expired.").withStyle(ChatFormatting.RED));
+            event.setCanceled(true);
+            return;
+        }
+
+        String message = event.getRawText().trim();
+
+        // Check if player accepts the invitation (case-insensitive)
+        if (message.equalsIgnoreCase("yes")) {
+            event.setCanceled(true); // Cancel the chat message
+
+            // Get faction data
+            if (player.level() instanceof ServerLevel serverLevel) {
+                FactionData factionData = FactionData.getInstance(serverLevel);
+                String factionName = invite.getFactionName();
+                Faction faction = factionData.getFaction(factionName);
+
+                if (faction == null) {
+                    player.sendSystemMessage(Component.literal("Faction no longer exists!").withStyle(ChatFormatting.RED));
+                    pendingInvites.remove(playerUUID);
+                    return;
+                }
+
+                // Check if player is already in a faction
+                if (factionData.getPlayerFaction(playerUUID) != null) {
+                    player.sendSystemMessage(Component.literal("You are already in a faction!").withStyle(ChatFormatting.RED));
+                    pendingInvites.remove(playerUUID);
+                    return;
+                }
+
+                // Add player to faction
+                faction.addMember(playerUUID, FactionRank.MEMBER);
+                factionData.playerFactions.put(playerUUID, factionName);
+                factionData.setDirty();
+
+                // Send success message
+                player.sendSystemMessage(Component.literal("You have joined ")
+                        .withStyle(ChatFormatting.GREEN)
+                        .append(Component.literal(factionName).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
+                        .append(Component.literal("!").withStyle(ChatFormatting.GREEN)));
+
+                // Notify inviter if online
+                ServerPlayer inviter = serverLevel.getServer().getPlayerList().getPlayer(invite.getInviter());
+                if (inviter != null) {
+                    inviter.sendSystemMessage(Component.literal(player.getName().getString())
+                            .withStyle(ChatFormatting.YELLOW)
+                            .append(Component.literal(" has joined the faction!").withStyle(ChatFormatting.GREEN)));
+                }
+
+                // Notify all faction members
+                for (UUID memberUUID : faction.getAllMembers()) {
+                    if (!memberUUID.equals(playerUUID) && !memberUUID.equals(invite.getInviter())) {
+                        ServerPlayer member = serverLevel.getServer().getPlayerList().getPlayer(memberUUID);
+                        if (member != null) {
+                            member.sendSystemMessage(Component.literal(player.getName().getString())
+                                    .withStyle(ChatFormatting.YELLOW)
+                                    .append(Component.literal(" has joined the faction!").withStyle(ChatFormatting.GREEN)));
+                        }
+                    }
+                }
+            }
+
+            pendingInvites.remove(playerUUID);
+        } else {
+            // Player declined or sent any other message
+            event.setCanceled(true); // Cancel the chat message
+
+            player.sendSystemMessage(Component.literal("You have declined the faction invitation.").withStyle(ChatFormatting.RED));
+
+            // Notify inviter if online
+            if (player.level() instanceof ServerLevel serverLevel) {
+                ServerPlayer inviter = serverLevel.getServer().getPlayerList().getPlayer(invite.getInviter());
+                if (inviter != null) {
+                    inviter.sendSystemMessage(Component.literal(player.getName().getString())
+                            .withStyle(ChatFormatting.YELLOW)
+                            .append(Component.literal(" has declined the faction invitation.").withStyle(ChatFormatting.RED)));
+                }
+            }
+
+            pendingInvites.remove(playerUUID);
+        }
+    }
+
+    // Add this method to check if a player has a pending invite (useful for other features)
+    public static boolean hasPendingInvite(UUID playerUUID) {
+        if (!pendingInvites.containsKey(playerUUID)) {
+            return false;
+        }
+
+        PendingInvite invite = pendingInvites.get(playerUUID);
+        if (invite.isExpired()) {
+            pendingInvites.remove(playerUUID);
+            return false;
+        }
+
+        return true;
+    }
+
+    // Add this method to cancel a pending invite (useful for commands)
+    public static void cancelPendingInvite(UUID playerUUID) {
+        pendingInvites.remove(playerUUID);
     }
 }

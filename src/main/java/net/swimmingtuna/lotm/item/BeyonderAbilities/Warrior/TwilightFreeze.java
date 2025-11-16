@@ -153,7 +153,9 @@ public class TwilightFreeze extends LeftClickHandlerSkillP {
         if (!livingEntity.level().isClientSide() && x >= 1) {
             int y = (int) x / 20;
             tag.putInt("twilightFreezeCooldown", x - 1);
-            restoreDataReboot(livingEntity, tag);
+            if (!livingEntity.isShiftKeyDown()) {
+                restoreDataReboot(livingEntity, tag);
+            }
             if (livingEntity instanceof Player player && player.tickCount % 20 == 0) {
                 player.displayClientMessage(Component.literal("Frozen in time for " + y + " seconds").withStyle(ChatFormatting.YELLOW), true);
             }

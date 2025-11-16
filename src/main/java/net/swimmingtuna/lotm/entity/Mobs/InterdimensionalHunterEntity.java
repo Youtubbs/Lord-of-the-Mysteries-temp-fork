@@ -21,7 +21,6 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -111,6 +110,11 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
             }
             return IDLE;
         }
+    }
+
+    @Override
+    public float getFlySpeed() {
+        return 0.03f;
     }
 
     public InterdimensionalHunterEntity(EntityType<InterdimensionalHunterEntity> pEntityType, Level pLevel) {
@@ -735,7 +739,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                 BeyonderUtil.destroyBlocksInSphereNotHittingOwner(this, pos, 40, 150);
             }
         }
-        if (currentAnimation == HunterAnimation.SCRIBE ) {
+        if (currentAnimation == HunterAnimation.SCRIBE) {
             if (ticksLeft == 5) {
                 this.useCopiedAbility();
             }
@@ -815,15 +819,15 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                 SpaceRiftEntity rift = new SpaceRiftEntity(EntityInit.SPACE_RIFT_ENTITY.get(), this.level());
                 rift.setOwner(this);
                 Vec3 lookVec = this.getLookAngle().scale(4);
-                rift.teleportTo(this.getX() + lookVec.x(), this.getY() + 3 + lookVec.y(), this.getZ() + lookVec.z());
+                rift.teleportTo(this.getX() + lookVec.x(), this.getY() + 5 + lookVec.y(), this.getZ() + lookVec.z());
                 if (this.getMaxLife() == 0) {
-                    BeyonderUtil.setScale(rift, 4);
+                    BeyonderUtil.setScale(rift, 3.5f);
                 } else {
                     BeyonderUtil.setScale(rift, 2.5f);
                 }
                 rift.setDeltaMovement(lookVec.scale(0.5));
                 rift.hurtMarked = true;
-                rift.setMaxLife((int) BeyonderUtil.getDamage(this, ItemInit.SPATIAL_TEARING.get()));
+                rift.setMaxLife((int) BeyonderUtil.getDamage(this, ItemInit.SPATIAL_TEARING.get()) / 4);
                 this.level().addFreshEntity(rift);
             }
         }
@@ -893,7 +897,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                                 List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, aabb);
                                 for (LivingEntity entity : nearbyEntities) {
                                     if (!(entity instanceof InterdimensionalHunterEntity) && BeyonderUtil.isLookingAt(this, entity, 120)) {
-                                        entity.hurt(BeyonderUtil.genericSource(this, entity), 160.0f);
+                                        entity.hurt(BeyonderUtil.genericSource(this, entity), 120.0f);
                                         serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 5, 0.3, 0.3, 0.3, 0.0);
                                     }
                                 }
@@ -910,7 +914,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         double slashLength = 120.0;
         int particleCount = 300;
         double slashWidth = 20.0;
-        float damage = 110.0f;
+        float damage = 78.0f;
 
         switch (direction) {
             case NORTH -> createAxeSlash(0.0, 1.0, -1.0, 0.3, slashLength, particleCount, slashWidth, damage);
@@ -974,6 +978,14 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
             return false;
         }
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity pTarget) {
+        if (pTarget instanceof InterdimensionalHunterEntity interdimensionalHunterEntity && (interdimensionalHunterEntity.getMaxLife() != 0 || this.getMaxLife() != 0)) {
+            return;
+        }
+        super.setTarget(pTarget);
     }
 
     private static class TargetStrongestEntityGoal extends net.minecraft.world.entity.ai.goal.Goal {

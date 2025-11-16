@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.init.BlockInit;
 import net.swimmingtuna.lotm.init.ParticleInit;
@@ -74,6 +75,18 @@ public class SpaceRiftEntity extends AbstractHurtingProjectile implements GeoEnt
             suckBlocks(20 - (BeyonderUtil.getSequence(owner) * 5));
             suckEntities(20 - (BeyonderUtil.getSequence(owner) * 5));
         }
+    }
+
+    @Override
+    protected void onHitBlock(BlockHitResult result) {
+        if (!this.level().isClientSide()) {
+            BlockState hitBlock = this.level().getBlockState(result.getBlockPos());
+            if (hitBlock.is(Blocks.BEDROCK)) {
+                this.setDeltaMovement(this.getDeltaMovement().x(), 0.5, this.getDeltaMovement().z());
+                this.hurtMarked = true;
+            }
+        }
+        super.onHitBlock(result);
     }
 
     private static final Set<Block> BLOCKED_BLOCKS = new HashSet<>();

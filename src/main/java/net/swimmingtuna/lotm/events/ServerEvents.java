@@ -81,6 +81,7 @@ public class ServerEvents {
         ServerPlayer player = event.getPlayer();
         Style style = BeyonderUtil.getStyle(player);
         Astrolabe.astrolabeChatMessage(event);
+        FactionData.handleInviteResponse(event);
         if (!player.level().isClientSide() && player.getMainHandItem().getItem() instanceof EnvisionWeather) {
             if (!BeyonderUtil.currentPathwayMatches(player, BeyonderClassInit.SPECTATOR.get())) {
                 player.displayClientMessage(Component.literal("You are not of the Spectator pathway").withStyle(ChatFormatting.BOLD, ChatFormatting.AQUA), true);

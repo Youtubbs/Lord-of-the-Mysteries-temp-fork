@@ -1672,8 +1672,13 @@ public class BeyonderUtil {
                 return regularValue;
             }
             if (pathway != simpleAbilityItem.getRequiredPathway()) {
-                return regularValue * 0.5f;
+                if (AUTHORITY_ITEMS.contains(item)) {
+                    return regularValue * 0.5f;
+                } else {
+                    return regularValue * 0.8f;
+                }
             }
+
         }
         if (livingEntity.getPersistentData().getInt("solomonsMaskAlly") >= 1) {
             regularValue *= 1.3f;
@@ -4338,6 +4343,8 @@ public class BeyonderUtil {
                 playerMobEntity.setFlySpeed(boostedFlySpeed);
             } else if (!(livingEntity instanceof Player player) || !player.isSpectator()) {
                 stopFlying(livingEntity);
+            } else if (livingEntity instanceof LOTMob lotMob) {
+                lotMob.setIsFlying(true);
             }
         }
     }
@@ -4357,6 +4364,8 @@ public class BeyonderUtil {
         } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
             playerMobEntity.setIsFlying(false);
             playerMobEntity.setFlySpeed(1.0f);
+        } else if (livingEntity instanceof LOTMob lotMob) {
+            lotMob.setIsFlying(false);
         }
         livingEntity.getPersistentData().putInt("LOTMFlying", 0);
     }
@@ -4389,7 +4398,6 @@ public class BeyonderUtil {
                 playerMobEntity.setFlySpeed(boostedFlySpeed);
             } else if (livingEntity instanceof LOTMob lotMob) {
                 lotMob.setIsFlying(true);
-                lotMob.setFlySpeed(boostedFlySpeed);
             }
             livingEntity.getPersistentData().putInt("LOTMFlying", flyTime);
             livingEntity.getPersistentData().putFloat("LOTMFlySpeed", boostedFlySpeed);

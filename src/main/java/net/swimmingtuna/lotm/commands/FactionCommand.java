@@ -118,13 +118,10 @@ public class FactionCommand {
                                         return 0;
                                     }
 
-                                    if (factionData.invitePlayer(factionName, leader.getUUID(), invitee.getUUID())) {
+                                    if (factionData.sendInviteToPlayer(factionName, leader.getUUID(), invitee)) {
                                         context.getSource().sendSuccess(() ->
                                                 Component.literal("Successfully invited " + invitee.getName().getString() + " to faction: " + factionName)
                                                         .withStyle(ChatFormatting.GREEN), false);
-                                        invitee.sendSystemMessage(
-                                                Component.literal("You have been invited to join faction: " + factionName)
-                                                        .withStyle(ChatFormatting.YELLOW));
                                     } else {
                                         context.getSource().sendFailure(
                                                 Component.literal("Failed to invite player. They may already be in a faction or you don't have permission.")

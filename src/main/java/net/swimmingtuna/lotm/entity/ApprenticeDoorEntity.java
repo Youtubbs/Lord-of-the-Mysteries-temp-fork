@@ -274,6 +274,9 @@ public class ApprenticeDoorEntity extends Entity implements GeoEntity {
                         }
                     }
                     for (LivingEntity livingEntity : BeyonderUtil.getNonAlliesNearby(getCreator(), BeyonderUtil.getDamage(getCreator(), ItemInit.EXILE.get()))) {
+                        if (BeyonderUtil.isCreative(livingEntity)) {
+                            continue;
+                        }
                         double x = this.getX() - livingEntity.getX();
                         double y = this.getY() - livingEntity.getY();
                         double z = this.getZ() - livingEntity.getZ();

@@ -206,7 +206,6 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         if (pTarget == this) {
             return;
         }
-
         super.setTarget(pTarget);
     }
 

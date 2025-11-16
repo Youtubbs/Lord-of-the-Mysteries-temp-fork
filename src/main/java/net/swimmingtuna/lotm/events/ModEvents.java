@@ -632,6 +632,7 @@ public class ModEvents {
     @SubscribeEvent
     public static void blockRightClickEvent(PlayerInteractEvent.RightClickBlock event) {
         ApprenticeClass.doorRightClick(event);
+        FactionData.factionChestProtection(event);
     }
 
     @SubscribeEvent
@@ -683,6 +684,9 @@ public class ModEvents {
         }
         if (attacker != null) {
             if (!attacked.level().isClientSide() && !attacker.level().isClientSide()) {
+                if (attacked.getPersistentData().getInt("cancelTick") >= 1 && attacker.getPersistentData().getInt("cancelTick") == 0) {
+                    attacked.invulnerableTime = 100;
+                }
                 if (attacker.getPersistentData().getInt("dreamWeavingDeathTimer") >= 1 && attacker instanceof LivingEntity livingAttacker) {
                     attacker.hurt(attacker.damageSources().generic(), event.getAmount() * 3.0f);
                     attacked.setHealth(attacked.getHealth() - 1.5f);

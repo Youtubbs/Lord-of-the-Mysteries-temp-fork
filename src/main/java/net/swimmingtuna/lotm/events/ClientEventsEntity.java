@@ -118,6 +118,7 @@ public class ClientEventsEntity {
         event.registerSpriteSet(ParticleInit.MOB_TRAIL_PARTICLE.get(), MobTrailParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.NULL_PARTICLE.get(), NullParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.BLACK_CURTAIN.get(), BlackCurtainParticle.Provider::new);
+        event.registerSpriteSet(ParticleInit.BIG_BLACK_CURTAIN.get(), BBCurtainParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.VOID_BREAK_PARTICLE.get(), VoidBreakParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.METEOR_PARTICLE.get(), MeteorParticle.Provider::new);
         event.registerSpriteSet(ParticleInit.TORNADO_PARTICLE.get(), NullParticle.Provider::new);

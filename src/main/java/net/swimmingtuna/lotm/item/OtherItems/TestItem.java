@@ -61,10 +61,11 @@ public class TestItem extends SimpleAbilityItem {
     public InteractionResult useAbilityOnEntity(ItemStack stack, LivingEntity player, LivingEntity interactionTarget, InteractionHand hand) {
         if (!player.level().isClientSide()) {
             if (interactionTarget instanceof InterdimensionalHunterEntity interdimensionalHunterEntity) {
+                BeyonderUtil.applyAwe(interdimensionalHunterEntity, 60);
                 if (player.isShiftKeyDown()) {
-                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.SPEAR_STAB);
+                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.STAFF_SLAM);
                 } else {
-                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.CROSSBOW);
+                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.STAFF_SLAM);
                 }
             }
         }

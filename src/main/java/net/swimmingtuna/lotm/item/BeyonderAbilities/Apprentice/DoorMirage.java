@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -76,6 +77,7 @@ public class DoorMirage extends SimpleAbilityItem {
                 entity.getPersistentData().putInt("doorMirageDodgeCounter", counter + 1);
             }
             BeyonderUtil.setInvisible(entity, true, 20);
+            BeyonderUtil.applyMobEffect(entity, MobEffects.INVISIBILITY, 20, 1,false,false);
             if (entity.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleInit.DOOR.get(), entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), counter / 10, 0.2, 0.25, 0.2, 0.01);
             }

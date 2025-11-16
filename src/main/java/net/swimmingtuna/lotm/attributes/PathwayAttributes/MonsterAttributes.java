@@ -11,7 +11,7 @@ import java.util.List;
 
 public class MonsterAttributes extends BaseAttributes {
     public static final List<Double> healthList
-            = List.of(60.0, 45.0, 40.0, 40.0, 35.0, 25.0, 25.0, 25.0, 20.0, 20.0);
+            = List.of(140.0, 110.0, 88.0, 66.0, 50.0, 25.0, 25.0, 25.0, 20.0, 20.0);
     public static final List<Double> speedList
             = List.of(0.1, 0.08, 0.06, 0.06, 0.06, 0.04, 0.04, 0.02, 0.02, 0.0);
     public static final List<Double> attackList

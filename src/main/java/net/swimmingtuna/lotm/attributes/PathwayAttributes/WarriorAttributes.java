@@ -11,7 +11,7 @@ import java.util.List;
 
 public class WarriorAttributes extends BaseAttributes {
     public static final List<Double> healthList
-            = List.of(70.0, 68.0, 65.0, 60.0, 50.0, 42.0, 32.0, 28.0, 28.0, 25.0);
+            = List.of(140.0, 110.0, 84.0, 64.0, 52.0, 42.0, 32.0, 28.0, 28.0, 25.0);
     public static final List<Double> speedList
             = List.of(0.12, 0.1, 0.08, 0.08, 0.07, 0.06, 0.06, 0.04, 0.04, 0.02);
     public static final List<Double> attackList

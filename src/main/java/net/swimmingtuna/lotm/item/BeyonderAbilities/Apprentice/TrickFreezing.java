@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +59,11 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
         if (!checkAll(livingEntity)) {
             return InteractionResult.FAIL;
         }
-        freezeAura(livingEntity);
+        if (livingEntity instanceof Mob mob && mob.getTarget() != null) {
+            freezeEntity(livingEntity, mob.getTarget());
+        } else {
+            freezeAura(livingEntity);
+        }
         useSpirituality(livingEntity);
         addCooldown(livingEntity);
         return InteractionResult.SUCCESS;
@@ -100,7 +105,7 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
                         for (int y = -damage; y <= damage; y++) {
                             BlockPos pos = centerPos.offset(x, y, z);
                             if (isOnSurface(level, pos) && level.getBlockEntity(pos) == null) {
-                                freezeBlock(level, pos);
+                                freezeBlock(livingEntity, level, pos);
                             }
                         }
                     }
@@ -119,7 +124,7 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
                     for (int y = -damage; y <= damage; y++) {
                         BlockPos pos = centerPos.offset(x, y, z);
                         if (isOnSurface(level, pos)) {
-                            freezeBlock(level, pos);
+                            freezeBlock(livingEntity, level, pos);
                         }
                     }
                 }
@@ -127,11 +132,11 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
         }
     }
 
-    public static void freezeBlock(Level level, BlockPos pos) {
+    public static void freezeBlock(LivingEntity entity, Level level, BlockPos pos) {
         BlockState currentState = level.getBlockState(pos);
         if (isOnSurface(level, pos)) {
             if (!currentState.isAir()) {
-                BeyonderUtil.setBlockBE(level, pos, Blocks.ICE);
+                BeyonderUtil.setAsBlock(entity, pos, Blocks.ICE);
             }
         }
     }

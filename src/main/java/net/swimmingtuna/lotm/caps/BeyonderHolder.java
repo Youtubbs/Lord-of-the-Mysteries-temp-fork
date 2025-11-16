@@ -118,7 +118,6 @@ public class BeyonderHolder extends PlayerCapability {
         this.divination = this.currentClass.divination().get(this.currentSequence);
         this.antiDivination = this.currentClass.antiDivination().get(this.currentSequence);
         this.spiritualityRegen = this.currentClass.spiritualityRegen().get(this.currentSequence);
-        this.player.setHealth(this.player.getMaxHealth());
         if (newClass == BeyonderClassInit.APPRENTICE.get() && sequence <= 4) {
             BeyonderUtil.setWormOfStar(this.player, BeyonderUtil.maxWormAmount(this.player));
         } else {
@@ -138,6 +137,7 @@ public class BeyonderHolder extends PlayerCapability {
         updateTracking();
         newClass.applyAllModifiers(player, sequence);
         newClass.addAllEvents(player, sequence);
+        this.player.setHealth(this.player.getMaxHealth());
         LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(this.currentSequence, this.currentClass), (ServerPlayer) player);
     }
 

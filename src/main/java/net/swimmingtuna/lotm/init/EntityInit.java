@@ -203,7 +203,7 @@ public class EntityInit {
 
     public static final RegistryObject<EntityType<InterdimensionalHunterEntity>> INTERDIMENSIONAL_HUNTER = ENTITIES.register("interdimensional_hunter", () ->
             EntityType.Builder.<InterdimensionalHunterEntity>of(InterdimensionalHunterEntity::new, MobCategory.CREATURE)
-                    .sized(3.0F, 3.0F)
+                    .sized(3.0F, 10.0F)
                     .clientTrackingRange(500)
                     .build(new ResourceLocation(LOTM.MOD_ID, "interdimensional_hunter").toString())
     );

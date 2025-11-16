@@ -124,15 +124,15 @@ public class DreamIntoReality extends SimpleAbilityItem {
         }
         if (BeyonderUtil.getSequence(livingEntity) == 2) {
             livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 2, false, false));
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 3, false, false));
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 5, false, false));
             livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 4, false, false));
         } else if (BeyonderUtil.getSequence(livingEntity) == 1) {
             livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 3, false, false));
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 3, false, false));
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 6, false, false));
             livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 4, false, false));
         } else if (BeyonderUtil.getSequence(livingEntity) == 0) {
             livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 3, false, false));
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 4, false, false));
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 7, false, false));
             livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 5, false, false));
         }
     }

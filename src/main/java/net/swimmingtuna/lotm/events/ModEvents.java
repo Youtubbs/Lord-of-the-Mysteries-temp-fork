@@ -18,6 +18,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -1252,11 +1254,54 @@ public class ModEvents {
 
 
     @SubscribeEvent
-    public static void onEntityChangeTarget(LivingChangeTargetEvent event) {
-        LivingEntity originalEntity = event.getEntity();
-        if (!originalEntity.level().isClientSide()) {
+    public static void onMobChangeTarget(LivingChangeTargetEvent event) {
+        // Only handle if the entity is a Mob and doesn't already have a target
+        if (!(event.getEntity() instanceof Mob mob)) {
+            return;
+        }
 
+        if (mob.getTarget() != null) {
+            return;
+        }
+
+        LivingEntity newTarget = event.getNewTarget();
+        if (newTarget != null && BeyonderUtil.isInvisible(newTarget) && !newTarget.getPersistentData().getBoolean("psychologicalInvisibility")) {
+            float targetMentalStrength = BeyonderUtil.getMentalStrength(newTarget);
+            float mobMentalStrength = BeyonderUtil.getMentalStrength(mob);
+            float detectionChance = calculateDetectionChance(targetMentalStrength, mobMentalStrength);
+            if (Math.random() > detectionChance) {
+                LivingEntity alternativeTarget = findAlternativeTarget(mob, newTarget);
+                if (alternativeTarget != null) {
+                    event.setNewTarget(alternativeTarget);
+                } else {
+                    event.setNewTarget(null);
+                }
+            }
         }
     }
 
+    private static float calculateDetectionChance(float targetMentalStrength, float mobMentalStrength) {
+        float minChance = 0.10f;
+        float ratio = mobMentalStrength / targetMentalStrength;
+        return Math.max(minChance, ratio);
+    }
+
+    private static LivingEntity findAlternativeTarget(Mob mob, LivingEntity excludeTarget) {
+        int sequence = BeyonderUtil.getSequence(excludeTarget);
+        double searchRadius = Math.max(10, (60 - sequence * 10));
+        AABB searchBox = mob.getBoundingBox().inflate(searchRadius);
+        List<LivingEntity> nearbyEntities = mob.level().getEntitiesOfClass(
+                LivingEntity.class,
+                searchBox,
+                entity -> entity != mob &&
+                        entity != excludeTarget &&
+                        entity.isAlive() &&
+                        (!BeyonderUtil.isInvisible(entity) && !entity.getPersistentData().getBoolean("psychologicalInvisibility"))
+        );
+        if (!nearbyEntities.isEmpty()) {
+            return nearbyEntities.stream()
+                    .min((e1, e2) -> Double.compare(mob.distanceToSqr(e1), mob.distanceToSqr(e2))).orElse(null);
+        }
+        return null;
+    }
 }

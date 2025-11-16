@@ -79,6 +79,7 @@ public class Symbolization extends SimpleAbilityItem {
                 BeyonderUtil.setInvisible(living, false, 0);
                 tag.putBoolean("planeswalkerSymbolization", false);
             } else {
+                living.setSecondsOnFire(0);
                 BeyonderUtil.useSpirituality(living, 10);
                 float scale = BeyonderUtil.getScale(living);
                 float random = BeyonderUtil.getRandomInRange(scale) * 2;

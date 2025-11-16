@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -34,6 +35,8 @@ import net.swimmingtuna.lotm.entity.SpaceRiftEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
+import net.swimmingtuna.lotm.init.ParticleInit;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.Sealing;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import org.jetbrains.annotations.NotNull;
@@ -247,6 +250,8 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(2, new TargetStrongestEntityGoal(this));
+
     }
 
     @Override
@@ -256,7 +261,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
 
     @Override
     protected void actuallyHurt(DamageSource pDamageSource, float pDamageAmount) {
-        if (pDamageSource.getEntity() instanceof LivingEntity living && this.getTarget() != null && living != this) {
+        if (pDamageSource.getEntity() instanceof LivingEntity living && this.getTarget() != null && !(living instanceof InterdimensionalHunterEntity)) {
             this.setTarget(living);
         }
         super.actuallyHurt(pDamageSource, pDamageAmount);
@@ -297,6 +302,9 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
             if (this.getMaxLife() != 0 && this.tickCount >= this.getMaxLife()) {
                 this.discard();
             }
+            if (this.getTarget() != null) {
+                this.forceLookAtEntity(this.getTarget());
+            }
             if (this.getPersistentData().contains("interdimensionalHunterCreator")) {
                 UUID uuid = this.getPersistentData().getUUID("interdimensionalHunterCreator");
                 LivingEntity creator = BeyonderUtil.getLivingEntityFromUUID(this.level(), uuid);
@@ -305,8 +313,18 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                         this.setItemSlot(slot, creator.getItemBySlot(slot).copy());
                     }
                     CompoundTag playerData = creator.getPersistentData();
+                    CompoundTag filteredData = new CompoundTag();
+
+                    for (String key : playerData.getAllKeys()) {
+                        if (!key.equals("MaxLife")) {
+                            if (playerData.get(key) != null) {
+                                filteredData.put(key, playerData.get(key).copy());
+                            }
+                        }
+                    }
+
                     CompoundTag cloneData = this.getPersistentData();
-                    cloneData.merge(playerData.copy());
+                    cloneData.merge(filteredData);
                     for (Attribute attribute : ForgeRegistries.ATTRIBUTES.getValues()) {
                         AttributeInstance playerAttribute = creator.getAttribute(attribute);
                         AttributeInstance cloneAttribute = this.getAttribute(attribute);
@@ -436,6 +454,9 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         if (this.getCurrentAnimation() == HunterAnimation.SLASH) {
             return 5;
         }
+        if (this.getMaxLife() != 0) {
+            return 5;
+        }
         return 30;
     }
 
@@ -503,7 +524,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
     @Override
     protected void dropCustomDeathLoot(@NotNull DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
-        this.spawnAtLocation(ItemInit.ASMANN_BRAIN.get());
+        //this.spawnAtLocation(ItemInit.ASMANN_BRAIN.get());
     }
 
     @Override
@@ -520,6 +541,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         compound.putInt("CurrentAnimation", getCurrentAnimation().ordinal());
         compound.putInt("AnimationTick", getAnimationTick());
         compound.putBoolean("IsPlayingAnimation", isPlayingAnimation());
+        compound.putInt("MaxLife", this.getMaxLife());
     }
 
     @Override
@@ -530,6 +552,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         this.entityData.set(CURRENT_ANIMATION, compound.getInt("CurrentAnimation"));
         this.entityData.set(ANIMATION_TICK, compound.getInt("AnimationTick"));
         this.entityData.set(IS_PLAYING_ANIMATION, compound.getBoolean("IsPlayingAnimation"));
+        this.setMaxLife(compound.getInt("MaxLife"));
     }
 
     private <T extends GeoAnimatable> PlayState predicate(AnimationState<T> animationState) {
@@ -627,7 +650,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
 
     public static AttributeSupplier setAttributes() {
         return Animal.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 2000)
+                .add(Attributes.MAX_HEALTH, 1200)
                 .add(Attributes.ATTACK_DAMAGE, 40.0f)
                 .add(Attributes.FOLLOW_RANGE, 500.0f)
                 .add(Attributes.ARMOR, 15.0f)
@@ -668,10 +691,10 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         HunterAnimation currentAnimation = this.getCurrentAnimation();
         int ticksLeft = this.getAnimationTicksRemaining();
         boolean isClone = this.getMaxLife() != 0;
-        if (currentAnimation == HunterAnimation.CAGE && ticksLeft == 14 && !isClone) {
+        if (currentAnimation == HunterAnimation.CAGE && ticksLeft == 14) {
             BeyonderUtil.useAbilityAsMob(this, ItemInit.SPATIAL_CAGE.get());
         }
-        if (currentAnimation == HunterAnimation.CHARGE && ticksLeft == 1  && !isClone) {
+        if (currentAnimation == HunterAnimation.CHARGE && ticksLeft == 1 && !isClone) {
             boolean cooldownBlinkState = SimpleAbilityItem.isOnCooldown(this, ItemInit.BLINK_STATE.get());
             boolean cooldownBlinkAfterimage = SimpleAbilityItem.isOnCooldown(this, ItemInit.BLINKAFTERIMAGE.get());
             boolean cooldownSymbolization = SimpleAbilityItem.isOnCooldown(this, ItemInit.SYMBOLIZATION.get());
@@ -693,11 +716,11 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         if (currentAnimation == HunterAnimation.SPEAR_STAB) {
             if (ticksLeft >= 20) {
                 BeyonderUtil.sendAlwaysVisibleParticle(ParticleTypes.EXPLOSION, this.getX() + BeyonderUtil.getRandomInRange(5), this.getY() + BeyonderUtil.getRandomInRange(5), this.getZ() + BeyonderUtil.getRandomInRange(5));
-                this.level().playSound(this, this.getOnPos(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE,4,BeyonderUtil.getRandomInRange(2));
+                this.level().playSound(this, this.getOnPos(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 4, BeyonderUtil.getRandomInRange(2));
             }
             if (ticksLeft == 15) {
                 BeyonderUtil.sendAlwaysVisibleParticle(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ());
-                this.level().playSound(this, this.getOnPos(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE,4,-3);
+                this.level().playSound(this, this.getOnPos(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 4, -3);
             }
             if (ticksLeft <= 15 && ticksLeft >= 10) {
                 Vec3 looKVec = this.getLookAngle().scale(48);
@@ -707,17 +730,17 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                     int randomY = (int) BeyonderUtil.getRandomInRange(25);
                     int randomZ = (int) BeyonderUtil.getRandomInRange(25);
                     BlockPos newPos = new BlockPos(pos.getX() + randomX, pos.getY() + randomY, pos.getZ() + randomZ);
-                    BeyonderUtil.sendAlwaysVisibleParticle(ParticleTypes.EXPLOSION,newPos.getX(), newPos.getY(), newPos.getZ());
+                    BeyonderUtil.sendAlwaysVisibleParticle(ParticleTypes.EXPLOSION, newPos.getX(), newPos.getY(), newPos.getZ());
                 }
                 BeyonderUtil.destroyBlocksInSphereNotHittingOwner(this, pos, 40, 150);
             }
         }
-        if (currentAnimation == HunterAnimation.SCRIBE && !isClone) {
+        if (currentAnimation == HunterAnimation.SCRIBE ) {
             if (ticksLeft == 5) {
                 this.useCopiedAbility();
             }
         }
-        if (currentAnimation == HunterAnimation.EXTEND_HAND && !isClone) {
+        if (currentAnimation == HunterAnimation.EXTEND_HAND) {
             if (ticksLeft == 120) {
                 BeyonderUtil.useAbilityAsMob(this, ItemInit.INVISIBLEHAND.get());
             }
@@ -729,53 +752,62 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                 }
             }
         }
-        if (currentAnimation == HunterAnimation.STAFF_SLAM ) {
+        if (currentAnimation == HunterAnimation.STAFF_SLAM && !isClone) {
             double random = Math.random();
-            if (isClone) {
-                random = 0;
-            }
-            if (this.getTarget() != null && this.distanceTo(this.getTarget()) <= 40 && random <= 0.25) {
-                BeyonderUtil.useAbilityAsMob(this,ItemInit.EXILE.get());
-            } else {
-                InterdimensionalHunterEntity interdimensionalHunterEntity = new InterdimensionalHunterEntity(EntityInit.INTERDIMENSIONAL_HUNTER.get(), this.level());
-                if (this.getTarget() != null) {
-                    interdimensionalHunterEntity.setTarget(this.getTarget());
-                }
-                interdimensionalHunterEntity.teleportTo(this.getX(), this.getY() + 20, this.getZ());
-                for (EquipmentSlot slot : EquipmentSlot.values()) {
-                    interdimensionalHunterEntity.setItemSlot(slot, this.getItemBySlot(slot).copy());
-                }
-                CompoundTag playerData = this.getPersistentData();
-                CompoundTag cloneData = interdimensionalHunterEntity.getPersistentData();
-                cloneData.merge(playerData.copy());
-                for (Attribute attribute : ForgeRegistries.ATTRIBUTES.getValues()) {
-                    AttributeInstance playerAttribute = this.getAttribute(attribute);
-                    AttributeInstance cloneAttribute = interdimensionalHunterEntity.getAttribute(attribute);
-                    if (playerAttribute != null && cloneAttribute != null) {
-                        cloneAttribute.setBaseValue(playerAttribute.getBaseValue());
-                        for (AttributeModifier modifier : playerAttribute.getModifiers()) {
-                            if (!cloneAttribute.hasModifier(modifier)) {
-                                cloneAttribute.addPermanentModifier(modifier);
+            if (ticksLeft == 10) {
+                if (this.getTarget() != null && this.distanceTo(this.getTarget()) <= 40 && random <= 0.25) {
+                    BeyonderUtil.useAbilityAsMob(this, ItemInit.EXILE.get());
+                } else {
+                    InterdimensionalHunterEntity interdimensionalHunterEntity = new InterdimensionalHunterEntity(EntityInit.INTERDIMENSIONAL_HUNTER.get(), this.level());
+                    if (this.getTarget() != null) {
+                        interdimensionalHunterEntity.setTarget(this.getTarget());
+                    }
+                    interdimensionalHunterEntity.teleportTo(this.getX(), this.getY() + 20, this.getZ());
+                    for (EquipmentSlot slot : EquipmentSlot.values()) {
+                        interdimensionalHunterEntity.setItemSlot(slot, this.getItemBySlot(slot).copy());
+                    }
+                    CompoundTag playerData = this.getPersistentData();
+                    CompoundTag filteredData = new CompoundTag();
+
+                    for (String key : playerData.getAllKeys()) {
+                        if (!key.equals("MaxLife")) {
+                            if (playerData.get(key) != null) {
+                                filteredData.put(key, playerData.get(key).copy());
                             }
                         }
                     }
-                }
-                BeyonderUtil.setScale(interdimensionalHunterEntity, BeyonderUtil.getScale(this));
-                interdimensionalHunterEntity.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.getMaxHealth());
-                interdimensionalHunterEntity.setHealth(this.getHealth());
-                for (MobEffectInstance effect : this.getActiveEffects()) {
-                    interdimensionalHunterEntity.addEffect(new MobEffectInstance(effect));
-                }
 
-                Set<String> playerTags = this.getTags();
-                for (String tag : playerTags) {
-                    interdimensionalHunterEntity.addTag(tag);
+                    CompoundTag cloneData = interdimensionalHunterEntity.getPersistentData();
+                    cloneData.merge(filteredData);
+                    for (Attribute attribute : ForgeRegistries.ATTRIBUTES.getValues()) {
+                        AttributeInstance playerAttribute = this.getAttribute(attribute);
+                        AttributeInstance cloneAttribute = interdimensionalHunterEntity.getAttribute(attribute);
+                        if (playerAttribute != null && cloneAttribute != null) {
+                            cloneAttribute.setBaseValue(playerAttribute.getBaseValue());
+                            for (AttributeModifier modifier : playerAttribute.getModifiers()) {
+                                if (!cloneAttribute.hasModifier(modifier)) {
+                                    cloneAttribute.addPermanentModifier(modifier);
+                                }
+                            }
+                        }
+                    }
+                    BeyonderUtil.setScale(interdimensionalHunterEntity, BeyonderUtil.getScale(this));
+                    interdimensionalHunterEntity.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.getMaxHealth());
+                    interdimensionalHunterEntity.setHealth(this.getHealth());
+                    for (MobEffectInstance effect : this.getActiveEffects()) {
+                        interdimensionalHunterEntity.addEffect(new MobEffectInstance(effect));
+                    }
+
+                    Set<String> playerTags = this.getTags();
+                    for (String tag : playerTags) {
+                        interdimensionalHunterEntity.addTag(tag);
+                    }
+                    if (BeyonderUtil.canFly(this)) {
+                        BeyonderUtil.startFlying(interdimensionalHunterEntity, 0.12f * BeyonderUtil.getDamage(this, ItemInit.TELEPORTATION.get()), 5000);
+                    }
+                    interdimensionalHunterEntity.setMaxLife(400);
+                    this.level().addFreshEntity(interdimensionalHunterEntity);
                 }
-                if (BeyonderUtil.canFly(this)) {
-                    BeyonderUtil.startFlying(interdimensionalHunterEntity, 0.12f * BeyonderUtil.getDamage(this, ItemInit.TELEPORTATION.get()), 5000);
-                }
-                interdimensionalHunterEntity.setMaxLife(400);
-                this.level().addFreshEntity(interdimensionalHunterEntity);
             }
         }
         if (currentAnimation == HunterAnimation.CROSSBOW) {
@@ -784,7 +816,11 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                 rift.setOwner(this);
                 Vec3 lookVec = this.getLookAngle().scale(4);
                 rift.teleportTo(this.getX() + lookVec.x(), this.getY() + 3 + lookVec.y(), this.getZ() + lookVec.z());
-                BeyonderUtil.setScale(rift, 5);
+                if (this.getMaxLife() == 0) {
+                    BeyonderUtil.setScale(rift, 4);
+                } else {
+                    BeyonderUtil.setScale(rift, 2.5f);
+                }
                 rift.setDeltaMovement(lookVec.scale(0.5));
                 rift.hurtMarked = true;
                 rift.setMaxLife((int) BeyonderUtil.getDamage(this, ItemInit.SPATIAL_TEARING.get()));
@@ -806,41 +842,64 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                 FacingDirection direction = getFacingDirection();
                 double xDir = 0, zDir = 0;
                 switch (direction) {
-                    case NORTH -> { xDir = 0.0; zDir = -1.0; }
-                    case NORTHEAST -> { xDir = 0.707; zDir = -0.707; }
-                    case EAST -> { xDir = 1.0; zDir = 0.0; }
-                    case SOUTHEAST -> { xDir = 0.707; zDir = 0.707; }
-                    case SOUTH -> { xDir = 0.0; zDir = 1.0; }
-                    case SOUTHWEST -> { xDir = -0.707; zDir = 0.707; }
-                    case WEST -> { xDir = -1.0; zDir = 0.0; }
-                    case NORTHWEST -> { xDir = -0.707; zDir = -0.707; }
+                    case NORTH -> {
+                        xDir = 0.0;
+                        zDir = -1.0;
+                    }
+                    case NORTHEAST -> {
+                        xDir = 0.707;
+                        zDir = -0.707;
+                    }
+                    case EAST -> {
+                        xDir = 1.0;
+                        zDir = 0.0;
+                    }
+                    case SOUTHEAST -> {
+                        xDir = 0.707;
+                        zDir = 0.707;
+                    }
+                    case SOUTH -> {
+                        xDir = 0.0;
+                        zDir = 1.0;
+                    }
+                    case SOUTHWEST -> {
+                        xDir = -0.707;
+                        zDir = 0.707;
+                    }
+                    case WEST -> {
+                        xDir = -1.0;
+                        zDir = 0.0;
+                    }
+                    case NORTHWEST -> {
+                        xDir = -0.707;
+                        zDir = -0.707;
+                    }
                 }
                 double perpX = -zDir;
                 double perpZ = xDir;
                 if (this.level() instanceof ServerLevel serverLevel) {
-                    List<LivingEntity> hitEntities = new ArrayList<>();
-                    for (int length = 0; length < 100; length++) {
-                        for (int width = -25; width < 25; width++) {
-                            double widthProgress = width / 50.0; // -0.5 to 0.5
-                            double lengthProgress = length / 100.0;
-                            double x = this.getX() + (xDir * length);
-                            double z = this.getZ() + (zDir * length);
-                            x += perpX * width;
-                            z += perpZ * width;
-                            double y = this.getY() + 1.0 + (widthProgress * -8.0);
-                            if (length % 2 == 0 && width % 2 == 0) {
-                                serverLevel.sendParticles(new DustParticleOptions(new Vector3f(0.0f, 0.0f, 0.0f), 1.5f), x, y, z, 1, 0.0, 0.0, 0.0, 0.0);}
+                    int startOffset = 5;
+                    for (int length = startOffset; length < 300 + startOffset; length++) {
+                        for (int width = -50; width < 50; width++) {
+                            double x = this.getX() + (xDir * length) + (perpX * width);
+                            double z = this.getZ() + (zDir * length) + (perpZ * width);
+                            for (int height = 0; height <= 1; height++) {
+                                double y = this.getY() + height;
+                                serverLevel.sendParticles(ParticleInit.BIG_BLACK_CURTAIN.get(), x, y, z, 4, 0.0, 0.0, 0.0, 0.0);
+                            }
                             if (length % 5 == 0 && width % 5 == 0) {
-                                List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(x - 2, y - 2, z - 2, x + 2, y + 2, z + 2), entity -> entity != this && entity.isAlive() && !hitEntities.contains(entity));
+                                AABB aabb = new AABB(this.getX() + 80, this.getY() + 8, this.getZ() + 80, this.getX() - 80, this.getY() - 8, this.getZ() - 80);
+
+                                List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, aabb);
                                 for (LivingEntity entity : nearbyEntities) {
-                                    hitEntities.add(entity);
-                                    entity.hurt(BeyonderUtil.genericSource(this,entity), 160.0f);
-                                    serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 5, 0.3, 0.3, 0.3, 0.0);
+                                    if (!(entity instanceof InterdimensionalHunterEntity) && BeyonderUtil.isLookingAt(this, entity, 120)) {
+                                        entity.hurt(BeyonderUtil.genericSource(this, entity), 160.0f);
+                                        serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 5, 0.3, 0.3, 0.3, 0.0);
+                                    }
                                 }
                             }
                         }
                     }
-                    this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 3.0f, 0.7f);
                 }
             }
         }
@@ -848,10 +907,10 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
 
     private void executeAxeAttack() {
         FacingDirection direction = getFacingDirection();
-        double slashLength = 70.0;
-        int particleCount = 150;
-        double slashWidth = 8.0;
-        float damage = 120.0f;
+        double slashLength = 120.0;
+        int particleCount = 300;
+        double slashWidth = 20.0;
+        float damage = 110.0f;
 
         switch (direction) {
             case NORTH -> createAxeSlash(0.0, 1.0, -1.0, 0.3, slashLength, particleCount, slashWidth, damage);
@@ -874,9 +933,9 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
             xDir /= magnitude;
             zDir /= magnitude;
         }
-        double startX = this.getX() + xDir * 2.0;
+        double startX = this.getX() + xDir * 5.0;
         double startY = this.getY();
-        double startZ = this.getZ() + zDir * 2.0;
+        double startZ = this.getZ() + zDir * 5.0;
         List<LivingEntity> hitEntities = new ArrayList<>();
         for (int i = 0; i < particleCount; i++) {
             double progress = (double) i / particleCount;
@@ -889,8 +948,8 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                 double perpZ = xDir * widthProgress;
                 double finalX = x + perpX;
                 double finalZ = z + perpZ;
-                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, finalX, y, finalZ, 1, 0.0, 0.0, 0.0, 0.0);
-                serverLevel.sendParticles(ParticleTypes.SQUID_INK, finalX, y, finalZ, 2, 0.1, 0.1, 0.1, 0.0);
+                serverLevel.sendParticles(ParticleInit.BIG_BLACK_CURTAIN.get(), finalX, y, finalZ, 1, 0.0, 0.0, 0.0, 0.0);
+                serverLevel.sendParticles(ParticleInit.BIG_BLACK_CURTAIN.get(), finalX, y, finalZ, 2, 0.1, 0.1, 0.1, 0.0);
             }
 
             if (i % 10 == 0) {
@@ -903,6 +962,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 1.5f, 0.8f);
         for (LivingEntity target : hitEntities) {
             target.hurt(BeyonderUtil.genericSource(this, target), damage);
+            Sealing.sealAbilities(this, target);
             if (this.level() instanceof ServerLevel server) {
                 server.sendParticles(ParticleTypes.SMOKE, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 20, 0.3, 0.5, 0.3, 0.05);
             }
@@ -914,5 +974,85 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
             return false;
         }
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
+    }
+
+    private static class TargetStrongestEntityGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private final InterdimensionalHunterEntity hunter;
+        private static final int SCAN_INTERVAL = 2400; // 2 minutes in ticks (120 seconds * 20 ticks)
+        private int nextScanTick = SCAN_INTERVAL;
+
+        public TargetStrongestEntityGoal(InterdimensionalHunterEntity hunter) {
+            this.hunter = hunter;
+        }
+
+        @Override
+        public boolean canUse() {
+            return hunter.tickCount >= nextScanTick;
+        }
+
+        @Override
+        public void start() {
+            nextScanTick = hunter.tickCount + SCAN_INTERVAL;
+            scanForStrongestEntity();
+        }
+
+        private void scanForStrongestEntity() {
+            AABB searchBox = new AABB(
+                    hunter.getX() - 50, hunter.getY() - 50, hunter.getZ() - 50,
+                    hunter.getX() + 50, hunter.getY() + 50, hunter.getZ() + 50
+            );
+
+            List<LivingEntity> nearbyEntities = hunter.level().getEntitiesOfClass(
+                    LivingEntity.class,
+                    searchBox,
+                    entity -> entity != hunter && entity.isAlive()
+            );
+
+            LivingEntity strongestEntity = null;
+            int lowestSequence = 9;
+
+            for (LivingEntity entity : nearbyEntities) {
+                int sequence = BeyonderUtil.getSequence(entity);
+
+                // Default 10 and -1 to 9
+                if (sequence == 10 || sequence == -1) {
+                    sequence = 9;
+                }
+
+                if (sequence < lowestSequence) {
+                    lowestSequence = sequence;
+                    strongestEntity = entity;
+                }
+            }
+
+            if (strongestEntity != null) {
+                hunter.setTarget(strongestEntity);
+                drawParticleLineToTarget(strongestEntity);
+            }
+        }
+
+        private void drawParticleLineToTarget(LivingEntity target) {
+            if (!(hunter.level() instanceof ServerLevel serverLevel)) {
+                return;
+            }
+
+            Vec3 start = new Vec3(hunter.getX(), hunter.getY() + hunter.getBbHeight() / 2, hunter.getZ());
+            Vec3 end = new Vec3(target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ());
+            Vec3 direction = end.subtract(start);
+            double distance = direction.length();
+            Vec3 step = direction.normalize().scale(0.5);
+
+            int particleCount = (int) (distance / 0.5);
+            Vector3f redColor = new Vector3f(1.0f, 0.0f, 0.0f);
+
+            for (int i = 0; i < particleCount; i++) {
+                Vec3 particlePos = start.add(step.scale(i));
+                serverLevel.sendParticles(
+                        new DustParticleOptions(redColor, 1.0f),
+                        particlePos.x, particlePos.y, particlePos.z,
+                        1, 0.0, 0.0, 0.0, 0.0
+                );
+            }
+        }
     }
 }

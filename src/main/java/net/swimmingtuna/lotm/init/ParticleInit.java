@@ -37,6 +37,8 @@ public class ParticleInit {
             PARTICLE_TYPES.register("gravity_particle", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> BLACK_CURTAIN =
             PARTICLE_TYPES.register("black_curtain", () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> BIG_BLACK_CURTAIN =
+            PARTICLE_TYPES.register("big_black_curtain", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> VOID_BREAK_PARTICLE =
             PARTICLE_TYPES.register("void_break_particle", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> FLASH_PARTICLE =

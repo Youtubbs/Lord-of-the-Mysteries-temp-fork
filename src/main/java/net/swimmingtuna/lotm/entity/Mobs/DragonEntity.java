@@ -114,7 +114,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
 
     public DragonEntity(EntityType<? extends DragonEntity> dragonEntityEntityType, Level level) {
         super(dragonEntityEntityType, level);
-        int random = (int) BeyonderUtil.getPositiveRandomInRange(10);
+        int random = (int) BeyonderUtil.getPositiveRandomInRange(6);
         this.setTextureChoice(random);
     }
 

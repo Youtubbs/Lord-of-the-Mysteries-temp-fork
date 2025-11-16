@@ -11,7 +11,7 @@ import java.util.List;
 
 public class ApprenticeAttributes extends BaseAttributes {
     public static final List<Double> healthList =
-            List.of(45.0, 40.0, 40.0, 35.0, 32.0, 28.0, 28.0, 23.0, 20.0, 20.0);
+            List.of(100.0, 86.0, 72.0, 58.0, 44.0, 28.0, 28.0, 23.0, 20.0, 20.0);
     public static final List<Double> speedList
             = List.of(0.09, 0.08, 0.08, 0.07, 0.07, 0.06, 0.04, 0.00, 0.0, 0.0);
     public static final List<Double> attackList

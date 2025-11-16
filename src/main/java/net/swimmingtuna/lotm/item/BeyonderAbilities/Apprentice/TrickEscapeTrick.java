@@ -8,7 +8,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -89,18 +91,26 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
             boolean teleported = tryTeleportToSafeLocation(attacked, attacked.level(), adjustedRange);
             if (teleported) {
                 attacked.getPersistentData().putInt("escapeTrickCount", attacked.getPersistentData().getInt("escapeTrickCount") - 1);
+                Entity attacker = event.getSource().getEntity();
+                if (attacker instanceof LivingEntity living && attacked instanceof Mob mob && mob.getTarget() == null) {
+                    mob.setTarget(living);
+                }
                 event.setCanceled(true);
                 if (attacked instanceof Player player) {
                     player.displayClientMessage(Component.literal("Remaining Escape Tricks: ").withStyle(BeyonderUtil.getStyle(player)).append(Component.literal("" + player.getPersistentData().getInt("escapeTrickCount")).withStyle(ChatFormatting.WHITE)), true);
                 }
             } else {
-                if (attacked instanceof Player && attacked.level() instanceof ServerLevel serverLevel) {
+                if (attacked.level() instanceof ServerLevel serverLevel) {
                     for (int p = 0; p < 10 * BeyonderUtil.getScale(attacked); p++) {
                         float randomInt = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(attacked));
                         serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, attacked.getX() + randomInt, attacked.getY() + randomInt, attacked.getZ() + randomInt, 0, 0, 0, 0, 0f);
                     }
                     attacked.getPersistentData().putInt("escapeTrickCount", attacked.getPersistentData().getInt("escapeTrickCount") - 1);
                     event.setCanceled(true);
+                    Entity attacker = event.getSource().getEntity();
+                    if (attacker instanceof LivingEntity living && attacked instanceof Mob mob && mob.getTarget() == null) {
+                        mob.setTarget(living);
+                    }
                     float randomInt = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(attacked));
                     serverLevel.sendParticles(ParticleTypes.FLASH, attacked.getX() + randomInt, attacked.getY() + randomInt, attacked.getZ() + randomInt, 0, 0, 0, 0, 0f);
                 }
@@ -173,13 +183,17 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
                     if (BeyonderUtil.getSequence(attacked) > 4) {
                         event.setAmount(event.getAmount() / 2);
                     } else {
+                        Entity attacker = event.getSource().getEntity();
+                        if (attacker instanceof LivingEntity living && attacked instanceof Mob mob && mob.getTarget() == null) {
+                            mob.setTarget(living);
+                        }
                         event.setCanceled(true);
                     }
                     if (attacked instanceof Player player) {
                         player.displayClientMessage(Component.literal("Remaining Escape Tricks: ").withStyle(BeyonderUtil.getStyle(player)).append(Component.literal("" + player.getPersistentData().getInt("escapeTrickCount")).withStyle(ChatFormatting.WHITE)), true);
                     }
                 } else {
-                    if (attacked instanceof Player && attacked.level() instanceof ServerLevel serverLevel) {
+                    if (attacked.level() instanceof ServerLevel serverLevel) {
                         for (int p = 0; p < 10 * BeyonderUtil.getScale(attacked); p++) {
                             float randomInt = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(attacked));
                             serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, attacked.getX() + randomInt, attacked.getY() + randomInt, attacked.getZ() + randomInt, 0, 0, 0, 0, 0f);
@@ -188,6 +202,10 @@ public class TrickEscapeTrick extends LeftClickHandlerSkillP {
                         if (BeyonderUtil.getSequence(attacked) > 4) {
                             event.setAmount(event.getAmount() / 2);
                         }  else {
+                            Entity attacker = event.getSource().getEntity();
+                            if (attacker instanceof LivingEntity living && attacked instanceof Mob mob && mob.getTarget() == null) {
+                                mob.setTarget(living);
+                            }
                             event.setCanceled(true);
                         }
                         float randomInt = BeyonderUtil.getRandomInRange(BeyonderUtil.getScale(attacked));

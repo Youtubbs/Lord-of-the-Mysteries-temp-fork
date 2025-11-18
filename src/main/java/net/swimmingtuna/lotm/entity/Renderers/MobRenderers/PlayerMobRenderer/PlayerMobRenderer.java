@@ -27,12 +27,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> {
+public class PlayerMobRenderer<T extends PlayerMobEntity> extends HumanoidMobRenderer<T, PlayerModel<T>> {
 
-    private final PlayerModel<PlayerMobEntity> steveModel;
-    private final PlayerModel<PlayerMobEntity> alexModel;
-    private final RenderLayer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> steveArmorModel;
-    private final RenderLayer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> alexArmorModel;
+    private final PlayerModel<T> steveModel;
+    private final PlayerModel<T> alexModel;
+    private final RenderLayer<T, PlayerModel<T>> steveArmorModel;
+    private final RenderLayer<T, PlayerModel<T>> alexArmorModel;
 
     private static final Map<UUID, Boolean> skinLoadRequested = new ConcurrentHashMap<>();
     private static final Map<UUID, Boolean> skinLoadFailed = new ConcurrentHashMap<>();
@@ -69,13 +69,13 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
         var arrowLayer = new ArrowLayer<>(context, this);
         this.addLayer(arrowLayer);
         armorLayerIndex = layers.indexOf(arrowLayer);
-        this.addLayer(new PlayerMobDeadmau5EarsLayer(this));
-        this.addLayer(new PlayerMobCapeLayer(this));
+        this.addLayer(new PlayerMobDeadmau5EarsLayer<>(this));
+        this.addLayer(new PlayerMobCapeLayer<>(this));
         this.addLayer(new ColoredOverlayLayer(this));
     }
 
     @Override
-    public void render(PlayerMobEntity entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         checkAndLoadSkin(entity);
         boolean slim = TextureUtils.getPlayerSkinType(entity.getProfile()) == TextureUtils.SkinType.SLIM;
         model = slim ? alexModel: steveModel;
@@ -134,7 +134,7 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
         }
     }
 
-    private void setHandPose(PlayerMobEntity entity, HumanoidModel.ArmPose pose) {
+    private void setHandPose(T entity, HumanoidModel.ArmPose pose) {
         if (entity.getMainArm() == HumanoidArm.RIGHT) {
             model.rightArmPose = pose;
         } else {
@@ -142,7 +142,7 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
         }
     }
 
-    public ColorMode getColorModeFromEntity(PlayerMobEntity entity) {
+    public ColorMode getColorModeFromEntity(T entity) {
         try {
             return ColorMode.valueOf(entity.getColorMode().toUpperCase());
         } catch (Exception e) {
@@ -150,16 +150,16 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
         }
     }
 
-    private static class ColoredOverlayLayer extends RenderLayer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> {
-        private final PlayerMobRenderer renderer;
+    private static class ColoredOverlayLayer<T extends PlayerMobEntity> extends RenderLayer<T, PlayerModel<T>> {
+        private final PlayerMobRenderer<T> renderer;
 
-        public ColoredOverlayLayer(PlayerMobRenderer renderer) {
+        public ColoredOverlayLayer(PlayerMobRenderer<T> renderer) {
             super(renderer);
             this.renderer = renderer;
         }
 
         @Override
-        public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, PlayerMobEntity entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             ColorMode colorMode = renderer.getColorModeFromEntity(entity);
             if (colorMode != ColorMode.NORMAL) {
                 ResourceLocation texture = renderer.getTextureLocation(entity);
@@ -173,12 +173,12 @@ public class PlayerMobRenderer extends HumanoidMobRenderer<PlayerMobEntity, Play
     }
 
     @Override
-    protected void scale(PlayerMobEntity entity, PoseStack matrix, float partialTickTime) {
+    protected void scale(T entity, PoseStack matrix, float partialTickTime) {
         matrix.scale(0.9375F, 0.9375F, 0.9375F);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(PlayerMobEntity entity) {
+    public ResourceLocation getTextureLocation(T entity) {
         return TextureUtils.getPlayerSkin(entity);
     }
 }

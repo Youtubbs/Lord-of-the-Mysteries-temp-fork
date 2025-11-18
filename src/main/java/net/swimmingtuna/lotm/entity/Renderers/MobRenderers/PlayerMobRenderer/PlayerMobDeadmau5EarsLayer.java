@@ -13,14 +13,14 @@ import net.minecraft.util.Mth;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.util.PlayerMobs.TextureUtils;
 
-public class PlayerMobDeadmau5EarsLayer extends RenderLayer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> {
+public class PlayerMobDeadmau5EarsLayer<T extends PlayerMobEntity> extends RenderLayer<T, PlayerModel<T>> {
 
-    public PlayerMobDeadmau5EarsLayer(RenderLayerParent<PlayerMobEntity, PlayerModel<PlayerMobEntity>> entityRendererIn) {
+    public PlayerMobDeadmau5EarsLayer(RenderLayerParent<T, PlayerModel<T>> entityRendererIn) {
         super(entityRendererIn);
     }
 
     @Override
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, PlayerMobEntity entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, T entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
         if ("deadmau5".equals(entity.getName().getString()) && !entity.isInvisible()) {
             VertexConsumer consumer = bufferIn.getBuffer(RenderType.entitySolid(TextureUtils.getPlayerSkin(entity)));
             int i = LivingEntityRenderer.getOverlayCoords(entity, 0.0F);

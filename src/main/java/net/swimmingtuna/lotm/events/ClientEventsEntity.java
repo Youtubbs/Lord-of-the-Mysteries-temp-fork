@@ -78,6 +78,8 @@ public class ClientEventsEntity {
         event.registerEntityRenderer(EntityInit.CIRCLE_ENTITY.get(), CircleEntityRenderer::new);
         event.registerEntityRenderer(EntityInit.ENDSTONE_ENTITY.get(), EndstoneEntityRenderer::new);
         event.registerEntityRenderer(EntityInit.PLAYER_MOB_ENTITY.get(), PlayerMobRenderer::new);
+    event.registerEntityRenderer(EntityInit.DIVINATION_TEST_ENTITY.get(), PlayerMobRenderer::new);
+    event.registerEntityRenderer(EntityInit.ANTIDIVINATION_TEST_ENTITY.get(), PlayerMobRenderer::new);
         event.registerEntityRenderer(EntityInit.NETHERRACK_ENTITY.get(), NetherrackEntityRenderer::new);
         event.registerEntityRenderer(EntityInit.STONE_ENTITY.get(), StoneEntityRenderer::new);
         event.registerEntityRenderer(EntityInit.LIGHTNING_BALL.get(), LightningBallRenderer::new);

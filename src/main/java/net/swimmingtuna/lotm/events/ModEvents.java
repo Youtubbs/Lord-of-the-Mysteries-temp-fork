@@ -79,10 +79,13 @@ import net.swimmingtuna.lotm.item.BeyonderAbilities.Sailor.LightningRedirection;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.DreamWeaving;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.PsychologicalInvisibility;
+import net.swimmingtuna.lotm.item.divination.task.AntiDivinationBubbleManager;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.EyeOfDemonHunting;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.MercuryLiquefication;
-import net.swimmingtuna.lotm.item.BeyonderPotions.BeyonderCharacteristic;
 import net.swimmingtuna.lotm.item.OtherItems.SwordOfTwilight;
+import net.swimmingtuna.lotm.item.BeyonderPotions.BeyonderCharacteristic;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.DimensionalSight;
+import net.swimmingtuna.lotm.item.divination.task.DivinationTaskManager;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.DimensionalSightSealC2S;
 import net.swimmingtuna.lotm.networking.packet.SyncPathwaySequencePacketS2C;
@@ -92,6 +95,7 @@ import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.ClientData.*;
 import net.swimmingtuna.lotm.util.CorruptionAndLuckHandler;
 import net.swimmingtuna.lotm.util.PlayerMobs.PlayerMobSequenceData;
+import net.swimmingtuna.lotm.util.SpiritVisionHelper;
 import net.swimmingtuna.lotm.world.worlddata.BeyonderEntityData;
 import net.swimmingtuna.lotm.world.worlddata.CalamityEnhancementData;
 import net.swimmingtuna.lotm.world.worlddata.Faction.FactionData;
@@ -112,6 +116,9 @@ import static net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.DomainOfProvi
 import static net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.EnableDisableRipple.rippleOfMisfortune;
 import static net.swimmingtuna.lotm.world.worldgen.dimension.DimensionInit.SPIRIT_WORLD_LEVEL_KEY;
 
+/**
+ * Global Forge event handlers.
+ */
 @Mod.EventBusSubscriber(modid = LOTM.MOD_ID)
 public class ModEvents {
     private static final Map<Item, Integer> abilityCooldowns = new HashMap<>();
@@ -128,6 +135,14 @@ public class ModEvents {
         }
     }
 
+    /**
+     * tick the async divination task manager at a consistent cadence on the server.
+     */
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+        }
+    }
 
     @SubscribeEvent
     public static void onLevelLoad(LevelEvent.Load event) {
@@ -159,6 +174,9 @@ public class ModEvents {
                 } else {
                     LOTMNetworkHandler.sendToPlayer(new SyncPathwaySequencePacketS2C(holder.getSequence(), BeyonderClassInit.SEER.get()), serverPlayer);
                 }
+                SpiritVisionHelper.ensureInitialized(serverPlayer);
+                SpiritVisionHelper.refreshSubscription(serverPlayer);
+                AntiDivinationBubbleManager.get().markDirty(serverPlayer.getUUID());
             }
             CompoundTag persistentData = player.getPersistentData();
 
@@ -182,6 +200,10 @@ public class ModEvents {
         Player player = event.getEntity();
         if (!player.level().isClientSide()) {
             Sequence0Data.sequence0DataLogout(event);
+            if (player instanceof ServerPlayer serverPlayer) {
+                SpiritVisionHelper.handleLogout(serverPlayer);
+                AntiDivinationBubbleManager.get().handleLogout(serverPlayer);
+            }
         }
     }
 
@@ -280,7 +302,6 @@ public class ModEvents {
         }
     }
 
-
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void leftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         Player player = event.getEntity();
@@ -338,6 +359,7 @@ public class ModEvents {
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
+            SpiritVisionHelper.tickSpirituality(serverPlayer);
             if (player.tickCount % 20 == 0) {
                 AbilityRegisterCommand.tickEvent(serverPlayer);
                 if (holder.getSequence() != 0 && ClientSequenceData.getCurrentSequence() == 0) {
@@ -354,8 +376,6 @@ public class ModEvents {
         BeyonderUtil.copyAbilityTick(player);
         BeyonderUtil.abilityCooldownsServerTick(event);
         DollUtils.dollPlayerTick(player);
-
-
     }
 
     @SubscribeEvent
@@ -370,7 +390,6 @@ public class ModEvents {
             }
         }
     }
-
 
     @SubscribeEvent
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
@@ -439,7 +458,6 @@ public class ModEvents {
         }
     }
 
-
     @SubscribeEvent
     public static void onEntityTravelDimension(EntityTravelToDimensionEvent event) {
         Entity entity = event.getEntity();
@@ -453,9 +471,6 @@ public class ModEvents {
             }
         }
     }
-
-
-
 
     @SubscribeEvent
     public static void handleLivingTick(LivingEvent.LivingTickEvent event) {
@@ -522,109 +537,12 @@ public class ModEvents {
                 //MatterAccelerationBlocks.matterAccelerationBlocksMobTick(event);
                 BeyonderEntityData.regenerateSpirituality(event);
 
-
                 //regular ticks
                 BeyonderUtil.flyingTick(event);
                 BeyonderUtil.effectTick(event);
                 DimensionalSightSealEntity.dimensionalSightSealTick(livingEntity);
                 BeyonderUtil.ageHandlerTick(event);
 
-
-                //MonsterClass.luckDenial(livingEntity);
-                //MonsterCalamityIncarnation.calamityTickEvent(event);
-                //LightConcealment.lightConcealmentTick(event);
-                //SpectatorClass.demiseTick(event);
-                //AqueousLightDrown.aqueousLightDrownTick(event);
-                //ExtremeColdness.extremeColdnessTick(event);
-                //StormSeal.stormSealTick(event);
-                //SpatialMaze.mazeTick(livingEntity);
-                //AqueousLightDrown.lightTickEvent(livingEntity);
-                //TsunamiSeal.sealTick(event);
-                //FalseProphecy.falseProphecyTick(livingEntity);
-                //AuraOfChaos.auraOfChaos(event);
-                //PsycheStorm.psycheStormTick(event);
-                //AuraOfGlory.auraOfGloryAndTwilightTick(event);
-                //misfortuneLightningStorm(livingEntity);
-                //Gigantification.gigantificationDestroyBlocks(event);
-                //LightOfDawn.lightOfDawnTick(event);
-                //doubleProphecyDamageHelper(event);
-                //DoorLayering.doorLayeringTick(event);
-                //Conceptualization.conceptualizationTick(event);
-                //Starfall.starfallTick(event);
-                //MonsterClass.calamityExplosion(livingEntity);
-                //TwilightManifestation.twilightManifestationTick(event);
-                //MercuryLiquefication.mercuryArmorTick(event);
-                //MercuryLiquefication.mercuryLiqueficationTick(event);
-                //InvisibleHand.invisibleHandTick(event);
-                //Gigantification.gigantificationScale(event);
-                //EnableOrDisableProtection.warriorProtectionTick(event);
-                //GuardianBoxEntity.decrementGuardianTimer(livingEntity);
-                //EyeOfDemonHunting.eyeTick(event);
-                //WintryBlade.wintryBladeTick(event);
-                //DeathKnell.deathKnellNegativeTick(livingEntity);
-                //ProbabilityManipulationInfiniteMisfortune.inifniteMisfortune(event);
-                //probabilityManipulationWorld(livingEntity);
-                //CycleOfFate.cycleOfFateTickEvent(event);
-                //DreamWalking.dreamWalkingTick(event);
-                //MisfortuneManipulation.livingTickMisfortuneManipulation(event);
-                //ConcealedUtils.timerTick(livingEntity);
-                //DawnArmory.dawnArmorTickEvent(event);
-                //FactionData.factionDecrementer(event);
-                //envisionKingdom(livingEntity, level);
-                //SealedUtils.timerTick(livingEntity);
-                //SailorClass.rainEyesTickEvent(event);
-                //GravityManipulation.gravityManipulationTickEvent(event);
-                //PsychologicalInvisibility.psychologicalInvisibilityTick(event);
-                //Symbolization.symbolizationTick(event);
-                //ApprenticeClass.enableWaterWalking(event);
-                //SpatialCageEntity.cageTick(livingEntity);
-                //BlinkState.secretsSorcererBlinkState(event);
-                //Exile.exileTickEvent(event);
-                //DoorMirage.mirageTick(livingEntity);
-                //ApprenticeClass.apprenticeTick(event);
-                //MisfortuneImplosion.misfortuneImplosionLightning(event);
-                //VolcanicEruption.volcanicEruptionTick(event);
-                //LightningRedirection.lightningRedirectionTick(event);
-                //TrickTelekenisis.trickMasterTelekenisisPassive(event);
-                //Prophecy.prophecyTick(event);
-                //SpectatorClass.prophecyTickEvent(event);
-                //dreamIntoReality(livingEntity);
-                //acidicRainTick(livingEntity);
-                //lightningStorm(livingEntity);
-                //tsunami(livingEntity);
-                //ragingBlowsTick(livingEntity);
-                //waterSphereCheck(livingEntity);
-                //windManipulationFlight(livingEntity);
-                //sirenSongs(livingEntity);
-                //starOfLightning(livingEntity);
-                //sirenSongsTick(livingEntity);
-                //DivineHandRightEntity.divineHandCooldownDecrease(livingEntity);
-                //earthquake(livingEntity);
-                //hurricane(livingEntity);
-                //extremeColdness(livingEntity);
-                //calamityIncarnationTsunamiTick(livingEntity);
-                //envisionBarrier(livingEntity);
-                //manipulateMovement(livingEntity);
-                //consciousnessStroll(livingEntity);
-                //calamityIncarnationTornado(livingEntity);
-                //windManipulationGuide(livingEntity);
-                //RagingBlows.ragingCombo(event);
-                //windManipulationSense(livingEntity);
-                //sailorLightningTravel(livingEntity);
-                //monsterDomainIntHandler(livingEntity);
-                //nightmareTick(livingEntity);
-                //MonsterClass.calamityUndeadArmy(livingEntity);
-                //calamityLightningStorm(livingEntity);
-                //warriorDangerSense(livingEntity);
-                //MonsterClass.decrementMonsterAttackEvent(livingEntity);
-                //onChaosWalkerCombat(livingEntity);
-                //monsterDangerSense(event);
-                //GlobeOfTwilight.globeOfTwilightTick(event);
-                //SilverRapier.mercuryTick(event);
-                //FateReincarnation.monsterReincarnationChecker(event);
-                //TwilightAccelerate.twilightAccelerateTick(event);
-                //TwilightFreeze.twilightFreezeTick(event);
-                //TwilightLight.twilightLightTick(event);
             }
         }
     }
@@ -656,7 +574,6 @@ public class ModEvents {
     public static void blockBreakEvent(BlockEvent.BreakEvent event) {
         SpiritWorldContaminationData.onBlockBreak(event);
     }
-
 
     @SubscribeEvent
     public static void attackEvent(LivingAttackEvent event) {
@@ -986,7 +903,6 @@ public class ModEvents {
                     }
                 }
 
-
                 //STORM SEAL
                 if (entity.getPersistentData().getInt("inStormSeal") >= 1) {
                     event.setCanceled(true);
@@ -1006,7 +922,6 @@ public class ModEvents {
             event.getEntity().getPersistentData().put(AbilityRegisterCommand.REGISTERED_ABILITIES_KEY, originalAbilities.copy());
         }
     }
-
 
     @SubscribeEvent
     public static void deathEvent(LivingDeathEvent event) {
@@ -1070,7 +985,6 @@ public class ModEvents {
             }
             CycleOfFate.cycleOfFateDeath(event);
 
-
             AqueousLightDrown.lightDeathEvent(event);
             CorruptionAndLuckHandler.onPlayerDeath(event);
 
@@ -1111,7 +1025,6 @@ public class ModEvents {
             }
         }
     }
-
 
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
@@ -1249,7 +1162,6 @@ public class ModEvents {
         }
     }
 
-
     @SubscribeEvent
     public static void onEntityChangeTarget(LivingChangeTargetEvent event) {
         LivingEntity originalEntity = event.getEntity();
@@ -1257,5 +1169,4 @@ public class ModEvents {
 
         }
     }
-
 }

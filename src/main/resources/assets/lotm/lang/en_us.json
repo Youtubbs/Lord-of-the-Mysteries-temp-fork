@@ -34,6 +34,13 @@
   "item.lotm.deathknell": "Death Knell",
   "item.lotm.wormofstar": "Worm of Star",
   "key.lotm.destruction_switch": "Switch Destruction",
+  "key.lotm.spirit_vision_toggle": "Toggle Spirit Vision",
+  "message.lotm.spirit_vision.enabled": "Spirit Vision enabled.",
+  "message.lotm.spirit_vision.disabled": "Spirit Vision disabled.",
+  "message.lotm.spirit_vision.cooldown": "Your head is clouded; steady yourself (%s s).",
+  "message.lotm.spirit_vision.cooldown_over": "The fog recedes from your mind. Spirit Vision can be used again.",
+  "message.lotm.spirit_vision.strain_warning": "A dull pounding gathers behind your eyes...",
+  "message.lotm.spirit_vision.overwhelmed": "White static floods your thoughts; the sight fades.",
 
   "item.lotm.concealed_bundle": "Concealed Bundle",
   "item.lotm.symphonyofhatred": "Syphony of Hatred",
@@ -432,6 +439,7 @@
   "key.lotm.ability_key_1": "Ability Key O",
   "key.lotm.ability_key_0": "Ability Key X",
   "key.lotm.ability_key_clear": "Clear Ability Inputs",
+  "key.lotm.suggestions_gui": "Suggestions GUI",
 
   "effects.lotm.advancement9": "Advancement 9",
   "effects.lotm.advancement8": "Advancement 8",
@@ -476,6 +484,8 @@
   "creativetab.potion_recipes_tab": "Beyonder Recipes",
 
   "death.attack.lotm.mental_damage": "%1&s suffered from a mental attack",
+  "death.attack.lotm.divination_backlash": "%1$s suffered from divination backlash.",
+  "death.attack.lotm.divination_backlash.player": "%1$s suffered from divination backlash.",
 
   "enchantment.lotm.lightning_strike": "Lightning Strike",
   "enchantment.lotm.flame": "Flame Aspect",

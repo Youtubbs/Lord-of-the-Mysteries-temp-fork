@@ -11,11 +11,13 @@ public class KeyBinding {
     public static final String SPIRIT_TRAVERSAL_KEY = "key.lotm.spirit_traversal_key";
     public static final String ABILITY_KEY_1 = "key.lotm.ability_key_1";
     public static final String ABILITY_KEY_0 = "key.lotm.ability_key_0";
-    public static final String ABILITY_KEY_2 = "key.lotm.ability_key_clear";
-    public static final String DESTRUCTION_SWITCH = "key.lotm.destruction_switch";
+        public static final String ABILITY_KEY_2 = "key.lotm.ability_key_clear";
+        public static final String DESTRUCTION_SWITCH = "key.lotm.destruction_switch";
+        public static final String SUGGESTIONS_GUI = "key.lotm.suggestions_gui";
+        public static final String SPIRIT_VISION_TOGGLE = "key.lotm.spirit_vision_toggle";
 
-    public static final KeyMapping SPIRIT_VISION = new KeyMapping(ABILITY_KEY, KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, KEY_CATEGORY_LOTM);
+        public static final KeyMapping SPIRIT_VISION_KEY = new KeyMapping(SPIRIT_VISION_TOGGLE, KeyConflictContext.IN_GAME,
+                        InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, KEY_CATEGORY_LOTM);
     public static final KeyMapping SPIRIT_WORLD_TRAVERSAL = new KeyMapping(SPIRIT_TRAVERSAL_KEY, KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, KEY_CATEGORY_LOTM);
 
@@ -27,5 +29,7 @@ public class KeyBinding {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, KEY_CATEGORY_LOTM);
     public static final KeyMapping DESTRUCTION_SWITCH_KEY = new KeyMapping(DESTRUCTION_SWITCH, KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, KEY_CATEGORY_LOTM);
+    public static final KeyMapping SUGGESTIONS_GUI_KEY = new KeyMapping(SUGGESTIONS_GUI, KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, KEY_CATEGORY_LOTM);
 }
 

@@ -666,6 +666,10 @@ public class ItemInit {
             () -> new ForgeSpawnEggItem(EntityInit.DRAGON, 0xB22222, 0xFF8C00, new Item.Properties()));
     public static final RegistryObject<Item> DEEP_SEA_MARLIN_SPAWN_EGG = ITEMS.register("deep_sea_marlin_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityInit.DEEP_SEA_MARLIN, 0x00008B, 0xADD8E6, new Item.Properties()));
+    public static final RegistryObject<Item> DIVINATION_TEST_SPAWN_EGG = ITEMS.register("divination_test_spawn_egg",
+            () -> new ForgeSpawnEggItem(EntityInit.DIVINATION_TEST_ENTITY, 0x5AD5FF, 0x1B1B1B, new Item.Properties()));
+    public static final RegistryObject<Item> ANTIDIVINATION_TEST_SPAWN_EGG = ITEMS.register("antidivination_test_spawn_egg",
+            () -> new ForgeSpawnEggItem(EntityInit.ANTIDIVINATION_TEST_ENTITY, 0xE63946, 0x1B1B1B, new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

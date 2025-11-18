@@ -22,6 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.DestructionSwitchC2S;
+import net.swimmingtuna.lotm.networking.packet.SpiritVisionC2S;
 import net.swimmingtuna.lotm.util.ClientData.*;
 import net.swimmingtuna.lotm.util.KeyBinding;
 import net.swimmingtuna.lotm.util.effect.ModEffects;
@@ -76,15 +77,12 @@ public class KeyClientEvents {
 
         @SubscribeEvent
         public static void onKeyInput(InputEvent.Key event) {
-           //if (KeyBinding.SPIRIT_VISION.consumeClick()) {
-           //    LOTMNetworkHandler.sendToServer(new SpiritVisionC2S());
-           //}
-           //if (KeyBinding.SPIRIT_WORLD_TRAVERSAL.consumeClick()) {
-           //    System.out.println("Worked");
-           //    LOTMNetworkHandler.sendToServer(new SpiritWorldTraversalC2S());
-           //}
             Player player = Minecraft.getInstance().player;
             if (player == null) return;
+
+            if (KeyBinding.SPIRIT_VISION_KEY.consumeClick()) {
+                LOTMNetworkHandler.sendToServer(new SpiritVisionC2S());
+            }
 
 
             // Check for left click
@@ -134,6 +132,11 @@ public class KeyClientEvents {
             if(KeyBinding.DESTRUCTION_SWITCH_KEY.consumeClick()){
                 LOTMNetworkHandler.sendToServer(new DestructionSwitchC2S());
             }
+            if (KeyBinding.SUGGESTIONS_GUI_KEY.consumeClick()) {
+                // Ask server for suggestions and open GUI
+                LOTMNetworkHandler.sendToServer(new net.swimmingtuna.lotm.networking.packet.SuggestionRequestC2S("", "all"));
+                Minecraft.getInstance().setScreen(new net.swimmingtuna.lotm.client.suggest.SuggestionScreen());
+            }
         }
 
         @OnlyIn(Dist.CLIENT)
@@ -171,12 +174,13 @@ public class KeyClientEvents {
     public static class ClientModBusEvents {
         @SubscribeEvent
         public static void onKeyRegister(RegisterKeyMappingsEvent event) {
-            //event.register(KeyBinding.SPIRIT_VISION);
+            event.register(KeyBinding.SPIRIT_VISION_KEY);
             //event.register(KeyBinding.SPIRIT_WORLD_TRAVERSAL);
             event.register(KeyBinding.ABILITY_KEY_O);
             event.register(KeyBinding.ABILITY_KEY_X);
             event.register(KeyBinding.ABILITY_KEY_CLEAR);
             event.register(KeyBinding.DESTRUCTION_SWITCH_KEY);
+            event.register(KeyBinding.SUGGESTIONS_GUI_KEY);
         }
     }
 

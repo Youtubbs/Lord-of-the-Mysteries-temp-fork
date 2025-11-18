@@ -29,5 +29,6 @@ public class CommandInit {
         AllyCommand.register(event.getDispatcher());
         FactionCommand.register(event.getBuildContext(), event.getDispatcher());
         LOTMobCommand.register(event.getDispatcher(), event.getBuildContext());
+        DivinateCommand.register(event.getDispatcher());
     }
 }

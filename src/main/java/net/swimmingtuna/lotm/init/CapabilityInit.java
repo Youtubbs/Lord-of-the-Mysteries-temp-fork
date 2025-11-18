@@ -22,6 +22,9 @@ import net.swimmingtuna.lotm.capabilities.doll_data.IDollDataCapability;
 import net.swimmingtuna.lotm.capabilities.is_concealed_data.IIsConcealedCapability;
 import net.swimmingtuna.lotm.capabilities.is_concealed_data.IsConcealedCapability;
 import net.swimmingtuna.lotm.capabilities.is_concealed_data.IsConcealedProvider;
+import net.swimmingtuna.lotm.capabilities.passive_inventory.IPassiveInventoryCapability;
+import net.swimmingtuna.lotm.capabilities.passive_inventory.PassiveInventoryCapability;
+import net.swimmingtuna.lotm.capabilities.passive_inventory.PassiveInventoryProvider;
 import net.swimmingtuna.lotm.capabilities.potion_recipes_data.IPotionRecipesCapability;
 import net.swimmingtuna.lotm.capabilities.potion_recipes_data.PotionRecipesCapability;
 import net.swimmingtuna.lotm.capabilities.potion_recipes_data.PotionRecipesProvider;
@@ -54,6 +57,7 @@ public class CapabilityInit {
         event.register(ISealedDataCapability.class);
         event.register(IPotionRecipesCapability.class);
         event.register(IEventsCapabilityData.class);
+        event.register(IPassiveInventoryCapability.class);
     }
 
     @SubscribeEvent
@@ -118,6 +122,12 @@ public class CapabilityInit {
                         new PotionRecipesProvider()
                 );
             }
+            if (!player.getCapability(PassiveInventoryProvider.PASSIVE_INVENTORY).isPresent()) {
+                event.addCapability(
+                        new ResourceLocation(MOD_ID, "passive_inventory"),
+                        new PassiveInventoryProvider()
+                );
+            }
         }
     }
 
@@ -169,6 +179,11 @@ public class CapabilityInit {
         original.getCapability(PotionRecipesProvider.POTION_RECIPES).ifPresent(oldData -> {
             clone.getCapability(PotionRecipesProvider.POTION_RECIPES).ifPresent(newData -> {
                 ((PotionRecipesCapability) newData).copyFrom((PotionRecipesCapability) oldData);
+            });
+        });
+        original.getCapability(PassiveInventoryProvider.PASSIVE_INVENTORY).ifPresent(oldData -> {
+            clone.getCapability(PassiveInventoryProvider.PASSIVE_INVENTORY).ifPresent(newData -> {
+                ((PassiveInventoryCapability) newData).copyFrom((PassiveInventoryCapability) oldData);
             });
         });
     }

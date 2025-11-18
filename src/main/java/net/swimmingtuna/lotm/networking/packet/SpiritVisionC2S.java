@@ -3,6 +3,7 @@ package net.swimmingtuna.lotm.networking.packet;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
+import net.swimmingtuna.lotm.util.SpiritVisionHelper;
 
 import java.util.function.Supplier;
 
@@ -15,20 +16,16 @@ public class SpiritVisionC2S {
 
     }
 
-    public void toByte(FriendlyByteBuf buf) {
-
-    }
+    public void toByte(FriendlyByteBuf buf) {}
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         ServerPlayer pPlayer = context.getSender();
-        context.enqueueWork(() -> {
-            if (pPlayer.getPersistentData().getBoolean("spiritVision")) {
-                pPlayer.getPersistentData().putBoolean("spiritVision", false);
-            } else if (!pPlayer.getPersistentData().getBoolean("spiritVision")) {
-                pPlayer.getPersistentData().putBoolean("spiritVision", true);
-            }
-        });
+        if (pPlayer != null) {
+            context.enqueueWork(() -> SpiritVisionHelper.toggle(pPlayer));
+        }
+        context.setPacketHandled(true);
         return true;
     }
 }
+

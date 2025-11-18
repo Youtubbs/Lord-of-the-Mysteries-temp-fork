@@ -180,6 +180,18 @@ public class EntityInit {
                     .clientTrackingRange(300)
                     .build(new ResourceLocation(LOTM.MOD_ID, "player_mob").toString())
     );
+    public static final RegistryObject<EntityType<DivinationTestEntity>> DIVINATION_TEST_ENTITY = ENTITIES.register("divination_test", () ->
+            EntityType.Builder.<DivinationTestEntity>of(DivinationTestEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(128)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "divination_test").toString())
+    );
+    public static final RegistryObject<EntityType<AntiDivinationTestEntity>> ANTIDIVINATION_TEST_ENTITY = ENTITIES.register("antidivination_test", () ->
+            EntityType.Builder.<AntiDivinationTestEntity>of(AntiDivinationTestEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(128)
+                    .build(new ResourceLocation(LOTM.MOD_ID, "antidivination_test").toString())
+    );
     public static final RegistryObject<EntityType<GemDevouringWormEntity>> GEM_DEVOURING_WORM = ENTITIES.register("gem_devouring_worm", () ->
             EntityType.Builder.<GemDevouringWormEntity>of(GemDevouringWormEntity::new, MobCategory.CREATURE)
                     .sized(0.2F, 0.2F)
@@ -225,6 +237,8 @@ public class EntityInit {
 
     public static void registerEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(PLAYER_MOB_ENTITY.get(), PlayerMobEntity.registerAttributes().build());
+                event.put(DIVINATION_TEST_ENTITY.get(), PlayerMobEntity.registerAttributes().build());
+                event.put(ANTIDIVINATION_TEST_ENTITY.get(), PlayerMobEntity.registerAttributes().build());
     }
 
 

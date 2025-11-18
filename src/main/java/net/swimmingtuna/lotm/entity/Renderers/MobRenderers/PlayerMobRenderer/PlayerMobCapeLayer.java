@@ -19,12 +19,12 @@ import net.swimmingtuna.lotm.util.PlayerMobs.TextureUtils;
 
 import java.util.Optional;
 
-public class PlayerMobCapeLayer extends RenderLayer<PlayerMobEntity, PlayerModel<PlayerMobEntity>> {
-    public PlayerMobCapeLayer(RenderLayerParent<PlayerMobEntity, PlayerModel<PlayerMobEntity>> playerModelIn) {
+public class PlayerMobCapeLayer<T extends PlayerMobEntity> extends RenderLayer<T, PlayerModel<T>> {
+    public PlayerMobCapeLayer(RenderLayerParent<T, PlayerModel<T>> playerModelIn) {
         super(playerModelIn);
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, PlayerMobEntity entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, T entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
         Optional<ResourceLocation> location = TextureUtils.getPlayerCape(entity);
         if (!entity.isInvisible() && location.isPresent()) {
             ItemStack itemstack = entity.getItemBySlot(EquipmentSlot.CHEST);

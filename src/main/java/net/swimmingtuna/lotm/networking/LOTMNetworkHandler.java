@@ -20,6 +20,9 @@ import net.swimmingtuna.lotm.util.CapabilitySyncer.network.SimpleEntityCapabilit
 import java.util.List;
 import java.util.function.BiConsumer;
 
+/**
+ * Central SimpleChannel registration.
+ */
 public class LOTMNetworkHandler {
     private static final String PROTOCOL_VERSION = "1.0";
     public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
@@ -72,6 +75,51 @@ public class LOTMNetworkHandler {
                 .consumerMainThread(CleanupDimensionalSightPacketS2C::handle)
                 .add();
 
+        // ===== Divination async search ==================
+        INSTANCE.messageBuilder(DivinationPathUpdateS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(DivinationPathUpdateS2C::decode)
+                .encoder(DivinationPathUpdateS2C::encode)
+                .consumerMainThread(DivinationPathUpdateS2C::handle)
+                .add();
+        INSTANCE.messageBuilder(DivinationRibbonCleanupS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(DivinationRibbonCleanupS2C::decode)
+                .encoder(DivinationRibbonCleanupS2C::encode)
+                .consumerMainThread(DivinationRibbonCleanupS2C::handle)
+                .add();
+        INSTANCE.messageBuilder(DivinationResultS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(DivinationResultS2C::decode)
+                .encoder(DivinationResultS2C::encode)
+                .consumerMainThread(DivinationResultS2C::handle)
+                .add();
+        INSTANCE.messageBuilder(AntiDivinationBubbleUpdateS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(AntiDivinationBubbleUpdateS2C::decode)
+                .encoder(AntiDivinationBubbleUpdateS2C::encode)
+                .consumerMainThread(AntiDivinationBubbleUpdateS2C::handle)
+                .add();
+        // Suggestion request/response (authoritative server suggestions)
+        INSTANCE.messageBuilder(SuggestionRequestC2S.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(SuggestionRequestC2S::decode)
+                .encoder(SuggestionRequestC2S::encode)
+                .consumerMainThread(SuggestionRequestC2S::handle)
+                .add();
+        INSTANCE.messageBuilder(SuggestionResponseS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(SuggestionResponseS2C::decode)
+                .encoder(SuggestionResponseS2C::encode)
+                .consumerMainThread(SuggestionResponseS2C::handle)
+                .add();
+
+        // Immediate locate RPCs
+        INSTANCE.messageBuilder(LocateRequestC2S.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(LocateRequestC2S::decode)
+                .encoder(LocateRequestC2S::encode)
+                .consumerMainThread(LocateRequestC2S::handle)
+                .add();
+        INSTANCE.messageBuilder(LocateResultS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(LocateResultS2C::decode)
+                .encoder(LocateResultS2C::encode)
+                .consumerMainThread(LocateResultS2C::handle)
+                .add();
+        // ================================================
 
         INSTANCE.messageBuilder(AbilityUsePacketC2S.class, id(), NetworkDirection.PLAY_TO_SERVER)
                 .decoder(AbilityUsePacketC2S::new)
@@ -103,7 +151,6 @@ public class LOTMNetworkHandler {
                 .encoder(DeathKnellLeftClickC2S::toByte)
                 .consumerMainThread(DeathKnellLeftClickC2S::handle)
                 .add();
-
 
         INSTANCE.messageBuilder(ForceLookPacketS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(ForceLookPacketS2C::decode)
@@ -255,6 +302,11 @@ public class LOTMNetworkHandler {
                 .encoder(SyncLeftClickCooldownS2C::encode)
                 .consumerMainThread(SyncLeftClickCooldownS2C::handle)
                 .add();
+        INSTANCE.messageBuilder(SpiritVisionStateS2C.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(SpiritVisionStateS2C::decode)
+                .encoder(SpiritVisionStateS2C::encode)
+                .consumerMainThread(SpiritVisionStateS2C::handle)
+                .add();
         INSTANCE.messageBuilder(SpiritWorldSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(SpiritWorldSyncPacket::new)
                 .encoder(SpiritWorldSyncPacket::toBytes)
@@ -372,7 +424,7 @@ public class LOTMNetworkHandler {
                 .add();
     }
 
-
+    /** Convenience wrapper */
     public static <MSG> void sendToServer(MSG message) {
         INSTANCE.sendToServer(message);
     }
@@ -405,4 +457,3 @@ public class LOTMNetworkHandler {
         }
     }
 }
-

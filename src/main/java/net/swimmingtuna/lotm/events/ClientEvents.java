@@ -14,6 +14,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -21,6 +22,8 @@ import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.attributes.ModAttributes;
 import net.swimmingtuna.lotm.attributes.NightVisionLightHandler;
 import net.swimmingtuna.lotm.client.*;
+import net.swimmingtuna.lotm.client.render.AntiDivinationBubbleRenderer;
+import net.swimmingtuna.lotm.client.render.DivinationPathWorldRenderer;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.DimensionalSight;
 import net.swimmingtuna.lotm.item.SealedArtifacts.DeathKnell;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
@@ -109,23 +112,24 @@ public class ClientEvents {
     public static void onRenderWorld(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
+
+        DivinationPathWorldRenderer.debugEventHook(event);
         if (mc.player.getAttribute(ModAttributes.NIGHT_VISION.get()) != null) {
             float boost = (float) mc.player.getAttributeValue(ModAttributes.NIGHT_VISION.get());
-            if (boost == 1.0) return;
-            //NightVisionLightHandler.getLigthLevelInFov(mc.level, mc.player);
-            if (mc.level.getRawBrightness(mc.player.blockPosition(), 0) > 6 && NightVisionLightHandler.checkDay(mc.level)) {
-                return;
+            if (boost != 1.0f) {
+                boolean tooBrightDaytime = mc.level.getRawBrightness(mc.player.blockPosition(), 0) > 6 && NightVisionLightHandler.checkDay(mc.level);
+                boolean hasArtificialLight = mc.level.getBrightness(LightLayer.BLOCK, mc.player.blockPosition()) != 0;
+                if (!tooBrightDaytime && !hasArtificialLight) {
+                    RenderSystem.enableBlend();
+                    RenderSystem.defaultBlendFunc();
+                    RenderSystem.setShaderColor(boost, boost, boost, 1.0F);
+                    RenderSystem.disableBlend();
+                }
             }
-            if (mc.level.getBrightness(LightLayer.BLOCK, mc.player.blockPosition()) != 0) {
-                return;
-            }
-            //float lightFactor = 1.0F -  / 15.0F;
-            //float boost = 1.0F + (rawBoost - 1.0F) * lightFactor;
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShaderColor(boost, boost, boost, 1.0F);
-            RenderSystem.disableBlend();
         }
+
+    DivinationPathWorldRenderer.render(event);
+    AntiDivinationBubbleRenderer.render(event);
     }
 
 
@@ -144,6 +148,8 @@ public class ClientEvents {
         event.registerAboveAll("ability_overlay", AbilityOverlay.INSTANCE);
         event.registerAbove(VanillaGuiOverlay.AIR_LEVEL.id(), "monster_perception_overlay", LuckPerceptionOverlay.INSTANCE);
         event.registerAbove(VanillaGuiOverlay.AIR_LEVEL.id(), "monster_prophecy_overlay", LuckProphesizingOverlay.INSTANCE);
+    // Divination ribbon overlay
+    event.registerAboveAll("divination_ribbon_overlay", DivinationRibbonOverlay.INSTANCE);
     }
 
     @SubscribeEvent
@@ -190,6 +196,17 @@ public class ClientEvents {
             event.setCanceled(true);
             event.getRenderer().shadowRadius = 0.0f;
         }
+    }
+
+    @SubscribeEvent
+    @OnlyIn(Dist.CLIENT)
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        DivinationRibbonClient.tick();
+        DivinationResultClient.tick();
+        AntiDivinationBubbleClient.tick();
     }
 
 }

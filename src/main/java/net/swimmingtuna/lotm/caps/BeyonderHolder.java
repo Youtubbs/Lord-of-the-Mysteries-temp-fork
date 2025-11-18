@@ -52,6 +52,9 @@ public class BeyonderHolder extends PlayerCapability {
     private double maxSpirituality = 100;
     private double spiritualityRegen = 1;
     private boolean destruction = false;
+    private double antiDivBubbleOverride = -1.0;
+    private boolean antiDivBubbleEnabled = true;
+    private boolean antiDivBubbleHidden = false;
 
     protected BeyonderHolder(Player entity) {
         super(entity);
@@ -81,7 +84,10 @@ public class BeyonderHolder extends PlayerCapability {
         this.maxSpirituality = 100;
         this.spiritualityRegen = 1;
         this.divination = 0;
-        this.antiDivination = 0;
+    this.antiDivination = 0;
+    this.antiDivBubbleOverride = -1.0;
+    this.antiDivBubbleEnabled = true;
+    this.antiDivBubbleHidden = false;
         @Nullable AttributeInstance healthAttribute = this.player.getAttribute(Attributes.MAX_HEALTH);
         if (healthAttribute != null) {
             if (healthAttribute.getModifier(HEALTH_MODIFIER_UUID) != null) {
@@ -214,6 +220,42 @@ public class BeyonderHolder extends PlayerCapability {
         return this.antiDivination;
     }
 
+    public boolean hasAntiDivBubbleOverride() {
+        return antiDivBubbleOverride > 0.0;
+    }
+
+    public double getAntiDivBubbleOverride() {
+        return antiDivBubbleOverride;
+    }
+
+    public void setAntiDivBubbleOverride(double overrideRadius) {
+        this.antiDivBubbleOverride = overrideRadius;
+        updateTracking();
+    }
+
+    public void clearAntiDivBubbleOverride() {
+        this.antiDivBubbleOverride = -1.0;
+        updateTracking();
+    }
+
+    public boolean isAntiDivBubbleEnabled() {
+        return antiDivBubbleEnabled;
+    }
+
+    public void setAntiDivBubbleEnabled(boolean enabled) {
+        this.antiDivBubbleEnabled = enabled;
+        updateTracking();
+    }
+
+    public boolean isAntiDivBubbleHidden() {
+        return antiDivBubbleHidden;
+    }
+
+    public void setAntiDivBubbleHidden(boolean hidden) {
+        this.antiDivBubbleHidden = hidden;
+        updateTracking();
+    }
+
     public double getSpiritualityRegen() {
         return this.spiritualityRegen;
     }
@@ -315,6 +357,9 @@ public class BeyonderHolder extends PlayerCapability {
         tag.putInt("mentalStrength", this.mentalStrength);
         tag.putInt("divination", this.divination);
         tag.putInt("antiDivination", this.antiDivination);
+        tag.putDouble("antiDivBubbleOverride", this.antiDivBubbleOverride);
+        tag.putBoolean("antiDivBubbleEnabled", this.antiDivBubbleEnabled);
+        tag.putBoolean("antiDivBubbleHidden", this.antiDivBubbleHidden);
         tag.putString("currentClass", this.currentClass == null ? "" : BeyonderClassInit.getRegistry().getKey(this.currentClass).toString());
         tag.putDouble("spirituality", this.spirituality);
         tag.putDouble("maxSpirituality", this.maxSpirituality);
@@ -328,6 +373,15 @@ public class BeyonderHolder extends PlayerCapability {
         this.mentalStrength = nbt.getInt("mentalStrength");
         this.divination = nbt.getInt("divination");
         this.antiDivination = nbt.getInt("antiDivination");
+        if (nbt.contains("antiDivBubbleOverride")) {
+            this.antiDivBubbleOverride = nbt.getDouble("antiDivBubbleOverride");
+        }
+        if (nbt.contains("antiDivBubbleEnabled")) {
+            this.antiDivBubbleEnabled = nbt.getBoolean("antiDivBubbleEnabled");
+        }
+        if (nbt.contains("antiDivBubbleHidden")) {
+            this.antiDivBubbleHidden = nbt.getBoolean("antiDivBubbleHidden");
+        }
         String className = nbt.getString("currentClass");
         if (!className.isEmpty()) {
             this.currentClass = BeyonderClassInit.getRegistry().getValue(new ResourceLocation(className));

@@ -35,6 +35,7 @@ import net.swimmingtuna.lotm.caps.BeyonderHolder;
 import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
+import net.swimmingtuna.lotm.entity.testing.TestingPlayerRegistry;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
@@ -56,10 +57,13 @@ import net.swimmingtuna.lotm.world.worlddata.Faction.FactionData;
 import net.swimmingtuna.lotm.world.worlddata.PlayerMobTracker;
 import net.swimmingtuna.lotm.world.worlddata.SpiritWorldContaminationData;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Locale;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.stream.Collectors;
 
@@ -77,7 +81,7 @@ public class ServerEvents {
 
     @SubscribeEvent
     public static void onChatMessage(ServerChatEvent event) {
-        Level level = event.getPlayer().serverLevel();
+    ServerLevel level = event.getPlayer().serverLevel();
         ServerPlayer player = event.getPlayer();
         Style style = BeyonderUtil.getStyle(player);
         Astrolabe.astrolabeChatMessage(event);
@@ -111,9 +115,11 @@ public class ServerEvents {
             }
         }
         if (!player.level().isClientSide()) {
-            String message = event.getMessage().getString().toLowerCase();
-            for (Player otherPlayer : level.players()) {
-                if (message.contains(otherPlayer.getName().getString().toLowerCase()) && !event.isCanceled()) {
+            String message = event.getMessage().getString().toLowerCase(Locale.ROOT);
+            for (ServerPlayer otherPlayer : collectMentionTargets(level)) {
+                if (!messageMentions(otherPlayer, message) || event.isCanceled()) {
+                    continue;
+                }
                     BeyonderHolder otherHolder = BeyonderHolderAttacher.getHolderUnwrap(otherPlayer);
                     if (otherHolder.currentClassMatches(BeyonderClassInit.SPECTATOR) && otherHolder.getSequence() <= 1 && !otherPlayer.level().isClientSide()) {
                         otherPlayer.sendSystemMessage(Component.literal(player.getName().getString() + " mentioned you in chat. Their coordinates are: " + (int) player.getX() + " ," + (int) player.getY() + " ," + (int) player.getZ()).withStyle(style));
@@ -200,7 +206,6 @@ public class ServerEvents {
                             }
                         }
                     }
-                }
             }
             if (player.getPersistentData().getInt("tyrantMentionedInChat") >= 1 && message.toLowerCase().contains("yes")) {
                 if (BeyonderUtil.getSpirituality(player) >= 800) {
@@ -769,5 +774,29 @@ public class ServerEvents {
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {
         SpiritWorldContaminationData.onChunkLoad(event);
+    }
+
+    private static List<ServerPlayer> collectMentionTargets(ServerLevel level) {
+        List<ServerPlayer> targets = new ArrayList<>(level.players());
+        var proxies = TestingPlayerRegistry.players(level);
+        if (proxies != null && !proxies.isEmpty()) {
+            targets.addAll(proxies);
+        }
+        return targets;
+    }
+
+    private static boolean messageMentions(ServerPlayer candidate, String normalizedMessage) {
+        String baseName = candidate.getName().getString();
+        if (!baseName.isEmpty() && normalizedMessage.contains(baseName.toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        Component custom = candidate.getCustomName();
+        if (custom != null) {
+            String alias = custom.getString().trim().toLowerCase(Locale.ROOT);
+            if (!alias.isEmpty() && normalizedMessage.contains(alias)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

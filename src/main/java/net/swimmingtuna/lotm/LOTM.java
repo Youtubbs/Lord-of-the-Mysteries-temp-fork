@@ -43,6 +43,7 @@ import net.swimmingtuna.lotm.entity.Renderers.MobRenderers.*;
 import net.swimmingtuna.lotm.events.ClientEvents;
 import net.swimmingtuna.lotm.init.*;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
+import net.swimmingtuna.lotm.item.passive.PassiveItemBootstrap;
 import net.swimmingtuna.lotm.screen.ConcealedBundleScreen;
 import net.swimmingtuna.lotm.util.CustomEntityDataSerializers;
 import net.swimmingtuna.lotm.util.PlayerMobs.NameManager;
@@ -139,6 +140,7 @@ public class LOTM {
                         }
                     }
                 }
+                PassiveItemBootstrap.bootstrap();
             });
         }
         LOTMNetworkHandler.register();

@@ -73,6 +73,7 @@ import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.*;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
+import net.swimmingtuna.lotm.capabilities.passive_inventory.PassiveInventoryUtil;
 import net.swimmingtuna.lotm.capabilities.scribed_abilities.ScribedUtils;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedUtils;
 import net.swimmingtuna.lotm.caps.BeyonderHolder;
@@ -96,6 +97,7 @@ import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Spectator.DreamIntoReality;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Warrior.DawnArmory;
 import net.swimmingtuna.lotm.item.SealedArtifacts.DeathKnell;
+import net.swimmingtuna.lotm.item.passive.PassiveStat;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.*;
 import net.swimmingtuna.lotm.util.AllyInformation.PlayerAllyData;
@@ -2482,7 +2484,7 @@ public class BeyonderUtil {
     }
 
     public static float getMentalStrength(LivingEntity livingEntity) {
-        int mentalStrength = 10;
+        double mentalStrength = 10;
         float mobReducer = 1;
         if (livingEntity instanceof Mob) {
             mobReducer = 0.75f;
@@ -2496,26 +2498,31 @@ public class BeyonderUtil {
                 }
             }
         }
-        if (Float.isNaN(mentalStrength) || Float.isInfinite(mentalStrength) || mentalStrength < 0) {
+        double total = (mentalStrength + getPassiveStatBonus(livingEntity, PassiveStat.MENTAL_STRENGTH)) * mobReducer;
+        if (Double.isNaN(total) || Double.isInfinite(total)) {
             return 10.0f;
         }
 
-        return Math.max(1, mentalStrength * mobReducer);
+        return (float) Math.max(1.0d, total);
     }
 
     public static float getDivination(LivingEntity livingEntity) {
-        int divination = 1;
+        double divination = 1;
         if (!livingEntity.level().isClientSide()) {
             BeyonderClass pathway = getPathway(livingEntity);
             if (pathway != null) {
                 int sequence = BeyonderUtil.getSequence(livingEntity);
                 divination = pathway.divination().get(sequence);
                 if (currentPathwayAndSequenceMatchesNoException(livingEntity, BeyonderClassInit.APPRENTICE.get(), 7) && isExposedToMoonlight(livingEntity)) {
-                    divination = Math.round(divination * 1.5f);
+                    divination = Math.round(divination * 1.5d);
                 }
             }
         }
-        return divination;
+        double total = divination + getPassiveStatBonus(livingEntity, PassiveStat.DIVINATION);
+        if (Double.isNaN(total) || Double.isInfinite(total)) {
+            return 1.0f;
+        }
+        return (float) Math.max(0.0d, total);
     }
 
     public static boolean isExposedToMoonlight(LivingEntity entity) {
@@ -2550,15 +2557,27 @@ public class BeyonderUtil {
     }
 
     public static float getAntiDivination(LivingEntity livingEntity) {
-        int mentalStrength = 1;
+        double antiDivination = 1;
         if (!livingEntity.level().isClientSide()) {
             BeyonderClass pathway = getPathway(livingEntity);
             if (pathway != null) {
                 int sequence = BeyonderUtil.getSequence(livingEntity);
-                mentalStrength = pathway.antiDivination().get(sequence);
+                antiDivination = pathway.antiDivination().get(sequence);
             }
         }
-        return mentalStrength;
+        double total = antiDivination + getPassiveStatBonus(livingEntity, PassiveStat.ANTI_DIVINATION);
+        if (Double.isNaN(total) || Double.isInfinite(total)) {
+            return 1.0f;
+        }
+        return (float) Math.max(0.0d, total);
+    }
+
+    private static double getPassiveStatBonus(LivingEntity livingEntity, PassiveStat stat) {
+        Level level = livingEntity.level();
+        if (level == null || level.isClientSide()) {
+            return 0.0d;
+        }
+        return PassiveInventoryUtil.getStatBonus(livingEntity, stat);
     }
 
     public static boolean isPurifiable(LivingEntity livingEntity) {
@@ -2690,13 +2709,18 @@ public class BeyonderUtil {
     }
 
     public static int getMaxSpirituality(LivingEntity living) { //marked
+        double maxSpirituality = 0;
         if (!living.level().isClientSide()) {
             BeyonderClass pathway = getPathway(living);
             if (pathway != null) {
-                return pathway.spiritualityLevels().get(getSequence(living));
+                maxSpirituality = pathway.spiritualityLevels().get(getSequence(living));
             }
         }
-        return 0;
+        double total = maxSpirituality + getPassiveStatBonus(living, PassiveStat.MAX_SPIRITUALITY);
+        if (Double.isNaN(total) || Double.isInfinite(total)) {
+            return 0;
+        }
+        return (int) Math.max(0, Math.round(total));
     }
 
     public static final Map<Item, Potion> EFFECT_INGREDIENTS = new HashMap<>() {{

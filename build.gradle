@@ -30,8 +30,14 @@ minecraft {
             workingDirectory project.file('run')
 
             property 'forge.logging.markers', 'REGISTRIES'
-
             property 'forge.logging.console.level', 'debug'
+
+            // Increase memory for the forked Minecraft JVM:
+            jvmArgs = [
+                '-Xms2G',        // initial heap 
+                '-Xmx4000M',     // max heap 
+                '-XX:+UseG1GC'
+            ]
 
             mods {
                 "${mod_id}" {
@@ -59,6 +65,8 @@ minecraft {
             workingDirectory project.file('run-data')
 
             args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+            // Data runs often execute in headless environments; disable the early progress window there.
+            jvmArgs += '-Dfml.earlyprogresswindow=false'
         }
     }
 }

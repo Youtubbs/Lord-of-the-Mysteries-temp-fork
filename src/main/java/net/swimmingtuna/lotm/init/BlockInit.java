@@ -19,6 +19,7 @@ import net.swimmingtuna.lotm.blocks.glass_pane.LOTMStainedGlassPane;
 import net.swimmingtuna.lotm.blocks.spectator_blocks.*;
 import net.swimmingtuna.lotm.blocks.stations.condensation_chamber.block.CondensationChamberBlock;
 import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.block.PotionCauldron;
+import net.swimmingtuna.lotm.blocks.stations.ritual_table.block.RitualTableBlock;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -234,6 +235,9 @@ public class BlockInit {
 
     public static final RegistryObject<Block> CONDENSATION_CHAMBER = BLOCKS.register("condensation_chamber",
             () -> new CondensationChamberBlock(BlockBehaviour.Properties.copy(Blocks.FURNACE).noOcclusion()));
+
+    public static final RegistryObject<Block> RITUAL_TABLE = BLOCKS.register("ritual_table",
+            () -> new RitualTableBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion()));
 
     public static final RegistryObject<Block> VOID_GLASS = registerBlock("void_glass",
             VoidGlass::new);

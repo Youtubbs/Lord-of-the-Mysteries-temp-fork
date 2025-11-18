@@ -12,6 +12,7 @@ import net.swimmingtuna.lotm.blocks.RealVoidBlockEntity;
 import net.swimmingtuna.lotm.blocks.spectator_blocks.CathedralBlockEntity;
 import net.swimmingtuna.lotm.blocks.stations.condensation_chamber.block.CondensationChamberBlockEntity;
 import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.block.PotionCauldronBlockEntity;
+import net.swimmingtuna.lotm.blocks.stations.ritual_table.block.RitualTableBlockEntity;
 
 public class BlockEntityInit {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
@@ -49,6 +50,11 @@ public class BlockEntityInit {
     public static final RegistryObject<BlockEntityType<DimensionalSightTileEntity>> MAHOUJIN =
             BLOCK_ENTITIES.register("mahoujin",
                     () -> BlockEntityType.Builder.of(DimensionalSightTileEntity::new, BlockInit.MAHOUJIN.get())
+                            .build(null));
+
+    public static final RegistryObject<BlockEntityType<RitualTableBlockEntity>> RITUAL_TABLE_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("ritual_table_entity",
+                    () -> BlockEntityType.Builder.of(RitualTableBlockEntity::new, BlockInit.RITUAL_TABLE.get())
                             .build(null));
 
     public static void register(IEventBus eventBus) {

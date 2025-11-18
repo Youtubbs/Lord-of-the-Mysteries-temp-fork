@@ -1216,7 +1216,7 @@ public class ModEvents {
                     }
                 }
             }
-            if ((entity instanceof DragonEntity || entity instanceof SpiritEaterEntity) && !event.isCanceled()) {
+            if (entity instanceof InterdimensionalHunterEntity && !event.isCanceled()) {
                 LOTM.LOGGER.info(entity.getName().getString() + " SPAWNED AT " + entity.getX() + " " + entity.getY() + " " + entity.getZ());
             }
             DreamWeaving.vexRemover(event);

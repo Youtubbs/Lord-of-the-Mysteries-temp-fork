@@ -1673,12 +1673,14 @@ public class BeyonderUtil {
             }
             if (pathway != simpleAbilityItem.getRequiredPathway()) {
                 if (AUTHORITY_ITEMS.contains(item)) {
-                    return regularValue * 0.5f;
+                    regularValue *= 0.5f;
                 } else {
-                    return regularValue * 0.8f;
+                    return regularValue *= 0.8f;
                 }
             }
-
+            if (currentPathwayMatches(livingEntity, BeyonderClassInit.SLEEPLESS.get())){
+                regularValue *= livingEntity.getPersistentData().getFloat("sleeplessNightBuff");
+            }
         }
         if (livingEntity.getPersistentData().getInt("solomonsMaskAlly") >= 1) {
             regularValue *= 1.3f;
@@ -3970,6 +3972,7 @@ public class BeyonderUtil {
             if (!calledBySealedUtils) {
                 SealedUtils.removeAllSeals(livingEntity);
             }
+            tag.putFloat("sleeplessNightBuff", 1.0f);
             tag.putBoolean("twilightGiant", false);
             tag.putBoolean("handOfGodGiant", false);
             tag.putBoolean("warriorGiant", false);

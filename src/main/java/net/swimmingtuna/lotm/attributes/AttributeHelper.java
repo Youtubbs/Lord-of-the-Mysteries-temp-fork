@@ -92,6 +92,19 @@ public class AttributeHelper {
         warriorAttributes.put(AttributeType.ARMOR_TOUGHNESS, WarriorAttributes.armorToughnessList);
         warriorAttributes.put(AttributeType.DIG_SPEED, WarriorAttributes.digSpeedList);
         PATHWAY_ATTRIBUTES.put(BeyonderClassInit.WARRIOR.get(), warriorAttributes);
+
+
+        // Sleepless Attributes
+        Map<AttributeType, List<Double>> sleeplessAttributes = new HashMap<>();
+        sleeplessAttributes.put(AttributeType.HEALTH, SleeplessAttributes.healthList);
+        sleeplessAttributes.put(AttributeType.SPEED, SleeplessAttributes.speedList);
+        sleeplessAttributes.put(AttributeType.ATTACK, SleeplessAttributes.attackList);
+        sleeplessAttributes.put(AttributeType.FIRE_RESISTANCE, SleeplessAttributes.fireResistanceList);
+        sleeplessAttributes.put(AttributeType.JUMP, SleeplessAttributes.jumpList);
+        sleeplessAttributes.put(AttributeType.ARMOR, SleeplessAttributes.armorList);
+        sleeplessAttributes.put(AttributeType.ARMOR_TOUGHNESS, SleeplessAttributes.armorToughnessList);
+        sleeplessAttributes.put(AttributeType.DIG_SPEED, SleeplessAttributes.digSpeedList);
+        PATHWAY_ATTRIBUTES.put(BeyonderClassInit.SLEEPLESS.get(), sleeplessAttributes);
     }
 
     private static double getAttributeWithPathway(LivingEntity entity, Attribute attribute, AttributeType attributeType) {

@@ -17,6 +17,7 @@ import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntityRenderer;
 import net.swimmingtuna.lotm.blocks.RealVoidBlockRenderer;
 import net.swimmingtuna.lotm.blocks.stations.condensation_chamber.block.CondensationChamberBlockRenderer;
+import net.swimmingtuna.lotm.blocks.stations.ritual_table.block.RitualTableBlockRenderer;
 import net.swimmingtuna.lotm.commands.BeyonderRecipeCommand;
 import net.swimmingtuna.lotm.entity.Model.*;
 import net.swimmingtuna.lotm.entity.Renderers.*;
@@ -98,6 +99,7 @@ public class ClientEventsEntity {
         event.registerBlockEntityRenderer(BlockEntityInit.REAL_VOID_BLOCK_ENTITY.get(), RealVoidBlockRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityInit.DIMENSIONAL_SIGHT_ENTITY.get(), DimensionalSightTileEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityInit.CONDENSATION_CHAMBER_BLOCK_ENTITY.get(), CondensationChamberBlockRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityInit.RITUAL_TABLE_BLOCK_ENTITY.get(), RitualTableBlockRenderer::new);
 
     }
 

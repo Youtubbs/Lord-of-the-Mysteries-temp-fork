@@ -1,7 +1,9 @@
 package net.swimmingtuna.lotm.blocks.stations.potion_cauldron.block;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -69,7 +71,11 @@ public class PotionCauldron extends BaseEntityBlock {
         if (!pLevel.isClientSide()) {
             BlockEntity entity = pLevel.getBlockEntity(pPos);
             if (entity instanceof PotionCauldronBlockEntity potionCauldronBlock) {
-                NetworkHooks.openScreen(((ServerPlayer) pPlayer), potionCauldronBlock, pPos);
+                if (potionCauldronBlock.tryOpen(pPlayer)) {
+                    NetworkHooks.openScreen(((ServerPlayer) pPlayer), potionCauldronBlock, pPos);
+                } else {
+                    pPlayer.displayClientMessage(Component.literal(potionCauldronBlock.getCurrentPlayerName() + " is currently using this cauldron").withStyle(ChatFormatting.RED), true);
+                }
             } else {
                 throw new IllegalStateException("Our Container provider is missing!");
             }

@@ -34,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvider {
     private final ItemStackHandler itemHandler = new ItemStackHandler(7);
@@ -47,6 +48,8 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
     protected final ContainerData data;
     private Player currentPlayer;
+    private UUID currentPlayerUUID = null;
+    private String currentPlayerName = "";
 
     public PotionCauldronBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityInit.POTION_CAULDRON_BLOCK_ENTITY.get(), pPos, pBlockState);
@@ -89,7 +92,21 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
     }
 
     public void clearPlayerData() {
-        currentPlayer = null;
+        currentPlayerUUID = null;
+        currentPlayerName = "";
+    }
+
+    public String getCurrentPlayerName() {
+        return currentPlayerName;
+    }
+
+    public boolean tryOpen(Player player) {
+        if (currentPlayerUUID == null) {
+            currentPlayerUUID = player.getUUID();
+            currentPlayerName = player.getName().getString();
+            return true;
+        }
+        return currentPlayerUUID.equals(player.getUUID());
     }
 
     public void drops() {
@@ -107,15 +124,19 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        this.currentPlayer = player;
-        return new PotionCauldronMenu(i, inventory, this, this.data);
+        if (tryOpen(player)) {
+            return new PotionCauldronMenu(i, inventory, this, this.data);
+        }
+        return null;
     }
 
     @Override
     public void saveAdditional(CompoundTag tag) {
         tag.put("inventory", itemHandler.serializeNBT());
-
-
+        if (currentPlayerUUID != null) {
+            tag.putUUID("current_player", currentPlayerUUID);
+            tag.putString("current_player_name", currentPlayerName);
+        }
         super.saveAdditional(tag);
     }
 
@@ -123,29 +144,38 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
     public void load(CompoundTag tag) {
         super.load(tag);
         itemHandler.deserializeNBT(tag.getCompound("inventory"));
+        if (tag.contains("current_player")) {
+            currentPlayerUUID = tag.getUUID("current_player");
+            currentPlayerName = tag.getString("current_player_name");
+        }
     }
 
     public void tick(Level level1, BlockPos pos, BlockState state1) {
-        if (hasRecipe()) {
-            craftItem();
-        }
-        //if (level1.getGameTime() % 50 == 0) {
-        //debugPrintRecipes();
-        //}
-
-        boolean hasItems = false;
-        for (int i = INPUT_SLOT_0; i <= OUTPUT_SLOT; i++) {
-            if (!itemHandler.getStackInSlot(i).isEmpty()) {
-                hasItems = true;
-                break;
+        try {
+            if (hasRecipe()) {
+                craftItem();
             }
-        }
-        if (this.getBlockState().getBlock() instanceof PotionCauldron potionCauldron) {
-            potionCauldron.updateLitState(level1, pos, hasItems);
-            setChanged();
-        }
-        if (hasItems) {
-            spawnAshParticles(level, pos);
+            //if (level1.getGameTime() % 50 == 0) {
+            //debugPrintRecipes();
+            //}
+
+            boolean hasItems = false;
+            for (int i = INPUT_SLOT_0; i <= OUTPUT_SLOT; i++) {
+                if (!itemHandler.getStackInSlot(i).isEmpty()) {
+                    hasItems = true;
+                    break;
+                }
+            }
+            if (this.getBlockState().getBlock() instanceof PotionCauldron potionCauldron) {
+                potionCauldron.updateLitState(level1, pos, hasItems);
+                setChanged();
+            }
+            if (hasItems) {
+                spawnAshParticles(level, pos);
+            }
+        } catch (Exception e) {
+            BeyonderUtil.setBlockBE(level1, pos,Blocks.AIR);
+            drops();
         }
     }
 

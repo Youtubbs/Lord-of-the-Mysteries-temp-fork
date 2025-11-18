@@ -43,6 +43,8 @@ public class AttributeAdder {
                 DragonEntity::checkDragonSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(EntityInit.SPIRIT_EATER.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 SpiritEaterEntity::checkSpiritEaterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(EntityInit.INTERDIMENSIONAL_HUNTER.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                InterdimensionalHunterEntity::checkHunterSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(EntityInit.DEEP_SEA_MARLIN.get(), SpawnPlacements.Type.IN_WATER, Heightmap.Types.OCEAN_FLOOR_WG,
                 DeepSeaMarlinEntity::checkDeepSeaMarlinSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }

@@ -309,6 +309,17 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
             if (this.getTarget() != null) {
                 this.forceLookAtEntity(this.getTarget());
             }
+            /*
+            if (this.tickCount % 200 == 0 && this.getTarget() == null) {
+                for (LivingEntity living : BeyonderUtil.getNonAlliesNearby(this, 50)) {
+                    if (BeyonderUtil.isLookingAt(living, this, 40)) {
+                        this.setTarget(living);
+                        break;
+                    }
+                }
+            }
+
+             */
             if (this.getPersistentData().contains("interdimensionalHunterCreator")) {
                 UUID uuid = this.getPersistentData().getUUID("interdimensionalHunterCreator");
                 LivingEntity creator = BeyonderUtil.getLivingEntityFromUUID(this.level(), uuid);
@@ -974,7 +985,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
     }
 
     public static boolean checkHunterSpawnRules(EntityType<? extends InterdimensionalHunterEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        if (level.getLevel().dimension() != Level.OVERWORLD) {
+        if (Math.random() > 0.05) {
             return false;
         }
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();

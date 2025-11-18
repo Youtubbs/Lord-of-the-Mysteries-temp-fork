@@ -13,6 +13,7 @@ import net.swimmingtuna.lotm.armor.DawnArmorItem;
 import net.swimmingtuna.lotm.armor.SilverArmorItem;
 import net.swimmingtuna.lotm.armor.SolomonArmorItem;
 import net.swimmingtuna.lotm.blocks.stations.condensation_chamber.block.block_item.CondensationChamberBlockItem;
+import net.swimmingtuna.lotm.blocks.stations.ritual_table.block.block_item.RitualTableBlockItem;
 import net.swimmingtuna.lotm.item.AllyMaker;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice.*;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.Monster.SpiritVision;
@@ -548,6 +549,8 @@ public class ItemInit {
             () -> new DollStructure(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> CONDENSATION_CHAMBER = ITEMS.register("condensation_chamber",
             () -> new CondensationChamberBlockItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> RITUAL_TABLE = ITEMS.register("ritual_table",
+            () -> new RitualTableBlockItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SEAL_ICON = ITEMS.register("seal_icon",
             () -> new Item(new Item.Properties().stacksTo(1)));
 

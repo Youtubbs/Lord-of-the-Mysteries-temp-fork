@@ -7,11 +7,14 @@ import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Appr
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Apprentice.WaterWalkingLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Monster.MonsterTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Sailor.SailorTickLayer;
+import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Sleepless.SleeplessTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Spectator.SpectatorTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Warrior.WarriorTickLayer;
 
 public enum EFunctions {
-    // Original functions
+
+    //SLEEPLESS
+    SLEEPLESS_TICK(new SleeplessTickLayer()),
 
     //APPRENTICE
     APPRENTICE_SP_TICK(new ApprenticeSPTickLayer()),
@@ -129,7 +132,7 @@ public enum EFunctions {
     WINTRY_BLADE_TICK(new WintryBladeTickLayer()),
     DEATH_KNELL_NEGATIVE_TICK(new DeathKnellNegativeTickLayer()),
     SOLOMONS_MASK_TICK(new SolomonsMaskTickLayer()),
-
+    RITUAL_PRAY_MESSAGES_TICK(new RitualPrayMessagesTickLayer()),
     FACTION_DATA_TICK(new FactionDataTickLayer());
 
     private final IFunction func;

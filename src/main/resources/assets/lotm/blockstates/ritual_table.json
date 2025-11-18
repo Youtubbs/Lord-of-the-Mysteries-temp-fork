@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lotm:block/ritual_table"
+    },
+    "facing=south": {
+      "model": "lotm:block/ritual_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lotm:block/ritual_table",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "lotm:block/ritual_table",
+      "y": 90
+    }
+  }
+}

@@ -5,7 +5,9 @@ import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.swimmingtuna.lotm.attributes.PathwayAttributes.SleeplessAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.SleeplessPassiveEvents;
 import net.swimmingtuna.lotm.init.ItemInit;
 
 import java.util.List;
@@ -39,22 +41,22 @@ public class SleeplessClass implements BeyonderClass {
 
     @Override
     public List<Integer> spiritualityLevels() {
-        return List.of(10000, 5000, 3000, 1800, 1200, 700, 450, 300, 175, 125);
+        return List.of(25000, 10000, 6000, 3000, 1800, 800, 500, 350, 175, 125);
     }
 
     @Override
     public List<Integer> mentalStrength() {
-        return List.of(560, 380, 285, 220, 180, 140, 100, 80, 65, 40);
+        return List.of(450, 320, 210, 175, 150, 110, 80, 70, 50, 33);
     }
 
     @Override
     public List<Integer> spiritualityRegen() {
-        return List.of(34, 22, 16, 12, 10, 8, 6, 5, 3, 2);
+        return List.of(45, 30, 20, 15, 12, 9, 6, 5, 3, 2);
     }
 
     @Override
     public void applyAllModifiers(LivingEntity entity, int seq) {
-
+        SleeplessAttributes.applyAll(entity, seq);
     }
     @Override
     public Multimap<Integer, Item> getItems() {
@@ -70,11 +72,11 @@ public class SleeplessClass implements BeyonderClass {
 
     @Override
     public void removeAllEvents(LivingEntity entity) {
-
+        SleeplessPassiveEvents.removeAllEvents(entity);
     }
 
     @Override
     public void addAllEvents(LivingEntity entity, int sequence) {
-
+        SleeplessPassiveEvents.addAllEvents(entity, sequence);
     }
 }

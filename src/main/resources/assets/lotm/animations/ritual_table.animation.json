@@ -1,0 +1,61 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "candle_1": {
+      "loop": true,
+      "bones": {
+        "candle2": {
+          "position": {
+            "vector": [9.75, 12, 11]
+          }
+        }
+      }
+    },
+    "candle_2": {
+      "loop": true,
+      "bones": {
+        "candle1": {
+          "position": {
+            "vector": [1, 11, 2]
+          }
+        },
+        "candle3": {
+          "position": {
+            "vector": [-2.25, 9, 2]
+          }
+        }
+      }
+    },
+    "candle_3": {
+      "loop": true,
+      "bones": {
+        "candle1": {
+          "position": {
+            "vector": [1, 11, 2]
+          }
+        },
+        "candle2": {
+          "position": {
+            "vector": [10.25, 12, 11]
+          }
+        },
+        "candle3": {
+          "position": {
+            "vector": [-1.25, 9, 2]
+          }
+        }
+      }
+    },
+    "paper": {
+      "loop": true,
+      "bones": {
+        "paper": {
+          "position": {
+            "vector": [0, 2, 0]
+          }
+        }
+      }
+    }
+  },
+  "geckolib_format_version": 2
+}

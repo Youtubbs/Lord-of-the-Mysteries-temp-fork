@@ -537,7 +537,7 @@ public class ItemInit {
             () -> new Astrolabe(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WORM_OF_STAR = ITEMS.register("wormofstar",
             () -> new WormOfStar(new Item.Properties().stacksTo(LOTM.getMaxStackCount())));
-    public static final RegistryObject<Item> FORCED_UPDATE_ITEM = ITEMS.register("forced_update_item_1",
+    public static final RegistryObject<Item> FORCED_UPDATE_ITEM = ITEMS.register("forced_update_item_2",
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> FORCED_UPDATE_ITEM_2 = ITEMS.register("forced_update_item_5",
             () -> new Item(new Item.Properties().stacksTo(1)));

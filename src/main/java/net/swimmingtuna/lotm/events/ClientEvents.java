@@ -13,6 +13,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -139,11 +140,24 @@ public class ClientEvents {
         event.registerAboveAll("flash_overlay", FlashOverlay.INSTANCE);
         event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "spirituality_overlay", SpiritualityBarOverlay.INSTANCE);
         event.registerAboveAll("worm_of_star_overlay", WormOfStarOverlay.INSTANCE);
-        event.registerAboveAll("anger_overlay", AngerOverlay.INSTANCE);
-        //event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "lotm_health_overlay", HealthBarOverlay.INSTANCE);
+        event.registerBelow(VanillaGuiOverlay.CHAT_PANEL.id(), "anger_overlay", AngerOverlay.INSTANCE);
+        event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "lotm_health_overlay", HealthBarOverlay.INSTANCE);
         event.registerAboveAll("ability_overlay", AbilityOverlay.INSTANCE);
         event.registerAbove(VanillaGuiOverlay.AIR_LEVEL.id(), "monster_perception_overlay", LuckPerceptionOverlay.INSTANCE);
         event.registerAbove(VanillaGuiOverlay.AIR_LEVEL.id(), "monster_prophecy_overlay", LuckProphesizingOverlay.INSTANCE);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    @SubscribeEvent
+    public static void onRenderGameOverlay(RenderGuiOverlayEvent.Pre event) {
+        if (event.isCancelable() && event.getOverlay() == VanillaGuiOverlay.PLAYER_HEALTH.type()) {
+            event.setCanceled(true);
+            getGui().leftHeight += 15;
+        }
+    }
+
+    public static ForgeGui getGui() {
+        return (ForgeGui) Minecraft.getInstance().gui;
     }
 
     @SubscribeEvent

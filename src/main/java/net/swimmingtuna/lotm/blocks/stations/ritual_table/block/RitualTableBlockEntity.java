@@ -105,7 +105,7 @@ public class RitualTableBlockEntity extends StructureBlockEntity implements GeoB
                     player.displayClientMessage(Component.literal("The " + RitualUtil.getDeityName(deity) + " didn't answer your call.").withStyle(ChatFormatting.BLACK).withStyle(ChatFormatting.BOLD), true);
                 return;
             }
-            tag.putInt("prayTimerTick", 180);
+            tag.putInt("prayTimerTick", 240);
             tag.putString("pathwayPraying", deity.sequenceNames().get(9).toLowerCase().replace(" ", "_"));
             tag.putString("prayType", answer);
             EventManager.addToRegularLoop(entity, EFunctions.RITUAL_PRAY_MESSAGES_TICK.get());

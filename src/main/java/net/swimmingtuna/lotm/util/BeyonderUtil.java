@@ -286,7 +286,9 @@ public class BeyonderUtil {
             if (projectile.getOwner() != livingEntity) {
                 return false;
             }
-
+            if (projectile instanceof BlackHoleEntity || projectile instanceof SpaceFragmentationEntity || projectile instanceof SpaceRiftEntity) {
+                return false;
+            }
             CompoundTag tag = projectile.getPersistentData();
             return tag.getInt("windDodgeProjectilesCounter") == 0;
         };

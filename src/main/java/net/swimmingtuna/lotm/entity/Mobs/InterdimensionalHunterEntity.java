@@ -908,7 +908,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                                 List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, aabb);
                                 for (LivingEntity entity : nearbyEntities) {
                                     if (!(entity instanceof InterdimensionalHunterEntity) && BeyonderUtil.isLookingAt(this, entity, 120)) {
-                                        entity.hurt(BeyonderUtil.genericSource(this, entity), 120.0f);
+                                        entity.hurt(BeyonderUtil.genericSource(this, entity), 100.0f);
                                         serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 5, 0.3, 0.3, 0.3, 0.0);
                                     }
                                 }
@@ -925,7 +925,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         double slashLength = 120.0;
         int particleCount = 300;
         double slashWidth = 20.0;
-        float damage = 78.0f;
+        float damage = 70.0f;
 
         switch (direction) {
             case NORTH -> createAxeSlash(0.0, 1.0, -1.0, 0.3, slashLength, particleCount, slashWidth, damage);

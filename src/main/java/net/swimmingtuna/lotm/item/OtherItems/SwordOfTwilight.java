@@ -67,7 +67,7 @@ public class SwordOfTwilight extends LeftClickHandlerSword implements GeoItem {
             if (livingEntity.tickCount % 20 == 0 && !livingEntity.level().isClientSide()) {
                 if (!BeyonderUtil.currentPathwayAndSequenceMatches(livingEntity, BeyonderClassInit.WARRIOR.get(), 2)) {
                     removeItemFromSlot(livingEntity, stack);
-                } else {
+                } else if (livingEntity.getMainHandItem().getItem() == ItemInit.SWORDOFTWILIGHT.get()) {
                     if (BeyonderUtil.getSpirituality(livingEntity) >= 150) {
                         BeyonderUtil.useSpirituality(livingEntity, 150);
                     } else {

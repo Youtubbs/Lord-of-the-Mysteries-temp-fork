@@ -2,6 +2,7 @@ package net.swimmingtuna.lotm.events;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.world.entity.Entity;
@@ -31,6 +32,7 @@ import net.swimmingtuna.lotm.util.ClientData.ClientSequenceData;
 import net.swimmingtuna.lotm.util.ClientData.ClientShouldntRenderInvisibilityData;
 import net.swimmingtuna.lotm.util.SpiritWorld.SpiritWorldHandler;
 import net.swimmingtuna.lotm.util.effect.ModEffects;
+import net.swimmingtuna.lotm.world.worldgen.dimension.DimensionInit;
 
 import static net.swimmingtuna.lotm.util.ClientUtil.renderGrayscaleUsingGUI;
 
@@ -102,6 +104,42 @@ public class ClientEvents {
                 LOTMNetworkHandler.sendToServer(new DimensionalSightSealC2S());
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void draw(RenderGuiOverlayEvent.Post e) {
+        int[] lerp_colors = {0x66BB66, 0x6699CC, 0xCC7777};
+        final double SEG = 6.0;    // segment transition
+        final float AL = 0.0009f;  // opacity
+
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !mc.level.dimension().equals(DimensionInit.SPIRIT_WORLD_LEVEL_KEY)) return;
+
+        GuiGraphics g = e.getGuiGraphics();
+        double t = (mc.level.getGameTime() + mc.getFrameTime()) / 20.0;
+
+        double c = (t % (SEG * lerp_colors.length)) / SEG;
+        int i = (int) Math.floor(c) % lerp_colors.length;
+        float f = (float) (c - Math.floor(c));
+
+        int col = lerp(lerp_colors[i], lerp_colors[(i + 1) % lerp_colors.length], f);
+
+        int w = mc.getWindow().getGuiScaledWidth();
+        int h = mc.getWindow().getGuiScaledHeight();
+
+        int argb = ((int) (AL * 255) << 24) | (col & 0xFFFFFF);
+
+        g.fill(0, 0, w, h, argb);
+    }
+
+
+    private static int lerp(int a, int b, float t) {
+        int ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+        int br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+        int r = (int) (ar + (br - ar) * t);
+        int g = (int) (ag + (bg - ag) * t);
+        int bl = (int) (ab + (bb - ab) * t);
+        return (r << 16) | (g << 8) | bl;
     }
 
 

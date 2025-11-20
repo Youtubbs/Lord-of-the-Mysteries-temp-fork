@@ -34,6 +34,9 @@ import net.swimmingtuna.lotm.capabilities.scribed_abilities.ScribedAbilitiesProv
 import net.swimmingtuna.lotm.capabilities.sealed_data.ISealedDataCapability;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedDataCapability;
 import net.swimmingtuna.lotm.capabilities.sealed_data.SealedDataProvider;
+import net.swimmingtuna.lotm.capabilities.sleep_data.ISleepDataCapability;
+import net.swimmingtuna.lotm.capabilities.sleep_data.SleepDataCapability;
+import net.swimmingtuna.lotm.capabilities.sleep_data.SleepDataProvider;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsCapabilityData;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsProvider;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IEventsCapabilityData;
@@ -54,6 +57,9 @@ public class CapabilityInit {
         event.register(ISealedDataCapability.class);
         event.register(IPotionRecipesCapability.class);
         event.register(IEventsCapabilityData.class);
+        event.register(ISleepDataCapability.class);
+
+
     }
 
     @SubscribeEvent
@@ -94,6 +100,12 @@ public class CapabilityInit {
                 event.addCapability(
                         new ResourceLocation(MOD_ID, "concealed_data"),
                         new ConcealedDataProvider()
+                );
+            }
+            if(!entity.getCapability(SleepDataProvider.SLEEP_DATA).isPresent()){
+                event.addCapability(
+                        new ResourceLocation(MOD_ID, "sleep_data"),
+                        new SleepDataProvider()
                 );
             }
         }
@@ -169,6 +181,11 @@ public class CapabilityInit {
         original.getCapability(PotionRecipesProvider.POTION_RECIPES).ifPresent(oldData -> {
             clone.getCapability(PotionRecipesProvider.POTION_RECIPES).ifPresent(newData -> {
                 ((PotionRecipesCapability) newData).copyFrom((PotionRecipesCapability) oldData);
+            });
+        });
+        original.getCapability(SleepDataProvider.SLEEP_DATA).ifPresent(oldData -> {
+            clone.getCapability(SleepDataProvider.SLEEP_DATA).ifPresent(newData -> {
+                ((SleepDataCapability) newData).copyFrom((SleepDataCapability) oldData);
             });
         });
     }

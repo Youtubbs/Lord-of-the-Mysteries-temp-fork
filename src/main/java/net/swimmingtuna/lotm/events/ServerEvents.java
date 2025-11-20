@@ -28,6 +28,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.beyonder.SleeplessClass;
 import net.swimmingtuna.lotm.beyonder.SpectatorClass;
 import net.swimmingtuna.lotm.blocks.DimensionalSight.DimensionalSightTileEntity;
 import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
@@ -703,6 +704,11 @@ public class ServerEvents {
                 event.getPlayer().displayClientMessage(Component.literal("Invalid coordinates or player name: " + message).withStyle(BeyonderUtil.getStyle(player)), true);
             }
             event.setCanceled(true);
+        }
+        if(!player.level().isClientSide && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(player, BeyonderClassInit.SLEEPLESS.get(), 8)){
+            if(message.equals("Sleep")){
+                SleeplessClass.lullabyPoem(player);
+            }
         }
         if (Configs.COMMON.shouldHaveProximityChat.get()) {
             if (event.getPlayer() != null) {

@@ -5,10 +5,13 @@ import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
 import net.swimmingtuna.lotm.attributes.PathwayAttributes.SleeplessAttributes;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.capabilities.sleep_data.SleepUtils;
 import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.SleeplessPassiveEvents;
 import net.swimmingtuna.lotm.init.ItemInit;
+import net.swimmingtuna.lotm.util.BeyonderUtil;
 
 import java.util.List;
 
@@ -78,5 +81,16 @@ public class SleeplessClass implements BeyonderClass {
     @Override
     public void addAllEvents(LivingEntity entity, int sequence) {
         SleeplessPassiveEvents.addAllEvents(entity, sequence);
+    }
+
+    public static void lullabyPoem(LivingEntity entity){
+        Level level = entity.level();
+        if(level.isClientSide) return;
+        int sequence = BeyonderUtil.getSequence(entity);
+        SleepUtils.addSleepPercentage(entity, 0.2f);
+    }
+
+    public static void poemTick(){
+
     }
 }

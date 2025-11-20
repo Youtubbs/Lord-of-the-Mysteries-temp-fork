@@ -15,6 +15,8 @@ public enum EFunctions {
 
     //SLEEPLESS
     SLEEPLESS_TICK(new SleeplessTickLayer()),
+    SLEEP_TICK(new SleepTickLayer()),
+    SLEEPLESS_POEM_TICK(new SleeplessPoemTickLayer()),
 
     //APPRENTICE
     APPRENTICE_SP_TICK(new ApprenticeSPTickLayer()),

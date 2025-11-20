@@ -54,7 +54,8 @@ public class SleeplessTickLayer implements IFunction {
                 applyMobEffect(player, MobEffects.REGENERATION, 100, regeneration + 1, false, false);
                 tag.putFloat("sleeplessNightBuff", 1.3f);
             } else {
-                applyMobEffect(player, MobEffects.MOVEMENT_SPEED, 100, speed + 1, false, false);
+                applyMobEffect(player, MobEffects.MOVEMENT_SPEED, 100, speed + 1, false, false)
+                ;
                 applyMobEffect(player, MobEffects.DIG_SPEED, 100, haste + 1, false, false);
                 applyMobEffect(player, MobEffects.REGENERATION, 100, regeneration + 1, false, false);
                 tag.putFloat("sleeplessNightBuff", 1.1f);
@@ -62,7 +63,6 @@ public class SleeplessTickLayer implements IFunction {
         }else{
             applyMobEffect(player, MobEffects.MOVEMENT_SLOWDOWN, 100, slowness, false, false);
             applyMobEffect(player, MobEffects.WEAKNESS, 100, weakness, false, false);
-            applyMobEffect(player, MobEffects.DIG_SLOWDOWN, 100, miningFatigue, false, false);
             tag.putFloat("sleeplessNightBuff", 0.9f);
         }
     }

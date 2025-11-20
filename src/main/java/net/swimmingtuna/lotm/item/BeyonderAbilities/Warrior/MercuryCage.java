@@ -64,6 +64,17 @@ public class MercuryCage extends SimpleAbilityItem {
         }
     }
 
+    public static void mercuryCageRitual(LivingEntity livingEntity) {
+        if (!livingEntity.level().isClientSide()) {
+            MercuryCageEntity mercuryCage = new MercuryCageEntity(EntityInit.MERCURY_CAGE_ENTITY.get(), livingEntity.level());
+            mercuryCage.teleportTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
+            mercuryCage.getPersistentData().putUUID("cageOwnerUUID", livingEntity.getUUID());
+            mercuryCage.setLife(300);
+            BeyonderUtil.setScale(mercuryCage, 40);
+            livingEntity.level().addFreshEntity(mercuryCage);
+        }
+    }
+
     public static void mercuryCageTarget(LivingEntity livingEntity, LivingEntity target) {
         if (!livingEntity.level().isClientSide()) {
             MercuryCageEntity mercuryCage = new MercuryCageEntity(EntityInit.MERCURY_CAGE_ENTITY.get(), livingEntity.level());

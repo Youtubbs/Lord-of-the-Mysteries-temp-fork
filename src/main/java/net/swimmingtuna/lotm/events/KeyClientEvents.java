@@ -70,6 +70,7 @@ public class KeyClientEvents {
                 ClientLeftclickCooldownData.decrementCooldown();
                 ClientIgnoreShouldntRenderData.decrementAll();
                 ClientShouldntRenderInvisibilityData.tick();
+                ClientShadowData.tick();
             }
         }
 

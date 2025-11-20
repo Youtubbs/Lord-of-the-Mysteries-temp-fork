@@ -55,6 +55,7 @@ import net.swimmingtuna.lotm.beyonder.MonsterClass;
 import net.swimmingtuna.lotm.beyonder.SailorClass;
 import net.swimmingtuna.lotm.beyonder.WarriorClass;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.blocks.stations.ritual_table.block.RitualUtil;
 import net.swimmingtuna.lotm.capabilities.concealed_data.ConcealedUtils;
 import net.swimmingtuna.lotm.capabilities.concealed_space.ConcealedSpaceUtils;
 import net.swimmingtuna.lotm.capabilities.doll_data.DollUtils;
@@ -695,6 +696,7 @@ public class ModEvents {
                     event.setCanceled(true);
                 }
                 if (attacker instanceof LivingEntity) {
+                    RitualUtil.ritualAttack(event);
                     SailorClass.sailorAttackEvent(event);
                 }
                 if (attacked.getPersistentData().contains("spatialCageSealUUID") && SealedUtils.hasSpecificSeal(attacked, attacked.getPersistentData().getUUID("spatialCageSealUUID"))) {
@@ -868,6 +870,9 @@ public class ModEvents {
                 }
                 CompoundTag sourceTag = entitySource.getPersistentData();
                 if (entity instanceof LivingEntity living) {
+                    if (living.getPersistentData().getInt("twilightGiantProtectionRitual") >= 1) {
+                        event.setAmount(event.getAmount() * 0.75f);
+                    }
                     if (entitySourceOwner.getPersistentData().getInt("solomonsMask") >= 1 && BeyonderUtil.isEntityAlly(living, entitySourceOwner)) {
                         event.setAmount(event.getAmount() * 2.0f);
                     }

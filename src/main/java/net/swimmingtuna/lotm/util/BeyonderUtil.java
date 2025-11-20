@@ -4531,6 +4531,10 @@ public class BeyonderUtil {
         LOTMNetworkHandler.sendToAllPlayers(new SyncShouldntRenderInvisibilityPacketS2C(choice, entity.getUUID(), time));
     }
 
+    public static void setBigShadow(Entity entity, boolean choice, int time) {
+        LOTMNetworkHandler.sendToAllPlayers(new SyncShadowSizePacketS2C(choice, entity.getUUID(), time));
+    }
+
     public static boolean isInvisible(LivingEntity living) {
         return ClientShouldntRenderHandData.getShouldntRender(living.getUUID());
     }
@@ -4827,9 +4831,9 @@ public class BeyonderUtil {
             if (bleeding >= 1) {
                 tag.putInt("LOTMBleeding", bleeding - 1);
                 if (livingEntity.tickCount % 8 == 0) {
-                    livingEntity.invulnerableTime = 1;
-                    livingEntity.hurtTime = 1;
-                    livingEntity.hurtDuration = 1;
+                    livingEntity.invulnerableTime = 2;
+                    livingEntity.hurtTime = 2;
+                    livingEntity.hurtDuration = 2;
                     livingEntity.hurt(livingEntity.damageSources().cramming(), bleedingAmp);
                 }
             }

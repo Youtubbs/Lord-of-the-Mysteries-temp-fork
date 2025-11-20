@@ -18,6 +18,8 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
+import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
@@ -67,6 +69,7 @@ public class DoorConcealment extends LeftClickHandlerSkillP {
             CompoundTag tag = interactionTarget.getPersistentData();
             int damage = (int) BeyonderUtil.getDamage(player, ItemInit.DOOR_CONCEALMENT.get());
             tag.putInt("doorConcealment", damage);
+            EventManager.addToRegularLoop(interactionTarget, EFunctions.DOOR_CONCEALMENT.get());
         }
     }
 
@@ -80,6 +83,8 @@ public class DoorConcealment extends LeftClickHandlerSkillP {
                 int minutesLeft = concealment / 1200;
                 player.sendSystemMessage(Component.literal("You are concealed for another " + minutesLeft + " minute" + (minutesLeft == 1 ? "" : "s")).withStyle(ChatFormatting.AQUA).withStyle(ChatFormatting.BOLD));
             }
+        } else {
+            EventManager.removeFromRegularLoop(player, EFunctions.DOOR_CONCEALMENT.get());
         }
     }
 

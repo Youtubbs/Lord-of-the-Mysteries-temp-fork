@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -496,6 +497,24 @@ public class SailorClass implements BeyonderClass {
                 projectile.level().addFreshEntity(lightningBolt);
                 projectile.level().explode(null, blockPos.x(), blockPos.y(), blockPos.z(), 4, Level.ExplosionInteraction.BLOCK);
             }
+        }
+    }
+
+    public static void ritualAttack(LivingAttackEvent event) {
+        DamageSource source = event.getSource();
+        Entity entitySourceOwner = source.getEntity();
+        Entity entitySource = source.getEntity();
+        if (entitySource != null) {
+            if (entitySourceOwner instanceof Projectile projectile && projectile.getOwner() != null) {
+                entitySourceOwner = projectile.getOwner();
+            }
+        }
+        LivingEntity attacked = event.getEntity();
+        if (entitySourceOwner != null && !attacked.level().isClientSide() && entitySourceOwner.getPersistentData().getInt("sailorSmiteRitual") >= 1) {
+            LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, attacked.level());
+            lightningBolt.moveTo(attacked.getX(), attacked.getY(), attacked.getZ());
+            lightningBolt.setDamage(6);
+            attacked.level().addFreshEntity(lightningBolt);
         }
     }
 

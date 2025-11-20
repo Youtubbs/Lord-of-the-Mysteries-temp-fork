@@ -31,6 +31,7 @@ public enum EFunctions {
     STARFALL_TICK(new StarfallTickLayer()),
     INVISIBLE_HAND_TICK(new InvisibleHandTickLayer()),
     SPATIAL_MAZE_TICK(new SpatialMazeTickLayer()),
+    DOOR_CONCEALMENT(new DoorConcealmentTickLayer()),
     TRICKMASTER_TELEKENESIS(new TrickmasterTelekenisisPassiveLayer()),
 
     //SAILOR
@@ -133,7 +134,9 @@ public enum EFunctions {
     DEATH_KNELL_NEGATIVE_TICK(new DeathKnellNegativeTickLayer()),
     SOLOMONS_MASK_TICK(new SolomonsMaskTickLayer()),
     RITUAL_PRAY_MESSAGES_TICK(new RitualPrayMessagesTickLayer()),
+    TWILIGHTGIANT_PROTECTION_RITUAL(new TwilightGiantProtectionRitualLayer()),
     FACTION_DATA_TICK(new FactionDataTickLayer());
+
 
     private final IFunction func;
 

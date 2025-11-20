@@ -68,6 +68,27 @@ public class LightOfDawn extends SimpleAbilityItem {
             }
         }
     }
+
+    public static void lightOfDawnRitual(LivingEntity livingEntity) {
+        if (!livingEntity.level().isClientSide()) {
+            EventManager.addToRegularLoop(livingEntity, EFunctions.LIGHT_OF_DAWN.get());
+            int sequence = BeyonderUtil.getSequence(livingEntity);
+            int maxLifetime = 160;
+            float maxRadius = BeyonderUtil.getDamage(livingEntity, ItemInit.LIGHTOFDAWN.get());
+            livingEntity.getPersistentData().putInt("lightOfDawnCounter", maxLifetime);
+            int numberOfRays = 30 - (sequence * 4);
+            for (int i = 0; i < numberOfRays; i++) {
+                double radius = 2.0;
+                double angle = i * (2 * Math.PI / numberOfRays);
+                double startX = livingEntity.getX() + radius * Math.cos(angle);
+                double startZ = livingEntity.getZ() + radius * Math.sin(angle);
+                DawnRayEntity ray = new DawnRayEntity(livingEntity.level(), startX, livingEntity.getY() + 140, startZ, maxRadius);
+                ray.setMaxLifetime(maxLifetime);
+                ray.setDivisionAmount((int) (Math.random() * 5));
+                livingEntity.level().addFreshEntity(ray);
+            }
+        }
+    }
     private static final Random random = new Random();
 
     public static void lightOfDawnTick(LivingEvent.LivingTickEvent event) {

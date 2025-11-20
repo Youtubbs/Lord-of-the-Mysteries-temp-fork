@@ -212,7 +212,6 @@ public class ApprenticeClass implements BeyonderClass {
     public static void apprenticeTick(LivingEvent.LivingTickEvent event) {
         LivingEntity livingEntity = event.getEntity();
         if (!livingEntity.level().isClientSide()) {
-            DoorConcealment.concealmentTick(event);
             if (livingEntity.getPersistentData().getInt("spaceFragmentationCopies") >= 1) {
                 livingEntity.getPersistentData().putInt("spaceFragmentationCopies", livingEntity.getPersistentData().getInt("spaceFragmentationCopies") - 1);
             }

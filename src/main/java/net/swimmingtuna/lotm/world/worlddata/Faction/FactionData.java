@@ -22,6 +22,7 @@ import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
@@ -1216,5 +1217,140 @@ public class FactionData extends SavedData {
     // Add this method to cancel a pending invite (useful for commands)
     public static void cancelPendingInvite(UUID playerUUID) {
         pendingInvites.remove(playerUUID);
+    }
+
+    public static void factionBlockBreakProtection(BlockEvent.BreakEvent event) {
+        if (!Configs.COMMON.factionsEnabled.get()) {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+
+        // Check if player has bypass active
+        if (player.getPersistentData().getInt("ignoreFactionProtection") >= 1) {
+            return;
+        }
+
+        if (player.level() instanceof ServerLevel serverLevel) {
+            ChunkPos chunkPos = new ChunkPos(event.getPos());
+            FactionData factionData = FactionData.getInstance(serverLevel);
+            String chunkOwner = factionData.getChunkOwner(chunkPos, serverLevel.dimension());
+
+            if (chunkOwner == null) {
+                return; // No faction owns this chunk
+            }
+
+            String playerFaction = factionData.getPlayerFaction(player.getUUID());
+            if (playerFaction == null || !playerFaction.equals(chunkOwner)) {
+                event.setCanceled(true);
+                serverPlayer.sendSystemMessage(
+                        Component.literal("You cannot break blocks in " + chunkOwner + "'s territory!")
+                                .withStyle(ChatFormatting.RED)
+                );
+            }
+        }
+    }
+
+    public static void factionBlockPlaceProtection(BlockEvent.EntityPlaceEvent event) {
+        if (!Configs.COMMON.factionsEnabled.get()) {
+            return;
+        }
+
+        Entity entity = event.getEntity();
+        if (!(entity instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+
+        // Check if player has bypass active
+        if (entity.getPersistentData().getInt("ignoreFactionProtection") >= 1) {
+            return;
+        }
+
+        if (entity.level() instanceof ServerLevel serverLevel) {
+            ChunkPos chunkPos = new ChunkPos(event.getPos());
+            FactionData factionData = FactionData.getInstance(serverLevel);
+            String chunkOwner = factionData.getChunkOwner(chunkPos, serverLevel.dimension());
+
+            if (chunkOwner == null) {
+                return; // No faction owns this chunk
+            }
+
+            String playerFaction = factionData.getPlayerFaction(entity.getUUID());
+            if (playerFaction == null || !playerFaction.equals(chunkOwner)) {
+                event.setCanceled(true);
+                serverPlayer.sendSystemMessage(
+                        Component.literal("You cannot place blocks in " + chunkOwner + "'s territory!")
+                                .withStyle(ChatFormatting.RED)
+                );
+            }
+        }
+    }
+
+    public static void factionBlockInteractProtection(PlayerInteractEvent.RightClickBlock event) {
+        if (!Configs.COMMON.factionsEnabled.get()) {
+            return;
+        }
+
+        Player player = event.getEntity();
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+
+        // Check if player has bypass active
+        if (player.getPersistentData().getInt("ignoreFactionProtection") >= 1) {
+            return;
+        }
+
+        // Check if the block being interacted with is a container (already handled by factionChestProtection)
+        BlockEntity blockEntity = player.level().getBlockEntity(event.getPos());
+        if (blockEntity instanceof ChestBlockEntity ||
+                blockEntity instanceof BarrelBlockEntity ||
+                blockEntity instanceof ShulkerBoxBlockEntity ||
+                blockEntity instanceof HopperBlockEntity ||
+                blockEntity instanceof DispenserBlockEntity ||
+                blockEntity instanceof DropperBlockEntity ||
+                blockEntity instanceof FurnaceBlockEntity ||
+                blockEntity instanceof BrewingStandBlockEntity) {
+            return; // Let factionChestProtection handle this
+        }
+
+        if (player.level() instanceof ServerLevel serverLevel) {
+            ChunkPos chunkPos = new ChunkPos(event.getPos());
+            FactionData factionData = FactionData.getInstance(serverLevel);
+            String chunkOwner = factionData.getChunkOwner(chunkPos, serverLevel.dimension());
+
+            if (chunkOwner == null) {
+                return; // No faction owns this chunk
+            }
+
+            String playerFaction = factionData.getPlayerFaction(player.getUUID());
+            if (playerFaction == null || !playerFaction.equals(chunkOwner)) {
+                // Get the block state to check if it's an interactive block
+                var blockState = player.level().getBlockState(event.getPos());
+                var block = blockState.getBlock();
+
+                // List of interactive blocks that should be protected
+                if (block instanceof net.minecraft.world.level.block.DoorBlock ||
+                        block instanceof net.minecraft.world.level.block.TrapDoorBlock ||
+                        block instanceof net.minecraft.world.level.block.FenceGateBlock ||
+                        block instanceof net.minecraft.world.level.block.ButtonBlock ||
+                        block instanceof net.minecraft.world.level.block.LeverBlock ||
+                        block instanceof net.minecraft.world.level.block.CraftingTableBlock ||
+                        block instanceof net.minecraft.world.level.block.EnchantmentTableBlock ||
+                        block instanceof net.minecraft.world.level.block.AnvilBlock ||
+                        block instanceof net.minecraft.world.level.block.BeaconBlock ||
+                        block instanceof net.minecraft.world.level.block.BedBlock) {
+
+                    event.setCanceled(true);
+                    serverPlayer.sendSystemMessage(
+                            Component.literal("You cannot interact with blocks in " + chunkOwner + "'s territory!")
+                                    .withStyle(ChatFormatting.RED)
+                    );
+                }
+            }
+        }
     }
 }

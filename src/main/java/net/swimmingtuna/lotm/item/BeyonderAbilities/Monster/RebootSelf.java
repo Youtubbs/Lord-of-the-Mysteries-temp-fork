@@ -27,6 +27,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 public class RebootSelf extends LeftClickHandlerSkillP {
 
@@ -81,6 +82,14 @@ public class RebootSelf extends LeftClickHandlerSkillP {
 
         CompoundTag backupTag = new CompoundTag();
         backupTag.merge(tag);
+
+        // Save current seal state
+        boolean wasSealed = tag.getBoolean("spatialCageIsSealed");
+        UUID sealUUID = tag.contains("spatialCageSealUUID") ? tag.getUUID("spatialCageSealUUID") : null;
+        double sealX = tag.getDouble("spatialCageX");
+        double sealY = tag.getDouble("spatialCageY");
+        double sealZ = tag.getDouble("spatialCageZ");
+
         tag.put("monsterRebootAllData", backupTag);
         tag.putInt("monsterRebootPotionEffectsCount", currentEffects.size());
         int i = 0;
@@ -93,6 +102,18 @@ public class RebootSelf extends LeftClickHandlerSkillP {
 
         tag.putFloat("monsterRebootHealth", currentHealth);
         tag.putInt("monsterRebootSpirituality", currentSpirituality);
+
+        // Restore seal data if it was present
+        if (wasSealed) {
+            tag.putBoolean("spatialCageIsSealed", wasSealed);
+            if (sealUUID != null) {
+                tag.putUUID("spatialCageSealUUID", sealUUID);
+            }
+            tag.putDouble("spatialCageX", sealX);
+            tag.putDouble("spatialCageY", sealY);
+            tag.putDouble("spatialCageZ", sealZ);
+        }
+
         List<Item> beyonderAbilities = BeyonderUtil.getAbilities(player);
         if (player instanceof Player pPlayer) {
             for (Item item : beyonderAbilities) {
@@ -103,7 +124,6 @@ public class RebootSelf extends LeftClickHandlerSkillP {
                 }
             }
         }
-
     }
 
     private static void restoreDataReboot(LivingEntity player, CompoundTag tag) {
@@ -113,6 +133,14 @@ public class RebootSelf extends LeftClickHandlerSkillP {
             }
             return;
         }
+
+        // Save current seal state before restoration
+        boolean currentlySealed = tag.getBoolean("spatialCageIsSealed");
+        UUID currentSealUUID = tag.contains("spatialCageSealUUID") ? tag.getUUID("spatialCageSealUUID") : null;
+        double currentSealX = tag.getDouble("spatialCageX");
+        double currentSealY = tag.getDouble("spatialCageY");
+        double currentSealZ = tag.getDouble("spatialCageZ");
+
         float savedHealth = tag.getFloat("monsterRebootHealth");
         int savedSpirituality = tag.getInt("monsterRebootSpirituality");
         int effectCount = tag.getInt("monsterRebootPotionEffectsCount");
@@ -151,6 +179,7 @@ public class RebootSelf extends LeftClickHandlerSkillP {
         for (int i = 0; i < cooldownKeys.size(); i++) {
             rebootData.putFloat("monsterRebootCooldown" + cooldownKeys.get(i), savedCooldowns.get(i));
         }
+
         Collection<MobEffectInstance> currentEffects = new ArrayList<>(player.getActiveEffects());
         for (MobEffectInstance activeEffect : currentEffects) {
             player.removeEffect(activeEffect.getEffect());
@@ -159,6 +188,18 @@ public class RebootSelf extends LeftClickHandlerSkillP {
         tag.getAllKeys().clear();
         tag.merge(backupTag);
         tag.merge(rebootData);
+
+        // Restore current seal state (preserves active seals)
+        if (currentlySealed) {
+            tag.putBoolean("spatialCageIsSealed", currentlySealed);
+            if (currentSealUUID != null) {
+                tag.putUUID("spatialCageSealUUID", currentSealUUID);
+            }
+            tag.putDouble("spatialCageX", currentSealX);
+            tag.putDouble("spatialCageY", currentSealY);
+            tag.putDouble("spatialCageZ", currentSealZ);
+        }
+
         for (int i = 0; i < savedEffects.size(); i++) {
             CompoundTag effectTag = savedEffects.get(i);
             MobEffectInstance effect = MobEffectInstance.load(effectTag);

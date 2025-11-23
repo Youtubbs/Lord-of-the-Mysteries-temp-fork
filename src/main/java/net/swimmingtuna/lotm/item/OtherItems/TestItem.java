@@ -63,9 +63,9 @@ public class TestItem extends SimpleAbilityItem {
             if (interactionTarget instanceof InterdimensionalHunterEntity interdimensionalHunterEntity) {
                 BeyonderUtil.applyAwe(interdimensionalHunterEntity, 60);
                 if (player.isShiftKeyDown()) {
-                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.STAFF_SLAM);
+                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.SLASH);
                 } else {
-                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.STAFF_SLAM);
+                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.SLASH);
                 }
             }
         }

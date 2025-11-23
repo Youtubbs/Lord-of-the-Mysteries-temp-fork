@@ -496,7 +496,8 @@ public class ModEvents {
                         //LOTM.LOGGER.info("Calling world event: {}", obj.toString());
                         obj.use(event);
                     } catch (Exception e) {
-                        LOTM.LOGGER.info("ISSUE WITH TICK EVENT");
+                        IFunction obj = listW.get(i);
+                        LOTM.LOGGER.info("ISSUE WITH TICK EVENT BECAUSE OF " + obj.toString());
                     }
                 }
 
@@ -509,7 +510,8 @@ public class ModEvents {
                             //LOTM.LOGGER.info("Calling regular event: {}", obj.toString());
                             obj.use(event);
                         } catch (Exception e) {
-                            LOTM.LOGGER.info("ISSUE WITH TICK EVENT");
+                            IFunction obj = listW.get(i);
+                            LOTM.LOGGER.info("ISSUE WITH TICK EVENT BECAUSE OF " + obj.toString());
                         }
                     }
                 }
@@ -633,7 +635,7 @@ public class ModEvents {
     @SubscribeEvent
     public static void blockRightClickEvent(PlayerInteractEvent.RightClickBlock event) {
         ApprenticeClass.doorRightClick(event);
-        FactionData.factionChestProtection(event);
+        FactionData.factionBlockInteractProtection(event);
     }
 
     @SubscribeEvent
@@ -657,6 +659,12 @@ public class ModEvents {
     @SubscribeEvent
     public static void blockBreakEvent(BlockEvent.BreakEvent event) {
         SpiritWorldContaminationData.onBlockBreak(event);
+        FactionData.factionBlockBreakProtection(event);
+    }
+
+    @SubscribeEvent
+    public static void blockPlaceEvent(BlockEvent.EntityPlaceEvent event) {
+        FactionData.factionBlockPlaceProtection(event);
     }
 
 
@@ -1042,7 +1050,7 @@ public class ModEvents {
             }
             boolean isValidPlayerAttack = false;
             boolean areAllies = false;
-            if (entityAttacker instanceof Player || (entityAttacker instanceof Projectile projectile && projectile.getOwner() != null && projectile.getOwner() instanceof Player)) {
+            if (entityAttacker instanceof Player || (entityAttacker instanceof PlayerMobEntity playerMobEntity && playerMobEntity.getCreator() != null) ||(entityAttacker instanceof Projectile projectile && projectile.getOwner() != null && projectile.getOwner() instanceof Player)) {
                 isValidPlayerAttack = true;
                 if (entityAttacker instanceof LivingEntity livingAttacker) {
                     areAllies = BeyonderUtil.areAllies(livingAttacker, livingEntity);

@@ -72,7 +72,7 @@ public class BlinkAfterimage extends LeftClickHandlerSkillP {
         LivingEntity livingEntity = event.getEntity();
         CompoundTag tag = livingEntity.getPersistentData();
         Level level = livingEntity.level();
-        if (!level.isClientSide() && !event.isCanceled()) {
+        if (!level.isClientSide() && !event.isCanceled() && !BeyonderUtil.isSupernaturalDamage(event.getSource())) {
             if (tag.getBoolean("travelerAfterimage")) {
                 float amount = 40 + ((event.getAmount() * 3) * BeyonderUtil.getDamage(livingEntity, ItemInit.BLINKAFTERIMAGE.get()));
                 if (BeyonderUtil.getSpirituality(livingEntity) >= amount) {

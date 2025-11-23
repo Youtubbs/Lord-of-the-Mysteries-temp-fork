@@ -26,7 +26,6 @@ import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickHandlerSkillP;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickType;
 import net.swimmingtuna.lotm.util.ReachChangeUUIDs;
 import org.jetbrains.annotations.NotNull;
-
 import javax.annotation.Nullable;
 import java.util.List;
 

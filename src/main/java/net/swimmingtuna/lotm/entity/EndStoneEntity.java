@@ -124,8 +124,8 @@ public class EndStoneEntity extends AbstractArrow {
                     this.level().broadcastEntityEvent(this, (byte) 3);
                     BeyonderUtil.setAsBlock(this, result.getBlockPos(), Blocks.END_STONE);
                 }
-            } else if (getRemoveAndHurt()) {
-                BeyonderUtil.destroyBlocksInSphere(this, result.getBlockPos(), 12, 30);
+            } else if (getRemoveAndHurt() && this.getOwner() != null) {
+                BeyonderUtil.destroyBlocksInSphere(this.getOwner(), result.getBlockPos(), 12, 30);
             }
             this.discard();
         }
@@ -203,19 +203,19 @@ public class EndStoneEntity extends AbstractArrow {
                             Block block = state.getBlock();
                             float blockStrength = block.defaultDestroyTime();
                             float bedrockStrength = Blocks.BEDROCK.defaultDestroyTime();
-                            if (blockStrength <= bedrockStrength) {
-                                BeyonderUtil.setAir(this, pos);
+                            if (blockStrength <= bedrockStrength && this.getOwner() != null) {
+                                BeyonderUtil.setAir(this.getOwner(), pos);
                             }
                         }
                     }
                 }
                 for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(getBB()))) {
-                    if (entity != this.getOwner()) {
+                    if (entity != this.getOwner() && this.getOwner() != null) {
                         entity.invulnerableTime = 0;
                         entity.hurtTime = 0;
                         entity.hurtDuration = 0;
                         entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), this.getDamage());
-                        BeyonderUtil.destroyBlocksInSphere(entity, entity.getOnPos(), 9,0);
+                        BeyonderUtil.destroyBlocksInSphere(this.getOwner(), entity.getOnPos(), 9,0);
                         this.discard();
                     }
                 }

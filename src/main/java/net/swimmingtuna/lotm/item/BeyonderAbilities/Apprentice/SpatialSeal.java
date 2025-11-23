@@ -2,6 +2,7 @@ package net.swimmingtuna.lotm.item.BeyonderAbilities.Apprentice;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +21,7 @@ import net.swimmingtuna.lotm.networking.packet.UpdateItemInHandC2S;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickHandlerSkillP;
 import net.swimmingtuna.lotm.util.LeftClickHandler.LeftClickType;
+import net.swimmingtuna.lotm.world.worlddata.SealStrengthenData;
 import org.jetbrains.annotations.NotNull;
 import virtuoel.pehkui.api.ScaleData;
 import virtuoel.pehkui.api.ScaleTypes;
@@ -38,6 +40,12 @@ public class SpatialSeal extends LeftClickHandlerSkillP {
     @Override
     public InteractionResult useAbility(Level level, LivingEntity player, InteractionHand hand) {
         if (!checkAll(player)) {
+            return InteractionResult.FAIL;
+        }
+        if (player.getPersistentData().getInt("keyOfStarsInProtectiveSeal") >= 1) {
+            if (player instanceof Player pPlayer) {
+                pPlayer.displayClientMessage(Component.literal("Unable to create a protective seal in another protective seal.").withStyle(ChatFormatting.RED), true);
+            }
             return InteractionResult.FAIL;
         }
         useSpirituality(player);
@@ -88,7 +96,12 @@ public class SpatialSeal extends LeftClickHandlerSkillP {
                 scaleData.setTargetScale(x);
                 spatialSealEntity.setOwnerUUID(living.getUUID());
                 spatialSealEntity.teleportTo(living.getX(), living.getY(), living.getZ());
-                spatialSealEntity.setMaxHealth(damage * 150);
+                int enhancement = 1;
+                if (living.level() instanceof ServerLevel serverLevel) {
+                    SealStrengthenData data = SealStrengthenData.getInstance(serverLevel);
+                    enhancement = data.getSealStrengthen();
+                }
+                spatialSealEntity.setMaxHealth(damage * 150 * enhancement);
                 living.level().addFreshEntity(spatialSealEntity);
                 addCooldown(living);
             } else if (living instanceof Player player) {

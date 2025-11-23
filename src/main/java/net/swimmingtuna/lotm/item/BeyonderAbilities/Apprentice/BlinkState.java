@@ -134,10 +134,12 @@ public class BlinkState extends SimpleAbilityItem {
                 }
             } else {
                 boolean wasInvisible = tag.getBoolean("wasInvisibleLastTick");
+                EventManager.removeFromRegularLoop(livingEntity, EFunctions.BLINK_STATE.get());
                 if (wasInvisible) {
                     tag.putBoolean("wasInvisibleLastTick", false);
                     BeyonderUtil.setInvisible(livingEntity, false, 0);
                 }
+                tag.putInt("doorBlinkStateDistance", 0);
             }
         }
     }

@@ -34,6 +34,7 @@ import net.swimmingtuna.lotm.entity.SpatialCageEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ItemInit;
+import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 import net.swimmingtuna.lotm.util.PositionUtils;
 import org.jetbrains.annotations.NotNull;
@@ -247,12 +248,18 @@ public class Astrolabe extends Item {
         if (position) {
             handleLocationDivination(player, targetPlayer, tag, 0);
             if (message.toLowerCase().contains("tear")) {
-                SpaceRiftEntity rift = new SpaceRiftEntity(EntityInit.SPACE_RIFT_ENTITY.get(), targetPlayer.level());
-                rift.setOwner(player);
-                rift.teleportTo(targetPlayer.getX(), targetPlayer.getY(), targetPlayer.getZ());
-                BeyonderUtil.setScale(rift, 6 - BeyonderUtil.getSequence(player));
-                rift.setMaxLife((int) (float) BeyonderUtil.getDamage(player, ItemInit.SPATIAL_TEARING.get()));
-                targetPlayer.level().addFreshEntity(rift);
+                if (BeyonderUtil.getSpirituality(player) >= 2500) {
+                    BeyonderUtil.useSpirituality(player, 2500);
+                    SpaceRiftEntity rift = new SpaceRiftEntity(EntityInit.SPACE_RIFT_ENTITY.get(), targetPlayer.level());
+                    rift.setOwner(player);
+                    SimpleAbilityItem.addCooldown(player, ItemInit.SPATIAL_TEARING.get(),900);
+                    rift.teleportTo(targetPlayer.getX(), targetPlayer.getY(), targetPlayer.getZ());
+                    BeyonderUtil.setScale(rift, 6 - BeyonderUtil.getSequence(player));
+                    rift.setMaxLife((int) (float) BeyonderUtil.getDamage(player, ItemInit.SPATIAL_TEARING.get()));
+                    targetPlayer.level().addFreshEntity(rift);
+                } else {
+                    player.displayClientMessage(Component.literal("You don't have enough spirituality for this.").withStyle(ChatFormatting.RED), true);
+                }
             } else if (message.toLowerCase().contains("to me")) {
                 Level destination = player.level();
                 BeyonderUtil.teleportEntity(targetPlayer, destination, player.getX(), player.getY(), player.getZ());

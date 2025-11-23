@@ -206,19 +206,19 @@ public class StoneEntity extends AbstractArrow {
                             Block block = state.getBlock();
                             float blockStrength = block.defaultDestroyTime();
                             float bedrockStrength = Blocks.BEDROCK.defaultDestroyTime();
-                            if (blockStrength <= bedrockStrength) {
-                                BeyonderUtil.setAir(this, pos);
+                            if (blockStrength <= bedrockStrength && this.getOwner() != null) {
+                                BeyonderUtil.setAir(this.getOwner(), pos);
                             }
                         }
                     }
                 }
                 for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(getBB()))) {
-                    if (entity != this.getOwner()) {
+                    if (entity != this.getOwner() && this.getOwner() != null) {
                         entity.hurt(BeyonderUtil.genericSource(this.getOwner(), entity), this.getDamage());
                         entity.invulnerableTime = 0;
                         entity.hurtTime = 0;
                         entity.hurtDuration = 0;
-                        BeyonderUtil.destroyBlocksInSphere(entity, entity.getOnPos(), 9,0);
+                        BeyonderUtil.destroyBlocksInSphere(this.getOwner(), entity.getOnPos(), 9,0);
                         this.discard();
                     }
                 }

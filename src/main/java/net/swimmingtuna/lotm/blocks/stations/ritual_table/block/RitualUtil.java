@@ -349,7 +349,8 @@ public class RitualUtil {
             }
         } else if (deity == BeyonderClassInit.CORPSECOLLECTOR.get()) {
             if (prayType.equals("strength")) {
-
+                BeyonderUtil.applyMobEffect(entity, MobEffects.DAMAGE_BOOST, 1800, 1, false, false);
+                BeyonderUtil.applyMobEffect(entity, MobEffects.DAMAGE_RESISTANCE, 1800, 0, false, false);
             }
             if (prayType.equals("arise")) {
 
@@ -358,7 +359,24 @@ public class RitualUtil {
 
             }
             if (prayType.equals("freeze")) {
-
+                for (LivingEntity target : BeyonderUtil.getNonAlliesNearby(entity, 30)) {
+                    if (target.level() instanceof ServerLevel serverLevel) {
+                        Vec3 sourcePos = entity.position().add(0, entity.getBbHeight() * 0.5, 0);
+                        Vec3 targetPos = target.position().add(0, target.getBbHeight() * 0.5, 0);
+                        double distance = sourcePos.distanceTo(targetPos);
+                        Vec3 direction = targetPos.subtract(sourcePos).normalize();
+                        int particleCount = (int) (distance * 5);
+                        for (int i = 0; i < particleCount; i++) {
+                            double progress = i / (double) particleCount;
+                            Vec3 pos = sourcePos.add(direction.scale(distance * progress));
+                            double offsetX = entity.getRandom().nextGaussian() * 0.02;
+                            double offsetY = entity.getRandom().nextGaussian() * 0.02;
+                            double offsetZ = entity.getRandom().nextGaussian() * 0.02;
+                            serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, pos.x, pos.y, pos.z, 1, offsetX, offsetY, offsetZ, 0.01);
+                        }
+                    }
+                    BeyonderUtil.applyParalysis(target, 100);
+                }
             }
             if (prayType.equals("soften")) {
 

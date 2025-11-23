@@ -235,6 +235,8 @@ public class BlackHoleEntity extends AbstractHurtingProjectile implements GeoEnt
                     }
                     if (distance <= 10) {
                         BeyonderUtil.applyStun(living, 20);
+                        living.teleportTo(this.getX(), this.getY(), this.getZ());
+                        living.getPersistentData().putInt("cancelTick", 5);
                     }
                     if (distance <= 5 * BeyonderUtil.getScale(this)) {
                         BeyonderUtil.setInvisible(living, true, 40);

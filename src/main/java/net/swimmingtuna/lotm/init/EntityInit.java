@@ -90,9 +90,9 @@ public class EntityInit {
     public static final RegistryObject<EntityType<LightningBallEntity>> LIGHTNING_BALL =
             ENTITIES.register("lightningball", () -> EntityType.Builder.<LightningBallEntity>of(LightningBallEntity::new, MobCategory.MISC)
                     .sized(1.0f,1.0f).clientTrackingRange(300).build("lightningball"));
-    public static final RegistryObject<EntityType<CircleEntity>> CIRCLE_ENTITY =
-            ENTITIES.register("circle", () -> EntityType.Builder.<CircleEntity>of(CircleEntity::new, MobCategory.MISC)
-                    .sized(1.0f,1.0f).build("circle"));
+    public static final RegistryObject<EntityType<BlackEntity>> BLACK_ENTITY =
+            ENTITIES.register("black_entity", () -> EntityType.Builder.<BlackEntity>of(BlackEntity::new, MobCategory.MISC)
+                    .sized(1.0f,1.0f).build("black_entity"));
     public static final RegistryObject<EntityType<BlackSphereEntity>> BLACK_SPHERE_ENTITY =
             ENTITIES.register("black_sphere_entity", () -> EntityType.Builder.<BlackSphereEntity>of(BlackSphereEntity::new, MobCategory.MISC)
                     .sized(1.0f,1.0f).clientTrackingRange(400).build(new ResourceLocation(LOTM.MOD_ID, "black_sphere_entity").toString()));

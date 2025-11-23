@@ -106,7 +106,7 @@ public class DoorMirage extends SimpleAbilityItem {
         int invincibilityCounter = tag.getInt("doorMirageInvincibilityCounter");
         int counter = tag.getInt("doorMirageDodgeCounter");
         Entity attacker = event.getSource().getEntity();
-        if (attacker != null) {
+        if (attacker != null && !BeyonderUtil.isSupernaturalDamage(event.getSource())) {
             if (doorMirage) {
                 if (invincibilityCounter > 0) {
                     event.setCanceled(true);

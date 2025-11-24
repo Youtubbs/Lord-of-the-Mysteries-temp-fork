@@ -1056,7 +1056,7 @@ public class DragonEntity extends LOTMob implements GeoEntity {
         if (!blockBelow.isValidSpawn(level, pos.below(), entityType)) {
             return false;
         }
-        if (Math.random() < 0.5) {
+        if (Math.random() < 0.75) {
             return false;
         }
 

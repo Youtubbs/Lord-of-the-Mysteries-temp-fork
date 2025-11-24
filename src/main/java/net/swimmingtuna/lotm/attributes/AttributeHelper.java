@@ -105,6 +105,26 @@ public class AttributeHelper {
         sleeplessAttributes.put(AttributeType.ARMOR_TOUGHNESS, SleeplessAttributes.armorToughnessList);
         sleeplessAttributes.put(AttributeType.DIG_SPEED, SleeplessAttributes.digSpeedList);
         PATHWAY_ATTRIBUTES.put(BeyonderClassInit.SLEEPLESS.get(), sleeplessAttributes);
+
+        // Secrets Supplicant Attributes
+        Map<AttributeType, List<Double>> secretsSupplicantAttributes = new HashMap<>();
+        secretsSupplicantAttributes.put(AttributeType.HEALTH, SecretsSupplicantAttributes.healthList);
+        secretsSupplicantAttributes.put(AttributeType.SPEED, SecretsSupplicantAttributes.speedList);
+        secretsSupplicantAttributes.put(AttributeType.ATTACK, SecretsSupplicantAttributes.attackList);
+        secretsSupplicantAttributes.put(AttributeType.JUMP, SecretsSupplicantAttributes.jumpList);
+        secretsSupplicantAttributes.put(AttributeType.DIG_SPEED, SecretsSupplicantAttributes.digSpeedList);
+        PATHWAY_ATTRIBUTES.put(BeyonderClassInit.SECRETSSUPPLICANT.get(), secretsSupplicantAttributes);
+
+        // Corpse Collector Attributes
+        Map<AttributeType, List<Double>> corpseCollectorAttributes = new HashMap<>();
+        corpseCollectorAttributes.put(AttributeType.HEALTH, CorpseCollectorAttributes.healthList);
+        corpseCollectorAttributes.put(AttributeType.SPEED, CorpseCollectorAttributes.speedList);
+        corpseCollectorAttributes.put(AttributeType.ATTACK, CorpseCollectorAttributes.attackList);
+        corpseCollectorAttributes.put(AttributeType.JUMP, CorpseCollectorAttributes.jumpList);
+        corpseCollectorAttributes.put(AttributeType.ARMOR, CorpseCollectorAttributes.armorList);
+        corpseCollectorAttributes.put(AttributeType.ARMOR_TOUGHNESS, CorpseCollectorAttributes.armorToughnessList);
+        corpseCollectorAttributes.put(AttributeType.DIG_SPEED, CorpseCollectorAttributes.digSpeedList);
+        PATHWAY_ATTRIBUTES.put(BeyonderClassInit.CORPSECOLLECTOR.get(), corpseCollectorAttributes);
     }
 
     private static double getAttributeWithPathway(LivingEntity entity, Attribute attribute, AttributeType attributeType) {

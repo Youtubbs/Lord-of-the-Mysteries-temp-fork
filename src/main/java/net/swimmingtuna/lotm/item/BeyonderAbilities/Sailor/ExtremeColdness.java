@@ -94,10 +94,12 @@ public class ExtremeColdness extends LeftClickHandlerSkillP {
             List<LivingEntity> entities = livingEntity.level().getEntitiesOfClass(LivingEntity.class, areaOfEffect);
             for (LivingEntity entity : entities) {
                 if (entity != livingEntity && !BeyonderUtil.areAllies(livingEntity, entity) && entity.getPersistentData().getInt("affectedBySailorExtremeColdness") == 0) {
-                    EventManager.addToRegularLoop(entity, EFunctions.AFFECTEDBYEXTREMECOLDNESS.get());
-                    entity.getPersistentData().putInt("affectedBySailorExtremeColdness", 20);
-                    entity.getPersistentData().putUUID("affectedBySailorExtremeColdnessUUID", livingEntity.getUUID());
-                    entity.setTicksFrozen(1);
+                    if (!BeyonderUtil.currentPathwayMatchesNoException(entity, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                        EventManager.addToRegularLoop(entity, EFunctions.AFFECTEDBYEXTREMECOLDNESS.get());
+                        entity.getPersistentData().putInt("affectedBySailorExtremeColdness", 20);
+                        entity.getPersistentData().putUUID("affectedBySailorExtremeColdnessUUID", livingEntity.getUUID());
+                        entity.setTicksFrozen(1);
+                    }
                 }
             }
             List<Entity> entities1 = livingEntity.level().getEntitiesOfClass(Entity.class, areaOfEffect);

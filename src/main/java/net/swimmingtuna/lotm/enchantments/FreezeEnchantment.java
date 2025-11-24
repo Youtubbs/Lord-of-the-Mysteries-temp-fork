@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
 
 import java.util.Map;
@@ -84,7 +85,7 @@ public class FreezeEnchantment extends Enchantment {
                 }
                 EnchantmentHelper.setEnchantments(enchantments, weapon);
                 int sequence = BeyonderUtil.getSequence(livingAttacker);
-                if (pTarget instanceof LivingEntity living) {
+                if (pTarget instanceof LivingEntity living && !BeyonderUtil.currentPathwayMatchesNoException(living, BeyonderClassInit.CORPSECOLLECTOR.get())) {
                     BeyonderUtil.applyParalysis(living, 60);
                 }
             }

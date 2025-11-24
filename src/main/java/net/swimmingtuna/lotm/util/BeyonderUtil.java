@@ -39,6 +39,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -3167,6 +3169,30 @@ public class BeyonderUtil {
             }
         }
     }
+
+    public static boolean isUndead(LivingEntity entity) {
+        if (entity == null) return false;
+
+        if (entity instanceof Zombie) return true;
+        if (entity instanceof Skeleton) return true;
+        if (entity instanceof Stray) return true;
+        if (entity instanceof Husk) return true;
+        if (entity instanceof Drowned) return true;
+        if (entity instanceof WitherSkeleton) return true;
+        if (entity instanceof Phantom) return true;
+        String name = entity.getName().getString().toLowerCase();
+        String[] undeadKeywords = {
+                "zombie", "skeleton", "spirit", "ghost",
+                "wraith", "specter", "spectre", "phantom",
+                "undead", "ghoul", "shade"
+        };
+        for (String key : undeadKeywords) {
+            if (name.contains(key)) return true;
+        }
+
+        return false;
+    }
+
 
     public static void teleportEntityTroughDimensionsChat(Entity entity, ResourceLocation dimensionKey, double x, double y, double z) {
         if (entity == null || entity.level().isClientSide()) {

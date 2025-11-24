@@ -5,8 +5,10 @@ import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.*;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Apprentice.ApprenticeSPTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Apprentice.ApprenticeTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Apprentice.WaterWalkingLayer;
+import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.CorpseCollector.CorpseCollectorTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Monster.MonsterTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Sailor.SailorTickLayer;
+import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.SecretsSupplicant.SecretsSupplicantTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Sleepless.SleeplessTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Spectator.SpectatorTickLayer;
 import net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.Warrior.WarriorTickLayer;
@@ -17,6 +19,13 @@ public enum EFunctions {
     SLEEPLESS_TICK(new SleeplessTickLayer()),
     SLEEP_TICK(new SleepTickLayer()),
     SLEEPLESS_POEM_TICK(new SleeplessPoemTickLayer()),
+
+    //CORPSE COLLECTOR
+    SECRETS_SUPPLICANT_TICK(new SecretsSupplicantTickLayer()),
+
+    //SECRETS SUPPLICANT
+    CORPSE_COLLECTOR_TICK(new CorpseCollectorTickLayer()),
+
 
     //APPRENTICE
     APPRENTICE_SP_TICK(new ApprenticeSPTickLayer()),

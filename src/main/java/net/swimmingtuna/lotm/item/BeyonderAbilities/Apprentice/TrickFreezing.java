@@ -38,7 +38,7 @@ import java.util.List;
 
 public class TrickFreezing extends LeftClickHandlerSkillP {
     public TrickFreezing(Properties properties) {
-        super(properties, BeyonderClassInit.APPRENTICE, 8, 70, 300,18,18);
+        super(properties, BeyonderClassInit.APPRENTICE, 8, 70, 300, 18, 18);
     }
 
     @Override
@@ -71,7 +71,9 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
 
     public static void freezeEntity(LivingEntity livingEntity, LivingEntity target) {
         if (!livingEntity.level().isClientSide() && !target.level().isClientSide()) {
-            BeyonderUtil.applyParalysis(target, (int) BeyonderUtil.getDamage(livingEntity,ItemInit.TRICKFREEZING.get()));
+            if (!BeyonderUtil.currentPathwayMatchesNoException(target, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                BeyonderUtil.applyParalysis(target, (int) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKFREEZING.get()));
+            }
             if (target.level() instanceof ServerLevel serverLevel) {
                 Vec3 sourcePos = livingEntity.position().add(0, livingEntity.getBbHeight() * 0.5, 0);
                 Vec3 targetPos = target.position().add(0, target.getBbHeight() * 0.5, 0);
@@ -95,8 +97,10 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
             int damage = (int) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKFREEZING.get());
             DimensionalSightTileEntity dimensionalSightTileEntity = BeyonderUtil.findNearbyDimensionalSight(livingEntity);
             if (dimensionalSightTileEntity != null && dimensionalSightTileEntity.getScryTarget() != null) {
-                for (LivingEntity living : BeyonderUtil.checkEntitiesInLocation(livingEntity, (float) (damage ), (float) dimensionalSightTileEntity.getScryTarget().getX(), (float) dimensionalSightTileEntity.getScryTarget().getY(), (float) dimensionalSightTileEntity.getScryTarget().getZ())) {
-                    BeyonderUtil.applyParalysis(living, damage / 3);
+                for (LivingEntity living : BeyonderUtil.checkEntitiesInLocation(livingEntity, (float) (damage), (float) dimensionalSightTileEntity.getScryTarget().getX(), (float) dimensionalSightTileEntity.getScryTarget().getY(), (float) dimensionalSightTileEntity.getScryTarget().getZ())) {
+                    if (!BeyonderUtil.currentPathwayMatchesNoException(living, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                        BeyonderUtil.applyParalysis(living, damage / 3);
+                    }
                 }
                 Level level = dimensionalSightTileEntity.getScryTarget().level();
                 BlockPos centerPos = dimensionalSightTileEntity.getScryTarget().blockPosition();
@@ -114,7 +118,9 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
             }
             for (LivingEntity living : livingEntity.level().getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(damage))) {
                 if (living != livingEntity && !BeyonderUtil.areAllies(livingEntity, living)) {
-                    BeyonderUtil.applyParalysis(living,(int) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKFREEZING.get()) / 3);
+                    if (!BeyonderUtil.currentPathwayMatchesNoException(living, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                        BeyonderUtil.applyParalysis(living, (int) BeyonderUtil.getDamage(livingEntity, ItemInit.TRICKFREEZING.get()) / 3);
+                    }
                 }
             }
             Level level = livingEntity.level();
@@ -187,6 +193,7 @@ public class TrickFreezing extends LeftClickHandlerSkillP {
     public static boolean isOnSurface(Level level, BlockPos pos) {
         return level.canSeeSky(pos.above()) || !level.getBlockState(pos.above()).isSolid();
     }
+
     @Override
     public <T> LeftClickType getleftClickEmpty(T item) {
         return new UpdateItemInHandC2S((Integer) item, new ItemStack(ItemInit.TRICKLOUDNOISE.get()));

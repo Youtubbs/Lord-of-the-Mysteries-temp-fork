@@ -34,28 +34,29 @@ public class SecretsSupplicantClass implements BeyonderClass {
 
     @Override
     public List<Integer> divination() {
-        return List.of(20, 15, 13, 9, 5, 2, 1, 1, 1, 1);
+        return List.of(40, 33, 27, 20, 16, 8, 5, 4, 2, 2);
     }
 
     @Override
     public List<Integer> spiritualityLevels() {
-        return List.of(10000, 5000, 3000, 1800, 1200, 700, 450, 300, 175, 125);
+        return List.of(30000, 12000, 7000, 3500, 2300, 900, 550, 400, 225, 150);
     }
 
     @Override
     public List<Integer> mentalStrength() {
-        return List.of(500, 360, 235, 188, 161, 115, 88, 72, 46, 37);
+        return List.of(450, 320, 210, 175, 150, 110, 80, 70, 50, 33);
     }
 
     @Override
     public List<Integer> spiritualityRegen() {
-        return List.of(34, 22, 16, 12, 10, 8, 6, 5, 3, 2);
+        return List.of(52, 34, 26, 17, 12, 8, 7, 6, 4, 3);
     }
 
     @Override
     public void applyAllModifiers(LivingEntity entity, int seq) {
 
     }
+
     @Override
     public Multimap<Integer, Item> getItems() {
         HashMultimap<Integer, Item> items = HashMultimap.create();
@@ -65,7 +66,7 @@ public class SecretsSupplicantClass implements BeyonderClass {
 
     @Override
     public ChatFormatting getColorFormatting() {
-        return ChatFormatting.LIGHT_PURPLE;
+        return ChatFormatting.DARK_RED;
     }
 
     @Override

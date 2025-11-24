@@ -797,6 +797,9 @@ public class ModEvents {
                 }
                 CompoundTag sourceTag = entitySource.getPersistentData();
                 if (entity instanceof LivingEntity living) {
+                    if (BeyonderUtil.isUndead(living) && BeyonderUtil.currentPathwayMatchesNoException(living, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                        event.setAmount(event.getAmount() * 1.5f);
+                    }
                     if (BeyonderUtil.getDreamIntoReality(living) >= 2) {
                         event.setAmount(event.getAmount() / BeyonderUtil.getDreamIntoReality(living));
                     }
@@ -961,6 +964,10 @@ public class ModEvents {
         if (!level.isClientSide()) {
             if (entityAttacker != null) {
                 entityAttacker.getPersistentData().putInt("solomonsMaskDeathTimer", 0);
+            }
+            if (entityAttacker instanceof LivingEntity living && entityAttacker.getPersistentData().getInt("secretsSupplicantKill") == 0 && BeyonderUtil.currentPathwayMatchesNoException(living, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                living.getPersistentData().putInt("secretsSupplicantKill", 200);
+                living.getPersistentData().putInt("secretsSupplicantSacrifice", 0);
             }
             if (ConcealedSpaceUtils.insideConcealedSpace(livingEntity)) {
                 if (level.dimension().equals(DimensionInit.CONCEALED_SPACE_LEVEL_KEY)) {
@@ -1214,6 +1221,13 @@ public class ModEvents {
                     event.setNewTarget(alternativeTarget);
                 } else {
                     event.setNewTarget(null);
+                }
+            }
+        }
+        if (BeyonderUtil.isUndead(mob)) {
+            if (mob.getLastAttacker() != newTarget || mob.getLastDamageSource().getEntity() != newTarget) {
+                if (BeyonderUtil.currentPathwayMatchesNoException(newTarget, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                    event.setCanceled(true);
                 }
             }
         }

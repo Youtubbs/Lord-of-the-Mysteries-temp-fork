@@ -39,17 +39,17 @@ public class CorpseCollectorClass implements BeyonderClass {
 
     @Override
     public List<Integer> spiritualityLevels() {
-        return List.of(10000, 5000, 3000, 1800, 1200, 700, 450, 300, 175, 125);
+        return List.of(45000, 18000, 11000, 5400, 3500, 1700, 950, 680, 370, 260);
     }
 
     @Override
     public List<Integer> mentalStrength() {
-        return List.of(560, 380, 285, 220, 180, 140, 100, 80, 65, 40);
+        return List.of(540, 380, 290, 230, 190, 120, 90, 70, 60, 35);
     }
 
     @Override
     public List<Integer> spiritualityRegen() {
-        return List.of(34, 22, 16, 12, 10, 8, 6, 5, 3, 2);
+        return List.of(50, 33, 25, 15, 12, 9, 7, 6, 4, 3);
     }
 
 

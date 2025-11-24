@@ -513,6 +513,9 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
         if (level.getLevel().dimension() != Level.OVERWORLD) {
             return false;
         }
+        if (Math.random() < 0.5) {
+            return false;
+        }
         return level.getFluidState(pos).is(FluidTags.WATER);
     }
 

@@ -37,6 +37,7 @@
     "ItemInHandRendererMixin",
     "ItemRendererMixin",
     "LevelRendererMixin",
+    "LightTextureMixin",
     "StructureBlockRenderMixin"
   ],
   "server": [],

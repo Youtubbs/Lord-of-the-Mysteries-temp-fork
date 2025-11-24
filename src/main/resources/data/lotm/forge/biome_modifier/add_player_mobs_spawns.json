@@ -3,7 +3,7 @@
   "entity": "minecraft:zombie",
   "spawners": {
     "type": "lotm:player_mob",
-    "weight": 95,
+    "weight": 15,
     "minCount": 4,
     "maxCount": 4
   }

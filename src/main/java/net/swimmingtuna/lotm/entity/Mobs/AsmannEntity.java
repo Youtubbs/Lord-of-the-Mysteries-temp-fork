@@ -560,7 +560,9 @@ public class AsmannEntity extends LOTMob implements GeoEntity {
         if (blockLight > 7) {
             return false;
         }
-
+        if (Math.random() < 0.5) {
+            return false;
+        }
         BlockState blockBelow = level.getBlockState(pos.below());
         if (!blockBelow.isValidSpawn(level, pos.below(), entityType)) {
             return false;

@@ -518,7 +518,7 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
             return false;
         }
         
-        if (Math.random() < 0.3) {
+        if (Math.random() < 0.7) {
             return false;
         }
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();

@@ -168,6 +168,15 @@ public class MonsterClass implements BeyonderClass {
                         applyMobEffect(player, MobEffects.DAMAGE_RESISTANCE, 60, resistance + 2, true, true);
                     }
                 }
+                if (sequenceLevel <= 2) {
+                    float flySpeed = 0.12f;
+                    if (sequenceLevel == 2) {
+                        flySpeed = 0.10f;
+                    } else if (sequenceLevel == 1) {
+                        flySpeed = 0.11f;
+                    }
+                    BeyonderUtil.startCanFly(player, flySpeed, 40);
+                }
             } else {
                 applyRandomWeaponEffects(player, sequenceLevel);
             }

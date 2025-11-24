@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
@@ -164,9 +165,12 @@ public class RitualUtil {
                 }
             }
             if (prayType.equals("battle hypnosis")) {
-                for (LivingEntity living : BeyonderUtil.getNonAlliesNearby(entity, 20)) {
-                    BeyonderUtil.applyBattleHypnotism(living, 200);
-                }
+                AABB boundingBox = new AABB(entity.getOnPos()).inflate(30);
+                level.getEntitiesOfClass(LivingEntity.class, boundingBox, LivingEntity::isAlive).forEach(livingEntity -> {
+                    if (livingEntity != entity) {
+                        BeyonderUtil.applyBattleHypnotism(livingEntity, 160);
+                    }
+                });
             }
             if (prayType.equals("sight")) {
                 BeyonderUtil.applyMobEffect(entity, MobEffects.NIGHT_VISION, 12000, 0, false, false);
@@ -580,6 +584,7 @@ public class RitualUtil {
             }
             if (entitySourceOwner.getPersistentData().getInt("secretsSupplicantWither") >= 1) {
                 BeyonderUtil.applyMobEffect(attacked, MobEffects.WITHER, 200, 5, false,false);
+                entitySourceOwner.getPersistentData().putInt("secretsSupplicantWither", entitySourceOwner.getPersistentData().getInt("secretsSupplicantWither") - 1);
             }
         }
     }

@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.swimmingtuna.lotm.capabilities.sealed_data.SealedUtils;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.ItemInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
@@ -42,27 +43,31 @@ public class Discern extends SimpleAbilityItem {
     }
 
     private void discern(LivingEntity player) {
-        if (!player.level().isClientSide() && player instanceof Player pPlayer) {
-            for (Item item : BeyonderUtil.getAbilities(player)) {
-                if (item != ItemInit.DISCERN.get()) {
-                    pPlayer.getCooldowns().removeCooldown(item);
+        if (!player.level().isClientSide()) {
+            SealedUtils.removeAllSeals(player);
+            if (player instanceof Player pPlayer) {
+                for (Item item : BeyonderUtil.getAbilities(player)) {
+                    if (item != ItemInit.DISCERN.get()) {
+                        pPlayer.getCooldowns().removeCooldown(item);
+                    }
                 }
-            }
-        } else {
-            CompoundTag persistentData = player.getPersistentData();
-            List<String> cooldownKeys = new ArrayList<>();
-            for (String key : persistentData.getAllKeys()) {
-                if (key.startsWith("abilityCooldownFor")) {
-                    cooldownKeys.add(key);
+            } else {
+                CompoundTag persistentData = player.getPersistentData();
+                List<String> cooldownKeys = new ArrayList<>();
+                for (String key : persistentData.getAllKeys()) {
+                    if (key.startsWith("abilityCooldownFor")) {
+                        cooldownKeys.add(key);
+                    }
                 }
-            }
-            for (String key : cooldownKeys) {
-                if (!key.equals("abilityCooldownFor" + ItemInit.DISCERN.get().getDescription().getString())) {
-                    persistentData.putInt(key, 0);
+                for (String key : cooldownKeys) {
+                    if (!key.equals("abilityCooldownFor" + ItemInit.DISCERN.get().getDescription().getString())) {
+                        persistentData.putInt(key, 0);
+                    }
                 }
             }
         }
     }
+
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.literal("Upon use, Discern between your reality and dream self, resetting all your ability cooldowns."));
@@ -72,6 +77,7 @@ public class Discern extends SimpleAbilityItem {
         tooltipComponents.add(SimpleAbilityItem.getClassText(this.requiredSequence, this.requiredClass.get()));
         super.baseHoverText(stack, level, tooltipComponents, tooltipFlag);
     }
+
     @Override
     public @NotNull Rarity getRarity(ItemStack pStack) {
         return Rarity.create("SPECTATOR_ABILITY", ChatFormatting.AQUA);
@@ -83,7 +89,7 @@ public class Discern extends SimpleAbilityItem {
         for (Item item : BeyonderUtil.getAbilities(livingEntity)) {
             int cooldown = BeyonderUtil.getCooldownsForAbility(livingEntity, item);
             if (cooldown != 0) {
-                priority +=  cooldown / 20;
+                priority += cooldown / 20;
             }
             if (priority >= 100) {
                 priority = 100;

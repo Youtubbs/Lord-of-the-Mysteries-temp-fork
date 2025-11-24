@@ -4409,6 +4409,38 @@ public class BeyonderUtil {
         }
     }
 
+    public static void startCanFly(LivingEntity livingEntity, float flySpeed, int flyTime) {
+        if (!livingEntity.level().isClientSide()) {
+            float boostedFlySpeed = flySpeed;
+            if (currentPathwayAndSequenceMatchesNoException(livingEntity, BeyonderClassInit.SAILOR.get(), 8)) {
+                float health = livingEntity.getHealth();
+                float maxHealth = livingEntity.getMaxHealth();
+                int percentHealth = (int) ((health / maxHealth) * 100);
+                int missingHealthPercent = 100 - percentHealth;
+                float speedBoost = (missingHealthPercent / 10.0f) * 0.02f;
+                boostedFlySpeed = flySpeed + speedBoost;
+            }
+            if (livingEntity instanceof Player pPlayer) {
+                Abilities playerAbilities = pPlayer.getAbilities();
+                if (!pPlayer.isCreative()) {
+                    playerAbilities.mayfly = true;
+                    playerAbilities.setFlyingSpeed(boostedFlySpeed);
+                }
+                pPlayer.onUpdateAbilities();
+                if (livingEntity instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.connection.send(new ClientboundPlayerAbilitiesPacket(playerAbilities));
+                }
+            } else if (livingEntity instanceof PlayerMobEntity playerMobEntity) {
+                playerMobEntity.setIsFlying(true);
+                playerMobEntity.setFlySpeed(boostedFlySpeed);
+            } else if (livingEntity instanceof LOTMob lotMob) {
+                lotMob.setIsFlying(true);
+            }
+            livingEntity.getPersistentData().putInt("LOTMFlying", flyTime);
+            livingEntity.getPersistentData().putFloat("LOTMFlySpeed", boostedFlySpeed);
+        }
+    }
+
     public static boolean canFly(LivingEntity livingEntity) {
         if (livingEntity instanceof Player player) {
             return player.getAbilities().mayfly;

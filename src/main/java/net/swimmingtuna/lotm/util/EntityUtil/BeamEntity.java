@@ -279,7 +279,9 @@ public abstract class BeamEntity extends LOTMProjectile {
                 }
                 List<Entity> entities = this.checkCollisions(new Vec3(this.getX(), this.getY(), this.getZ()), new Vec3(this.endPosX, this.endPosY, this.endPosZ));
                 for (Entity entity : entities) {
-                    if (entity == owner) continue;
+                    if (!this.getPersistentData().getBoolean("beamIgnoreOwner")) {
+                        if (entity == owner) continue;
+                    }
                     if (getIsDragonBreath() && this.getOwner() != null && this.getOwner() instanceof LivingEntity livingOwner && entity instanceof LivingEntity livingEntity && !BeyonderUtil.areAllies(livingOwner, livingEntity)) {
                         BeyonderUtil.applyMentalDamage(livingOwner, livingEntity, this.getDamage());
                     } else if (getIsDragonBreath() && this.getOwner() == null && entity instanceof LivingEntity livingEntity) {
@@ -640,7 +642,14 @@ public abstract class BeamEntity extends LOTMProjectile {
         );
         List<Entity> entities = new ArrayList<>();
         for (Entity entity : this.level().getEntitiesOfClass(Entity.class, entityBounds)) {
-            if (entity == this.getOwner() || entity == this) continue;
+            if (entity == this) {
+                continue;
+            }
+            if (!this.getPersistentData().getBoolean("beamIgnoreOwner")) {
+                if (entity == this.getOwner()) {
+                    continue;
+                }
+            }
             AABB entityBox = entity.getBoundingBox();
             if (rayIntersectsBox(from, to, entityBox)) {
                 entities.add(entity);
@@ -865,8 +874,13 @@ public abstract class BeamEntity extends LOTMProjectile {
         Vec3 closestHitPos = null;
         double closestDistance = maxDistance;
         for (Entity entity : this.level().getEntities(this.getOwner(), searchBox)) {
-            if (entity == this.getOwner() || entity == this) {
+            if (entity == this) {
                 continue;
+            }
+            if (!this.getPersistentData().getBoolean("beamIgnoreOwner")) {
+                if (entity == this.getOwner()) {
+                    continue;
+                }
             }
 
             AABB entityBox = entity.getBoundingBox();

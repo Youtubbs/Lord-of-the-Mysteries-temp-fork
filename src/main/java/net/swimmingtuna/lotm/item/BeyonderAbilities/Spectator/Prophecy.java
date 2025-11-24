@@ -363,17 +363,17 @@ public class Prophecy extends LeftClickHandlerSkill {
         tooltipComponents.add(Component.literal("You can use Prophecy in two ways. Firstly, it can be used to instantly manifest a prophecy of your choice. It can also be used by holding it in your hand and typing in this way, (Player Name) will (Prophecy Event) in (Number) (Seconds/Minutes)"));
         tooltipComponents.add(Component.literal("Left Click to Cycle Between Prophecies"));
         tooltipComponents.add(Component.literal("Prophecy Events are ")
-                .append(Component.literal("encounter a meteor ").withStyle(ChatFormatting.RED))
-                .append(Component.literal("encounter a tornado ").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal("encounter an earthquake ").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x8B4513))))
-                .append(Component.literal("encounter a plague ").withStyle(ChatFormatting.DARK_GREEN))
-                .append(Component.literal("encounter a sinhkole ").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x8B4513))))
-                .append(Component.literal("encounter weakness ").withStyle(ChatFormatting.YELLOW))
+                .append(Component.literal("meteor ").withStyle(ChatFormatting.RED))
+                .append(Component.literal("tornado ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("earthquake ").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x8B4513))))
+                .append(Component.literal("plague ").withStyle(ChatFormatting.DARK_GREEN))
+                .append(Component.literal("sinhkole ").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x8B4513))))
+                .append(Component.literal("weakness ").withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal("(abilities included) "))
-                .append(Component.literal("be healed ").withStyle(ChatFormatting.GREEN))
-                .append(Component.literal("be lucky ").withStyle(ChatFormatting.AQUA))
-                .append(Component.literal("be unlucky ").withStyle(ChatFormatting.RED))
-                .append(Component.literal("have potion success ").withStyle(ChatFormatting.GREEN))
+                .append(Component.literal("healed ").withStyle(ChatFormatting.GREEN))
+                .append(Component.literal("lucky ").withStyle(ChatFormatting.AQUA))
+                .append(Component.literal("unlucky ").withStyle(ChatFormatting.RED))
+                .append(Component.literal("demise ").withStyle(ChatFormatting.GREEN))
         );
 
 

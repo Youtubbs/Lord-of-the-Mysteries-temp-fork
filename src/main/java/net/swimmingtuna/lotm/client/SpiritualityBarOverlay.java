@@ -83,14 +83,21 @@ public class SpiritualityBarOverlay implements IGuiOverlay {
         guiGraphics.blit(TEXTURE, barX, barY, spriteX, spriteY, imageWidth, IMAGE_HEIGHT, 256, 256);
         guiGraphics.blit(TEXTURE, barX, barY, spriteX, spriteY + IMAGE_HEIGHT, (int) (imageWidth * Math.min(spirituality / maxSpirituality, 1)), IMAGE_HEIGHT);
 
-        int textX, textY;
-        String spiritualityFraction = (Mth.floor(spirituality)) + "/" + Mth.floor(maxSpirituality);
-
-        textX = barX + imageWidth / 2;
-        textY = barY + (anchor == Anchor.XP ? ICON_ROW_HEIGHT / 3 : ICON_ROW_HEIGHT);
-
         if (ClientConfigs.SPIRITUALITY_BAR_TEXT_VISIBLE.get()) {
-            guiGraphics.drawCenteredString(gui.getFont(), spiritualityFraction, textX, textY, TEXT_COLOR);
+            // Format spirituality value as integer
+            String spiritualityFraction = String.valueOf((int) spirituality);
+
+            float textScale = 0.85f;
+            int textOffsetX = 30;
+
+            int textX = barX + imageWidth / 2 + textOffsetX;
+            int textY = barY + (anchor == Anchor.XP ? ICON_ROW_HEIGHT / 3 : ICON_ROW_HEIGHT);
+
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(textX, textY, 0);
+            guiGraphics.pose().scale(textScale, textScale, 1.0f);
+            guiGraphics.drawCenteredString(gui.getFont(), spiritualityFraction, 0, 0, TEXT_COLOR);
+            guiGraphics.pose().popPose();
         }
     }
 

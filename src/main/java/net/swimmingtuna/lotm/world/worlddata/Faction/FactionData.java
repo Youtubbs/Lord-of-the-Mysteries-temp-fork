@@ -347,6 +347,24 @@ public class FactionData extends SavedData {
         return true;
     }
 
+    public boolean playerLeavesFaction(String factionName, UUID player) {
+        Faction faction = factions.get(factionName);
+        if (faction == null) {
+            return false; // Faction doesn't exist
+        }
+
+        // Leaders cannot leave - they must either disband or transfer leadership
+        if (player.equals(faction.getLeader())) {
+            return false;
+        }
+
+        // Remove player from faction
+        faction.removeMember(player);
+        playerFactions.remove(player);
+        setDirty();
+        return true;
+    }
+
     private boolean canRemovePlayer(FactionRank removerRank, FactionRank targetRank) {
         if (removerRank == null || targetRank == null) return false;
 
@@ -1218,6 +1236,8 @@ public class FactionData extends SavedData {
     public static void cancelPendingInvite(UUID playerUUID) {
         pendingInvites.remove(playerUUID);
     }
+
+
 
     public static void factionBlockBreakProtection(BlockEvent.BreakEvent event) {
         if (!Configs.COMMON.factionsEnabled.get()) {

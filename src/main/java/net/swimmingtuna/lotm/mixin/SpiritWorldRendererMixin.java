@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LevelRenderer.class)
 public class SpiritWorldRendererMixin {
 
+    /*
     @WrapOperation(method = "renderChunkLayer", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/shaders/Uniform;set(FFF)V", ordinal = 0))
     public void renderLayer(Uniform instance, float pX, float pY, float pZ, Operation<Void> original) {
         Minecraft mc = Minecraft.getInstance();
@@ -70,4 +71,6 @@ public class SpiritWorldRendererMixin {
             original.call(instance, pX, pY, pZ);
         }
     }
+    
+     */
 }

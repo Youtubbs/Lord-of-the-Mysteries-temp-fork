@@ -188,20 +188,22 @@ public class SpectatorClass implements BeyonderClass {
         }
     }
 
-    public static final Pattern PROPHECY_PATTERN = Pattern.compile("(\\w+) will (.*?) in (\\d+) (second|seconds|minute|minutes)");
+    public static final Pattern PROPHECY_PATTERN = Pattern.compile("(\\w+)\\s+(.+?)\\s+(\\d+)\\s*(s|second|seconds|m|minute|minutes)", Pattern.CASE_INSENSITIVE);
     public static final Map<String, String> EVENT_TO_TAG = new HashMap<>();
 
     static {
-        EVENT_TO_TAG.put("encounter a meteor", "spectatorProphesizedMeteor");
-        EVENT_TO_TAG.put("encounter a tornado", "spectatorProphesizedTornado"); //
-        EVENT_TO_TAG.put("encounter an earthquake", "spectatorProphesizedEarthquake");
-        EVENT_TO_TAG.put("encounter a plague", "spectatorProphesizedPlague");
-        EVENT_TO_TAG.put("have potion success", "spectatorProphesizedGuaranteedPotion");
-        EVENT_TO_TAG.put("encounter weakness", "spectatorProphesizedWeakness");
-        EVENT_TO_TAG.put("encounter a sinkhole", "spectatorProphesizedSinkhole");
-        EVENT_TO_TAG.put("be healed", "spectatorProphesizedHealed");
-        EVENT_TO_TAG.put("be lucky", "spectatorProphesizedLuck");
-        EVENT_TO_TAG.put("be unlucky", "spectatorProphesizedMisfortune");
+        EVENT_TO_TAG.put("meteor", "spectatorProphesizedMeteor");
+        EVENT_TO_TAG.put("tornado", "spectatorProphesizedTornado");
+        EVENT_TO_TAG.put("earthquake", "spectatorProphesizedEarthquake");
+        EVENT_TO_TAG.put("plague", "spectatorProphesizedPlague");
+        EVENT_TO_TAG.put("potion", "spectatorProphesizedGuaranteedPotion");
+        EVENT_TO_TAG.put("weakness", "spectatorProphesizedWeakness");
+        EVENT_TO_TAG.put("sinkhole", "spectatorProphesizedSinkhole");
+        EVENT_TO_TAG.put("healed", "spectatorProphesizedHealed");
+        EVENT_TO_TAG.put("lucky", "spectatorProphesizedLuck");
+        EVENT_TO_TAG.put("luck", "spectatorProphesizedLuck");
+        EVENT_TO_TAG.put("unlucky", "spectatorProphesizedMisfortune");
+        EVENT_TO_TAG.put("demise", "spectatorProphesizedDemise");
     }
 
     public static void prophecyTickEvent(LivingEvent.LivingTickEvent event) {
@@ -225,6 +227,11 @@ public class SpectatorClass implements BeyonderClass {
             int luck = tag.getInt("spectatorProphesizedLuck");
             int sinkhole = tag.getInt("spectatorProphesizedSinkhole");
             int misfortune = tag.getInt("spectatorProphesizedMisfortune");
+            int demise = tag.getInt("spectatorProphesizedDemise");
+            if (demise == 1) {
+                EventManager.addToRegularLoop(livingEntity, EFunctions.PROPHESISE_TICK.get());
+                livingEntity.addEffect(new MobEffectInstance(ModEffects.SPECTATORDEMISE.get(), 600, 1, false, false));
+            }
             if (sinkhole == 1) {
                 tag.putInt("spectatorProphecySinkholeOccurence", 80);
             }

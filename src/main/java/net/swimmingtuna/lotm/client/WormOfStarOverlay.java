@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.util.ClientData.ClientSequenceData;
 import net.swimmingtuna.lotm.util.ClientData.ClientWormOfStarData;
 
 public class WormOfStarOverlay implements IGuiOverlay {
@@ -22,6 +23,9 @@ public class WormOfStarOverlay implements IGuiOverlay {
     static final int TEXT_COLOR = ChatFormatting.BLUE.getColor();
 
     public static boolean shouldShowWormCounter(Player player) {
+        if (!ClientSequenceData.getPathway().sequenceNames().get(9).equalsIgnoreCase("apprentice")) {
+            return false;
+        }
         return !player.isSpectator() && ClientWormOfStarData.getWormCount() > 0;
     }
 

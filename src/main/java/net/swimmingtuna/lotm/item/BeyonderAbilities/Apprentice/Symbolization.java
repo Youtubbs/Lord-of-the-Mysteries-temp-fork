@@ -68,6 +68,10 @@ public class Symbolization extends SimpleAbilityItem {
         }
     }
 
+    public static boolean isSymbolized(LivingEntity living) {
+        return living.getPersistentData().getBoolean("planeswalkerSymbolization");
+    }
+
 
     public static void symbolizationTick(LivingEvent.LivingTickEvent event) {
         LivingEntity living = event.getEntity();

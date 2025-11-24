@@ -27,11 +27,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -42,6 +44,7 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -65,7 +68,10 @@ import net.swimmingtuna.lotm.caps.BeyonderHolderAttacher;
 import net.swimmingtuna.lotm.client.Configs;
 import net.swimmingtuna.lotm.commands.AbilityRegisterCommand;
 import net.swimmingtuna.lotm.entity.*;
-import net.swimmingtuna.lotm.entity.Mobs.*;
+import net.swimmingtuna.lotm.entity.Mobs.GemDevouringWormEntity;
+import net.swimmingtuna.lotm.entity.Mobs.InterdimensionalHunterEntity;
+import net.swimmingtuna.lotm.entity.Mobs.LOTMob;
+import net.swimmingtuna.lotm.entity.Mobs.PlayerMobEntity;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventsProvider;
@@ -531,103 +537,6 @@ public class ModEvents {
                 BeyonderUtil.effectTick(event);
                 DimensionalSightSealEntity.dimensionalSightSealTick(livingEntity);
                 BeyonderUtil.ageHandlerTick(event);
-
-
-                //MonsterClass.luckDenial(livingEntity);
-                //MonsterCalamityIncarnation.calamityTickEvent(event);
-                //LightConcealment.lightConcealmentTick(event);
-                //SpectatorClass.demiseTick(event);
-                //AqueousLightDrown.aqueousLightDrownTick(event);
-                //ExtremeColdness.extremeColdnessTick(event);
-                //StormSeal.stormSealTick(event);
-                //SpatialMaze.mazeTick(livingEntity);
-                //AqueousLightDrown.lightTickEvent(livingEntity);
-                //TsunamiSeal.sealTick(event);
-                //FalseProphecy.falseProphecyTick(livingEntity);
-                //AuraOfChaos.auraOfChaos(event);
-                //PsycheStorm.psycheStormTick(event);
-                //AuraOfGlory.auraOfGloryAndTwilightTick(event);
-                //misfortuneLightningStorm(livingEntity);
-                //Gigantification.gigantificationDestroyBlocks(event);
-                //LightOfDawn.lightOfDawnTick(event);
-                //doubleProphecyDamageHelper(event);
-                //DoorLayering.doorLayeringTick(event);
-                //Conceptualization.conceptualizationTick(event);
-                //Starfall.starfallTick(event);
-                //MonsterClass.calamityExplosion(livingEntity);
-                //TwilightManifestation.twilightManifestationTick(event);
-                //MercuryLiquefication.mercuryArmorTick(event);
-                //MercuryLiquefication.mercuryLiqueficationTick(event);
-                //InvisibleHand.invisibleHandTick(event);
-                //Gigantification.gigantificationScale(event);
-                //EnableOrDisableProtection.warriorProtectionTick(event);
-                //GuardianBoxEntity.decrementGuardianTimer(livingEntity);
-                //EyeOfDemonHunting.eyeTick(event);
-                //WintryBlade.wintryBladeTick(event);
-                //DeathKnell.deathKnellNegativeTick(livingEntity);
-                //ProbabilityManipulationInfiniteMisfortune.inifniteMisfortune(event);
-                //probabilityManipulationWorld(livingEntity);
-                //CycleOfFate.cycleOfFateTickEvent(event);
-                //DreamWalking.dreamWalkingTick(event);
-                //MisfortuneManipulation.livingTickMisfortuneManipulation(event);
-                //ConcealedUtils.timerTick(livingEntity);
-                //DawnArmory.dawnArmorTickEvent(event);
-                //FactionData.factionDecrementer(event);
-                //envisionKingdom(livingEntity, level);
-                //SealedUtils.timerTick(livingEntity);
-                //SailorClass.rainEyesTickEvent(event);
-                //GravityManipulation.gravityManipulationTickEvent(event);
-                //PsychologicalInvisibility.psychologicalInvisibilityTick(event);
-                //Symbolization.symbolizationTick(event);
-                //ApprenticeClass.enableWaterWalking(event);
-                //SpatialCageEntity.cageTick(livingEntity);
-                //BlinkState.secretsSorcererBlinkState(event);
-                //Exile.exileTickEvent(event);
-                //DoorMirage.mirageTick(livingEntity);
-                //ApprenticeClass.apprenticeTick(event);
-                //MisfortuneImplosion.misfortuneImplosionLightning(event);
-                //VolcanicEruption.volcanicEruptionTick(event);
-                //LightningRedirection.lightningRedirectionTick(event);
-                //TrickTelekenisis.trickMasterTelekenisisPassive(event);
-                //Prophecy.prophecyTick(event);
-                //SpectatorClass.prophecyTickEvent(event);
-                //dreamIntoReality(livingEntity);
-                //acidicRainTick(livingEntity);
-                //lightningStorm(livingEntity);
-                //tsunami(livingEntity);
-                //ragingBlowsTick(livingEntity);
-                //waterSphereCheck(livingEntity);
-                //windManipulationFlight(livingEntity);
-                //sirenSongs(livingEntity);
-                //starOfLightning(livingEntity);
-                //sirenSongsTick(livingEntity);
-                //DivineHandRightEntity.divineHandCooldownDecrease(livingEntity);
-                //earthquake(livingEntity);
-                //hurricane(livingEntity);
-                //extremeColdness(livingEntity);
-                //calamityIncarnationTsunamiTick(livingEntity);
-                //envisionBarrier(livingEntity);
-                //manipulateMovement(livingEntity);
-                //consciousnessStroll(livingEntity);
-                //calamityIncarnationTornado(livingEntity);
-                //windManipulationGuide(livingEntity);
-                //RagingBlows.ragingCombo(event);
-                //windManipulationSense(livingEntity);
-                //sailorLightningTravel(livingEntity);
-                //monsterDomainIntHandler(livingEntity);
-                //nightmareTick(livingEntity);
-                //MonsterClass.calamityUndeadArmy(livingEntity);
-                //calamityLightningStorm(livingEntity);
-                //warriorDangerSense(livingEntity);
-                //MonsterClass.decrementMonsterAttackEvent(livingEntity);
-                //onChaosWalkerCombat(livingEntity);
-                //monsterDangerSense(event);
-                //GlobeOfTwilight.globeOfTwilightTick(event);
-                //SilverRapier.mercuryTick(event);
-                //FateReincarnation.monsterReincarnationChecker(event);
-                //TwilightAccelerate.twilightAccelerateTick(event);
-                //TwilightFreeze.twilightFreezeTick(event);
-                //TwilightLight.twilightLightTick(event);
             }
         }
     }
@@ -667,6 +576,16 @@ public class ModEvents {
         FactionData.factionBlockPlaceProtection(event);
     }
 
+    @SubscribeEvent
+    public static void explosionEvent(ExplosionEvent event) {
+        Explosion explosion = event.getExplosion();
+        if (Configs.COMMON.factionsEnabled.get()) {
+            Vec3 explosionLocation = explosion.getPosition();
+            if (BeyonderUtil.isChunkProtectedBE(event.getLevel(), BlockPos.containing(explosionLocation))) {
+                event.setCanceled(true);
+            }
+        }
+    }
 
     @SubscribeEvent
     public static void attackEvent(LivingAttackEvent event) {
@@ -878,6 +797,9 @@ public class ModEvents {
                 }
                 CompoundTag sourceTag = entitySource.getPersistentData();
                 if (entity instanceof LivingEntity living) {
+                    if (BeyonderUtil.getDreamIntoReality(living) >= 2) {
+                        event.setAmount(event.getAmount() / BeyonderUtil.getDreamIntoReality(living));
+                    }
                     if (living.getPersistentData().getInt("twilightGiantProtectionRitual") >= 1) {
                         event.setAmount(event.getAmount() * 0.75f);
                     }
@@ -1050,7 +972,7 @@ public class ModEvents {
             }
             boolean isValidPlayerAttack = false;
             boolean areAllies = false;
-            if (entityAttacker instanceof Player || (entityAttacker instanceof PlayerMobEntity playerMobEntity && playerMobEntity.getCreator() != null) ||(entityAttacker instanceof Projectile projectile && projectile.getOwner() != null && projectile.getOwner() instanceof Player)) {
+            if (entityAttacker instanceof Player || (entityAttacker instanceof PlayerMobEntity playerMobEntity && playerMobEntity.getCreator() != null) || (entityAttacker instanceof Projectile projectile && projectile.getOwner() != null && projectile.getOwner() instanceof Player)) {
                 isValidPlayerAttack = true;
                 if (entityAttacker instanceof LivingEntity livingAttacker) {
                     areAllies = BeyonderUtil.areAllies(livingAttacker, livingEntity);

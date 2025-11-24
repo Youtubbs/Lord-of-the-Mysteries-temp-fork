@@ -311,9 +311,6 @@ public class SpatialMaze extends SimpleAbilityItem {
 
     @Override
     public int getPriority(LivingEntity livingEntity, LivingEntity target) {
-        if (target != null && target.getHealth() > livingEntity.getHealth()) {
-            return 40;
-        }
         return 0;
     }
 

@@ -374,7 +374,7 @@ public class ServerEvents {
             }
             event.setCanceled(true);
         }
-        if (!player.level().isClientSide && player.getMainHandItem().getItem() instanceof TravelersDoor && BeyonderUtil.currentPathwayAndSequenceMatches(player, BeyonderClassInit.APPRENTICE.get(), 5)) {
+        if (!player.level().isClientSide && player.getMainHandItem().getItem() instanceof TravelersDoor && BeyonderUtil.currentPathwayAndSequenceMatchesNoException(player, BeyonderClassInit.APPRENTICE.get(), 5)) {
             if (!BeyonderUtil.currentPathwayMatches(player, BeyonderClassInit.APPRENTICE.get())) {
                 player.displayClientMessage(Component.literal("You are not of the Apprentice pathway").withStyle(ChatFormatting.BOLD, ChatFormatting.BLUE), true);
                 event.setCanceled(true);
@@ -461,6 +461,7 @@ public class ServerEvents {
             TravelersDoorWaypoint.setWaypointName(player, message);
         }
         ItemStack heldItem = player.getMainHandItem();
+
         if (!heldItem.isEmpty() && heldItem.getItem() instanceof Prophecy) {
             event.setCanceled(true);
             if (!player.getCooldowns().isOnCooldown(ItemInit.PROPHECY.get())) {
@@ -473,15 +474,18 @@ public class ServerEvents {
                         String timeUnit = matcher.group(4).toLowerCase();
                         int ticksPerSecond = 20;
                         int ticks;
-                        if (timeUnit.startsWith("second")) {
+                        // Handle both full words and abbreviations
+                        if (timeUnit.equals("s") || timeUnit.startsWith("second")) {
                             ticks = timeValue * ticksPerSecond;
                         } else {
                             ticks = timeValue * 60 * ticksPerSecond;
                         }
                         String tagKey = null;
                         String trimmedEvent = eventDescription.trim().toLowerCase();
+
+                        // Match against event keywords
                         for (Map.Entry<String, String> entry : EVENT_TO_TAG.entrySet()) {
-                            if (trimmedEvent.equals(entry.getKey().toLowerCase())) {
+                            if (trimmedEvent.contains(entry.getKey().toLowerCase())) {
                                 tagKey = entry.getValue();
                                 break;
                             }
@@ -512,7 +516,7 @@ public class ServerEvents {
 
                         }
                     } else {
-                        player.sendSystemMessage(Component.literal("Prophecy written incorrectly. Should be put in the format of (Player) will (event) in (number) (minutes/seconds).").withStyle(ChatFormatting.RED));
+                        player.sendSystemMessage(Component.literal("Prophecy written incorrectly. Should be in format: (Player) (event) (number) (s/m)").withStyle(ChatFormatting.RED));
                     }
                     event.setCanceled(true);
                 } else {

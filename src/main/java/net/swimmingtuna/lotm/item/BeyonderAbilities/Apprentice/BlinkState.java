@@ -130,7 +130,9 @@ public class BlinkState extends SimpleAbilityItem {
                 }
                 if (shouldBeInvisible != wasInvisible) {
                     tag.putBoolean("wasInvisibleLastTick", shouldBeInvisible);
-                    BeyonderUtil.setInvisible(livingEntity, true, 1);
+                    if (!Conceptualization.isConceptualized(livingEntity) || Symbolization.isSymbolized(livingEntity)) {
+                        BeyonderUtil.setInvisible(livingEntity, true, 1);
+                    }
                 }
             } else {
                 boolean wasInvisible = tag.getBoolean("wasInvisibleLastTick");

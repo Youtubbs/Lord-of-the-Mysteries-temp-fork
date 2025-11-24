@@ -89,10 +89,9 @@ public class EnvisionBarrier extends LeftClickHandlerSkillP {
     private void generateBarrier(LivingEntity player, Level level, BlockPos playerPos) {
         if (!player.level().isClientSide()) {
             int radius = player.getPersistentData().getInt("BarrierRadius");
-            int thickness = 1; // Adjust the thickness of the glass dome
+            int thickness = 1;
 
             if (domeCenter != null) {
-                // Remove the existing glass dome
                 for (Map.Entry<BlockPos, BlockState> entry : replacedBlocks.entrySet()) {
                     BlockPos worldPos = domeCenter.offset(entry.getKey());
                     BeyonderUtil.setAsBlock(player, worldPos, entry.getValue().getBlock());
@@ -123,11 +122,11 @@ public class EnvisionBarrier extends LeftClickHandlerSkillP {
 
                             BlockState currentState = level.getBlockState(worldPos);
                             if (currentState.isAir()) {
-                                BeyonderUtil.setAsBlock(player, worldPos, BlockInit.VISIONARY_BARRIER_BLOCK.get());
+                                BeyonderUtil.setAsBlockIgnoreConfig(player, worldPos, BlockInit.VISIONARY_BARRIER_BLOCK.get());
                                 replacedAirBlocks.add(pos);
                             } else {
                                 replacedBlocks.put(pos, currentState);
-                                BeyonderUtil.setAsBlock(player, worldPos, BlockInit.VISIONARY_BARRIER_BLOCK.get());
+                                BeyonderUtil.setAsBlockIgnoreConfig(player, worldPos, BlockInit.VISIONARY_BARRIER_BLOCK.get());
                             }
                         }
                     }

@@ -19,11 +19,13 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.entity.DragonBreathEntity;
 import net.swimmingtuna.lotm.entity.LightningEntity;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EFunctions;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.EventManager;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.networking.LOTMNetworkHandler;
 import net.swimmingtuna.lotm.networking.packet.ClientAngerDataS2C;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
@@ -67,7 +69,7 @@ public class SailorTickLayer implements IFunction {
         int matterTimer = player.getPersistentData().getInt("matterAccelerationEntitiesTimer");
         if (player.tickCount % 2 == 0) {
             if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(player, BeyonderClassInit.SAILOR.get(), 0) || (player.getPersistentData().getBoolean("rainEyes"))) {
-                for (Entity pEntity : player.level().getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(100))) {
+                for (Entity pEntity : player.level().getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(110))) {
                     if (!BeyonderUtil.isEntityAlly(player, pEntity)) {
                         if (BeyonderUtil.getSequence(player) == 0) {
                             if (pEntity instanceof Projectile projectile) {
@@ -99,18 +101,18 @@ public class SailorTickLayer implements IFunction {
                                     }
                                 }
                             } else if (pEntity instanceof BeamEntity beamEntity) {
-                                boolean x = beamEntity.getPersistentData().getBoolean("matterBeam");
-                                if (beamEntity.getOwner() == null || beamEntity.getOwner() instanceof Mob) {
-                                    x = true;
-                                } else if (beamEntity.getOwner() instanceof Player owner && BeyonderUtil.isLookingTowards2D(owner, player, 30)) {
-                                    x = true;
-                                }
-                                if (x) {
-                                    if (beamEntity.getPersistentData().getInt("beamRange") == 0) {
-                                        beamEntity.getPersistentData().putInt("beamRange", (int) beamEntity.getRange());
+                                if (player.tickCount % 6 == 0) {
+                                    if (beamEntity.getOwner() == null || beamEntity.getIsLivingOwner()) {
+                                        beamEntity.setRange(5);
+                                    } else if (beamEntity.getOwner() != null && beamEntity.getOwner() != player) {
+                                        beamEntity.getPersistentData().putBoolean("beamIgnoreOwner", true);
+                                        Vec3 targetPos = new Vec3(beamEntity.getOwner().getX(), beamEntity.getOwner().getY(), beamEntity.getOwner().getZ());
+                                        Vec3 currentPos = beamEntity.position();
+                                        Vec3 direction = targetPos.subtract(currentPos).normalize();
+                                        beamEntity.setRange((int) Math.min(100, beamEntity.distanceTo(beamEntity.getOwner()) + 10));
+                                        beamEntity.setIsLivingOwner(false);
+                                        beamEntity.setFixedDirection(direction);
                                     }
-                                    beamEntity.getPersistentData().putBoolean("matterBeam", true);
-                                    beamEntity.setRange((int) beamEntity.distanceTo(player) - (5 * beamEntity.getSize()));
                                 }
                             }
                         }

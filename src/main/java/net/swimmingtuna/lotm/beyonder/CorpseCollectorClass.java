@@ -6,6 +6,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.CorpseCollectorPassiveEvents;
 import net.swimmingtuna.lotm.init.ItemInit;
 
 import java.util.List;
@@ -39,7 +40,7 @@ public class CorpseCollectorClass implements BeyonderClass {
 
     @Override
     public List<Integer> spiritualityLevels() {
-        return List.of(45000, 18000, 11000, 5400, 3500, 1700, 950, 680, 370, 260);
+        return List.of(38000, 15000, 8000, 4250, 2500, 1000, 600, 440, 250, 170);
     }
 
     @Override
@@ -72,11 +73,33 @@ public class CorpseCollectorClass implements BeyonderClass {
 
     @Override
     public void removeAllEvents(LivingEntity entity) {
-
+        CorpseCollectorPassiveEvents.removeAllEvents(entity);
     }
 
     @Override
     public void addAllEvents(LivingEntity entity, int sequence) {
+        CorpseCollectorPassiveEvents.addAllEvents(entity, sequence);
+    }
 
+    public static int getMaxListenDistance(int sequence) {
+        if (sequence == 8) {
+            return 50;
+        } else if (sequence == 7) {
+            return 52;
+        } else if (sequence == 6) {
+            return 55;
+        } else if (sequence == 5) {
+            return 58;
+        } else if (sequence == 4) {
+            return 65;
+        } else if (sequence == 3) {
+            return 70;
+        } else if (sequence == 2) {
+            return 78;
+        } else if (sequence == 1) {
+            return 85;
+        } else if (sequence == 0) {
+            return 100;
+        } return 30;
     }
 }

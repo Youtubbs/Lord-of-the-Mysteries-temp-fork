@@ -39,7 +39,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
@@ -261,6 +260,77 @@ public class BeyonderUtil {
         }
         return true;
     }
+
+    public static boolean isNearProtectedChunk(Entity entity, BlockPos pos, int radiusInBlocks) {
+        if (!Configs.COMMON.factionsEnabled.get()) {
+            return false;
+        }
+        Level level = entity.level();
+        if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+
+        FactionData factionData = FactionData.getInstance(serverLevel);
+        ChunkPos entityChunkPos = new ChunkPos(pos);
+
+        // Calculate how many chunks to check based on radius
+        // A chunk is 16 blocks, so we need to check chunks within ceil(radius / 16) chunks
+        int chunkRadius = (radiusInBlocks + 15) / 16;
+
+        // Get player's faction if entity is a player
+        String playerFaction = null;
+        if (entity instanceof Player player) {
+            playerFaction = factionData.getPlayerFaction(player.getUUID());
+        }
+
+        // Check chunks in a square around the entity's position
+        for (int x = -chunkRadius; x <= chunkRadius; x++) {
+            for (int z = -chunkRadius; z <= chunkRadius; z++) {
+                ChunkPos checkChunk = new ChunkPos(entityChunkPos.x + x, entityChunkPos.z + z);
+                String chunkOwner = factionData.getChunkOwner(checkChunk, serverLevel.dimension());
+
+                if (chunkOwner != null) {
+                    // If entity is a player, check if chunk belongs to different faction
+                    if (entity instanceof Player) {
+                        if (!chunkOwner.equals(playerFaction)) {
+                            // Check if any point in this chunk is within the specified radius
+                            if (isChunkWithinRadius(entityChunkPos, checkChunk, pos, radiusInBlocks)) {
+                                return true;
+                            }
+                        }
+                    } else {
+                        // For non-player entities, any protected chunk nearby returns true
+                        if (isChunkWithinRadius(entityChunkPos, checkChunk, pos, radiusInBlocks)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Helper method to check if any part of a chunk is within the specified radius of a position
+     */
+    private static boolean isChunkWithinRadius(ChunkPos entityChunk, ChunkPos checkChunk, BlockPos pos, int radius) {
+        // Convert chunk positions to block positions (chunk corner)
+        int chunkBlockX = checkChunk.x * 16;
+        int chunkBlockZ = checkChunk.z * 16;
+
+        // Find the closest point in the check chunk to the entity position
+        int closestX = Math.max(chunkBlockX, Math.min(pos.getX(), chunkBlockX + 15));
+        int closestZ = Math.max(chunkBlockZ, Math.min(pos.getZ(), chunkBlockZ + 15));
+
+        // Calculate distance from entity position to closest point in chunk
+        int dx = pos.getX() - closestX;
+        int dz = pos.getZ() - closestZ;
+        int distanceSquared = dx * dx + dz * dz;
+
+        return distanceSquared <= radius * radius;
+    }
+
 
     public static boolean isChunkProtectedBE(Level level, BlockPos pos) {
         if (!Configs.COMMON.factionsEnabled.get()) {
@@ -1334,31 +1404,33 @@ public class BeyonderUtil {
     }
 
     public static @Nullable BeyonderClass getPathway(LivingEntity living) { //marked
-        if (!living.level().isClientSide()) {
-            if (living instanceof Player player) {
-                BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
-                return holder.getCurrentClass();
-            } else if (living instanceof PlayerMobEntity playerMobEntity) {
-                return playerMobEntity.getCurrentPathway();
-            } else if (living instanceof LOTMob mob) {
-                return mob.getCurrentPathway();
-            } else {
-                if (living.level() instanceof ServerLevel serverLevel) {
-                    BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);
-                    String pathwayString = mappingData.getStringForEntity(living.getType());
-                    if (pathwayString != null) {
-                        String lowerPathway = pathwayString.toLowerCase();
-                        for (BeyonderClass beyonderClass : BeyonderClassInit.getRegistry()) {
-                            for (String sequenceName : beyonderClass.sequenceNames()) {
-                                if (lowerPathway.equalsIgnoreCase(sequenceName.toLowerCase())) {
-                                    return beyonderClass;
+        if (living != null) {
+            if (!living.level().isClientSide()) {
+                if (living instanceof Player player) {
+                    BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
+                    return holder.getCurrentClass();
+                } else if (living instanceof PlayerMobEntity playerMobEntity) {
+                    return playerMobEntity.getCurrentPathway();
+                } else if (living instanceof LOTMob mob) {
+                    return mob.getCurrentPathway();
+                } else {
+                    if (living.level() instanceof ServerLevel serverLevel) {
+                        BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);
+                        String pathwayString = mappingData.getStringForEntity(living.getType());
+                        if (pathwayString != null) {
+                            String lowerPathway = pathwayString.toLowerCase();
+                            for (BeyonderClass beyonderClass : BeyonderClassInit.getRegistry()) {
+                                for (String sequenceName : beyonderClass.sequenceNames()) {
+                                    if (lowerPathway.equalsIgnoreCase(sequenceName.toLowerCase())) {
+                                        return beyonderClass;
+                                    }
                                 }
                             }
                         }
                     }
+                    //String pathwayName = living.getPersistentData().getString("separateEntityPathway");
+                    //return getPathwayByName(pathwayName);
                 }
-                //String pathwayName = living.getPersistentData().getString("separateEntityPathway");
-                //return getPathwayByName(pathwayName);
             }
         }
         return null;
@@ -1380,7 +1452,7 @@ public class BeyonderUtil {
         if (living != null) {
             if (living instanceof PlayerMobEntity playerMobEntity) {
                 return playerMobEntity.getCurrentSequence();
-            }else if (living instanceof Player player) {
+            } else if (living instanceof Player player) {
                 BeyonderHolder holder = BeyonderHolderAttacher.getHolderUnwrap(player);
                 return holder.getSequence();
             } else if (living instanceof LOTMob mob) {
@@ -1543,7 +1615,7 @@ public class BeyonderUtil {
         damageMap.put(ItemInit.ENVISION_DEATH.get(), applyAbilityStrengthened((float) ((20.0f + (dreamIntoReality * 5f)) - (sequence * 15)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.ENVISION_HEALTH.get(), applyAbilityStrengthened((float) (0.99f - (sequence * 0.075f) + (dreamIntoReality * 0.075f)) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.ENVISION_KINGDOM.get(), applyAbilityStrengthened((0.0f), abilityStrengthened));
-        damageMap.put(ItemInit.ENVISION_LIFE.get(), applyAbilityStrengthened((4.5f + (sequence * 1.5f)) * abilityWeakness, abilityStrengthened));
+        damageMap.put(ItemInit.ENVISION_LIFE.get(), applyAbilityStrengthened((3.0f + (sequence * 1.5f)) * abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.ENVISION_LOCATION.get(), applyAbilityStrengthened((float) (750.0f / dreamIntoReality) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.ENVISION_WEATHER.get(), applyAbilityStrengthened((float) (750.0f / dreamIntoReality) / abilityWeakness, abilityStrengthened));
         damageMap.put(ItemInit.FRENZY.get(), applyAbilityStrengthened((float) ((22.5f - sequence * 1.5f) * dreamIntoReality) / abilityWeakness, abilityStrengthened));
@@ -1682,7 +1754,7 @@ public class BeyonderUtil {
                     return regularValue *= 0.8f;
                 }
             }
-            if (currentPathwayMatches(livingEntity, BeyonderClassInit.SLEEPLESS.get())){
+            if (currentPathwayMatches(livingEntity, BeyonderClassInit.SLEEPLESS.get())) {
                 regularValue *= livingEntity.getPersistentData().getFloat("sleeplessNightBuff");
             }
         }
@@ -1730,7 +1802,6 @@ public class BeyonderUtil {
             ItemInit.PROBABILITYFORTUNE.get(),
             ItemInit.PROBABILITYINFINITEMISFORTUNE.get(),
             ItemInit.PROBABILITYINFINITEFORTUNE.get(),
-
 
 
             ItemInit.BEAMOFGLORY.get(),
@@ -2740,7 +2811,7 @@ public class BeyonderUtil {
         return living.getPersistentData().getInt("LOTMinCombat") >= 1;
     }
 
-    public static SpiritWorldContaminationData.ContaminatedChunkData getSpiritWorldContaminationData (Level level) {
+    public static SpiritWorldContaminationData.ContaminatedChunkData getSpiritWorldContaminationData(Level level) {
         if (level instanceof ServerLevel serverLevel) {
             SpiritWorldContaminationData.ContaminatedChunkData data = serverLevel.getDataStorage().computeIfAbsent(SpiritWorldContaminationData.ContaminatedChunkData::load, SpiritWorldContaminationData.ContaminatedChunkData::new, "spiritworld_contamination");
             return data;
@@ -3271,7 +3342,7 @@ public class BeyonderUtil {
                 playerMobEntity.setSpirituality(spirituality);
             } else if (livingEntity instanceof LOTMob mob) {
                 mob.setSpirituality(spirituality);
-            }else {
+            } else {
                 if (livingEntity.level() instanceof ServerLevel serverLevel) {
                     BeyonderEntityData mappingData = BeyonderEntityData.getInstance(serverLevel);
                     String pathwayString = mappingData.getStringForEntity(livingEntity.getType());
@@ -3691,31 +3762,77 @@ public class BeyonderUtil {
         return NAME_TO_BEYONDER.getOrDefault(name, new SeerClass());
     }
 
-    public static BeyonderClass getPathwayFromName(String name){
+    public static BeyonderClass getPathwayFromName(String name) {
         switch (name.toLowerCase()) {
-            case "monster" -> { return BeyonderClassInit.MONSTER.get(); }
-            case "spectator" -> { return BeyonderClassInit.SPECTATOR.get(); }
-            case "sailor" -> { return BeyonderClassInit.SAILOR.get(); }
-            case "seer" -> { return BeyonderClassInit.SEER.get(); }
-            case "apprentice" -> { return BeyonderClassInit.APPRENTICE.get(); }
-            case "marauder" -> { return BeyonderClassInit.MARAUDER.get(); }
-            case "secrets_supplicant" -> { return BeyonderClassInit.SECRETSSUPPLICANT.get(); }
-            case "bard" -> { return BeyonderClassInit.BARD.get(); }
-            case "reader" -> { return BeyonderClassInit.READER.get(); }
-            case "sleepless" -> { return BeyonderClassInit.SLEEPLESS.get(); }
-            case "warrior" -> { return BeyonderClassInit.WARRIOR.get(); }
-            case "hunter" -> { return BeyonderClassInit.HUNTER.get(); }
-            case "assassin" -> { return BeyonderClassInit.ASSASSIN.get(); }
-            case "savant" -> { return BeyonderClassInit.SAVANT.get(); }
-            case "mystery_pryer" -> { return BeyonderClassInit.MYSTERYPRYER.get(); }
-            case "corpse_collector" -> { return BeyonderClassInit.CORPSECOLLECTOR.get(); }
-            case "lawyer" -> { return BeyonderClassInit.LAWYER.get(); }
-            case "apothecary" -> { return BeyonderClassInit.APOTHECARY.get(); }
-            case "planter" -> { return BeyonderClassInit.PLANTER.get(); }
-            case "arbiter" -> { return BeyonderClassInit.ARBITER.get(); }
-            case "prisoner" -> { return BeyonderClassInit.PRISONER.get(); }
-            case "criminal" -> { return BeyonderClassInit.CRIMINAL.get(); }
-            default -> { return BeyonderClassInit.SEER.get(); } // fallback
+            case "monster" -> {
+                return BeyonderClassInit.MONSTER.get();
+            }
+            case "spectator" -> {
+                return BeyonderClassInit.SPECTATOR.get();
+            }
+            case "sailor" -> {
+                return BeyonderClassInit.SAILOR.get();
+            }
+            case "seer" -> {
+                return BeyonderClassInit.SEER.get();
+            }
+            case "apprentice" -> {
+                return BeyonderClassInit.APPRENTICE.get();
+            }
+            case "marauder" -> {
+                return BeyonderClassInit.MARAUDER.get();
+            }
+            case "secrets_supplicant" -> {
+                return BeyonderClassInit.SECRETSSUPPLICANT.get();
+            }
+            case "bard" -> {
+                return BeyonderClassInit.BARD.get();
+            }
+            case "reader" -> {
+                return BeyonderClassInit.READER.get();
+            }
+            case "sleepless" -> {
+                return BeyonderClassInit.SLEEPLESS.get();
+            }
+            case "warrior" -> {
+                return BeyonderClassInit.WARRIOR.get();
+            }
+            case "hunter" -> {
+                return BeyonderClassInit.HUNTER.get();
+            }
+            case "assassin" -> {
+                return BeyonderClassInit.ASSASSIN.get();
+            }
+            case "savant" -> {
+                return BeyonderClassInit.SAVANT.get();
+            }
+            case "mystery_pryer" -> {
+                return BeyonderClassInit.MYSTERYPRYER.get();
+            }
+            case "corpse_collector" -> {
+                return BeyonderClassInit.CORPSECOLLECTOR.get();
+            }
+            case "lawyer" -> {
+                return BeyonderClassInit.LAWYER.get();
+            }
+            case "apothecary" -> {
+                return BeyonderClassInit.APOTHECARY.get();
+            }
+            case "planter" -> {
+                return BeyonderClassInit.PLANTER.get();
+            }
+            case "arbiter" -> {
+                return BeyonderClassInit.ARBITER.get();
+            }
+            case "prisoner" -> {
+                return BeyonderClassInit.PRISONER.get();
+            }
+            case "criminal" -> {
+                return BeyonderClassInit.CRIMINAL.get();
+            }
+            default -> {
+                return BeyonderClassInit.SEER.get();
+            } // fallback
         }
     }
 
@@ -4066,6 +4183,7 @@ public class BeyonderUtil {
             tag.putInt("warriorLightConcealment", 0);
             tag.putInt("lightOfDawnCounter", 0);
             tag.putInt("corruption", 0);
+            tag.putBoolean("ignoreListening", false);
             tag.putBoolean("mercuryLiquefication", false);
             tag.putInt("silverRapierSummoning", 0);
             tag.putInt("twilightAgeAccelerate", 0);
@@ -4474,8 +4592,7 @@ public class BeyonderUtil {
             return playerMobEntity.getIsFlying();
         } else if (livingEntity instanceof LOTMob lotMob) {
             return lotMob.getIsFlying();
-        }
-        else {
+        } else {
             return livingEntity.getPersistentData().getInt("LOTMFlying") >= 1;
         }
     }

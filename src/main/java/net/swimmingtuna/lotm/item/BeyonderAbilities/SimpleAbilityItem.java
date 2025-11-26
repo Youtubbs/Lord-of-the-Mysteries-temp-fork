@@ -116,6 +116,9 @@ public abstract class SimpleAbilityItem extends Item implements Ability {
 
     public boolean abilitiesArentSealed(LivingEntity living, Item abilityItem) {
         if (!living.level().isClientSide()) {
+            if (abilityItem == ItemInit.DISCERN.get()) {
+                return true;
+            }
             if(SealedUtils.hasAbilitiesSealed(living)){
                 if(abilityItem instanceof SimpleAbilityItem ability) {
                     HashSet<ABILITIES_SEAL_TYPES> types = SealedUtils.getSealedAbilitiesTypes(living);

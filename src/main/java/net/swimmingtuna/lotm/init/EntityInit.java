@@ -181,35 +181,35 @@ public class EntityInit {
                     .build(new ResourceLocation(LOTM.MOD_ID, "player_mob").toString())
     );
     public static final RegistryObject<EntityType<GemDevouringWormEntity>> GEM_DEVOURING_WORM = ENTITIES.register("gem_devouring_worm", () ->
-            EntityType.Builder.<GemDevouringWormEntity>of(GemDevouringWormEntity::new, MobCategory.CREATURE)
+            EntityType.Builder.<GemDevouringWormEntity>of(GemDevouringWormEntity::new, MobCategory.MONSTER)
                     .sized(0.2F, 0.2F)
                     .clientTrackingRange(60)
                     .build(new ResourceLocation(LOTM.MOD_ID, "gem_devouring_worm").toString())
     );
 
     public static final RegistryObject<EntityType<ShadowlessDemonicWolfEntity>> SHADOWLESS_DEMONIC_WOLF = ENTITIES.register("shadowless_demonic_wolf", () ->
-            EntityType.Builder.<ShadowlessDemonicWolfEntity>of(ShadowlessDemonicWolfEntity::new, MobCategory.CREATURE)
+            EntityType.Builder.<ShadowlessDemonicWolfEntity>of(ShadowlessDemonicWolfEntity::new, MobCategory.MONSTER)
                     .sized(5.0F, 4.0F)
                     .clientTrackingRange(150)
                     .build(new ResourceLocation(LOTM.MOD_ID, "shadowless_demonic_wolf").toString())
     );
 
     public static final RegistryObject<EntityType<AsmannEntity>> ASMANN = ENTITIES.register("asmann", () ->
-            EntityType.Builder.<AsmannEntity>of(AsmannEntity::new, MobCategory.CREATURE)
+            EntityType.Builder.<AsmannEntity>of(AsmannEntity::new, MobCategory.MONSTER)
                     .sized(3.0F, 10.0F)
                     .clientTrackingRange(150)
                     .build(new ResourceLocation(LOTM.MOD_ID, "asmann").toString())
     );
 
     public static final RegistryObject<EntityType<InterdimensionalHunterEntity>> INTERDIMENSIONAL_HUNTER = ENTITIES.register("interdimensional_hunter", () ->
-            EntityType.Builder.<InterdimensionalHunterEntity>of(InterdimensionalHunterEntity::new, MobCategory.CREATURE)
+            EntityType.Builder.<InterdimensionalHunterEntity>of(InterdimensionalHunterEntity::new, MobCategory.MONSTER)
                     .sized(3.0F, 10.0F)
                     .clientTrackingRange(500)
                     .build(new ResourceLocation(LOTM.MOD_ID, "interdimensional_hunter").toString())
     );
 
     public static final RegistryObject<EntityType<DragonEntity>> DRAGON = ENTITIES.register("dragon", () ->
-            EntityType.Builder.<DragonEntity>of(DragonEntity::new, MobCategory.CREATURE)
+            EntityType.Builder.<DragonEntity>of(DragonEntity::new, MobCategory.MONSTER)
                     .sized(8.0F, 7.0F)
                     .clientTrackingRange(300)
                     .build(new ResourceLocation(LOTM.MOD_ID, "dragon").toString())
@@ -223,7 +223,7 @@ public class EntityInit {
     );
 
     public static final RegistryObject<EntityType<SpiritEaterEntity>> SPIRIT_EATER = ENTITIES.register("spirit_eater", () ->
-            EntityType.Builder.<SpiritEaterEntity>of(SpiritEaterEntity::new, MobCategory.CREATURE)
+            EntityType.Builder.<SpiritEaterEntity>of(SpiritEaterEntity::new, MobCategory.MONSTER)
                     .sized(1.0F, 3.0F)
                     .clientTrackingRange(90)
                     .build(new ResourceLocation(LOTM.MOD_ID, "spirit_eater").toString())

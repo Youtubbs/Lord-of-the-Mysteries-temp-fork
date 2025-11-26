@@ -193,6 +193,9 @@ public class LightningPillarEntity extends AbstractHurtingProjectile {
                     if (this.tickCount % 20 == 0 && this.getOwner() != null && this.getOwner() instanceof LivingEntity owner) {
                         for (LivingEntity livingEntity : BeyonderUtil.getNonAlliesNearby(owner, 100)) {
                             livingEntity.hurt(BeyonderUtil.lightningSource(owner, livingEntity), (float) this.getDamage() / 2);
+                            livingEntity.invulnerableTime = 1;
+                            livingEntity.hurtTime = 1;
+                            livingEntity.hurtDuration = 1;
                             generateLightningSparkPath(start, livingEntity.getOnPos().getCenter());
                         }
                     }
@@ -208,9 +211,9 @@ public class LightningPillarEntity extends AbstractHurtingProjectile {
                     livingEntity.hurtTime = 1;
                     livingEntity.hurtDuration = 1;
                     if (this.getOwner() == null) {
-                        livingEntity.hurt(damageSource, this.getDamage() * 1.5f);
+                        livingEntity.hurt(damageSource, this.getDamage() * 2.5f);
                     } else {
-                        livingEntity.hurt(BeyonderUtil.lightningSource(this.getOwner(), livingEntity), this.getDamage() * 1.5f);
+                        livingEntity.hurt(BeyonderUtil.lightningSource(this.getOwner(), livingEntity), this.getDamage() * 2.5f);
                     }
                 }
             }

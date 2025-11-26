@@ -197,20 +197,43 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
             if (surfacePos != null) {
                 targetY = surfacePos.getY();
             }
+
             double moveStrength = this.getFlySpeed() / 25;
             if (Math.abs(currentDistance - idealDistance) > 1.0) {
                 double moveX = (targetX - this.getX()) * moveStrength;
                 double moveY = (targetY - this.getY()) * moveStrength;
                 double moveZ = (targetZ - this.getZ()) * moveStrength;
+
                 double distanceToGround = getDistanceToGround();
+
+                // Check if blocked by a wall ahead
+                boolean isBlockedAhead = isPathBlocked(moveX, moveY, moveZ);
+
+                if (isBlockedAhead) {
+                    // If blocked and target is above us, prioritize moving up
+                    if (target.getY() > this.getY()) {
+                        moveY = Math.max(moveY, 0.15); // Force upward movement
+                        // Reduce horizontal movement when blocked
+                        moveX *= 0.3;
+                        moveZ *= 0.3;
+                    } else {
+                        // If blocked and target is not above, try to move up to get around obstacle
+                        moveY = Math.max(moveY, 0.1);
+                        moveX *= 0.5;
+                        moveZ *= 0.5;
+                    }
+                }
+
+                // Prevent getting stuck on ground
                 if (distanceToGround < 3.0) {
                     if (moveY < 0) {
-                        moveY = Math.max(moveY,0);
+                        moveY = Math.max(moveY, 0);
                     }
                     if (distanceToGround < 1.5) {
                         moveY = Math.max(moveY, 0.1);
                     }
                 }
+
                 this.setDeltaMovement(this.getDeltaMovement().add(moveX, moveY, moveZ));
                 this.hurtMarked = true;
             }
@@ -218,6 +241,35 @@ public class SpiritEaterEntity extends LOTMob implements GeoEntity {
         if (distance >= 3) {
             forceLookAtEntity(target);
         }
+    }
+
+    /**
+     * Checks if the path ahead is blocked by solid blocks
+     */
+    private boolean isPathBlocked(double moveX, double moveY, double moveZ) {
+        // Check multiple points ahead in the movement direction
+        BlockPos currentPos = this.blockPosition();
+
+        // Normalize the movement vector and check 2-3 blocks ahead
+        double checkDistance = 2.0;
+        double length = Math.sqrt(moveX * moveX + moveY * moveY + moveZ * moveZ);
+        if (length < 0.001) return false;
+
+        double normX = (moveX / length) * checkDistance;
+        double normY = (moveY / length) * checkDistance;
+        double normZ = (moveZ / length) * checkDistance;
+
+        // Check the position we're moving towards
+        BlockPos checkPos = new BlockPos(
+                (int)(this.getX() + normX),
+                (int)(this.getY() + normY),
+                (int)(this.getZ() + normZ)
+        );
+
+        // Check if the block or the block above (for entity height) is solid
+        return !this.level().getBlockState(checkPos).isAir() ||
+                !this.level().getBlockState(checkPos.above()).isAir() ||
+                !this.level().getBlockState(checkPos.above(2)).isAir();
     }
 
 

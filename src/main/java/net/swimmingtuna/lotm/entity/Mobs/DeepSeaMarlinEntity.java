@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -201,6 +202,9 @@ public class DeepSeaMarlinEntity extends LOTMob implements GeoEntity {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()) {
+            if (this.level().getDifficulty().equals(Difficulty.PEACEFUL)) {
+                this.discard();
+            }
             if (BeyonderUtil.inCombat(this)) {
                 LivingEntity attacker = this.getLastAttacker();
                 if (attacker != null && attacker.distanceTo(this) < 40) {

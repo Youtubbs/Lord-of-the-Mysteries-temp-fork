@@ -42,7 +42,7 @@ public abstract class EntityMixin {
                 if (!Configs.COMMON.shouldDestroyBlocks.get()) {
                     BeyonderUtil.putShouldntDestroyBlocks(entity, 45);
                 } else if (Configs.COMMON.factionsEnabled.get()) {
-                    if (BeyonderUtil.isChunkProtected(entity, entity.blockPosition())) {
+                    if (BeyonderUtil.isNearProtectedChunk(entity, entity.blockPosition(), 5)) {
                         BeyonderUtil.putShouldntDestroyBlocks(entity, 45);
                     }
                 } else if (entity instanceof Player player && !BeyonderUtil.getDestruction(player)) {

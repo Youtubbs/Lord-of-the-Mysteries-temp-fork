@@ -225,10 +225,12 @@ public class Astrolabe extends Item {
         // Use PositionUtils to calculate distance
         double distance = PositionUtils.getDistance(player.blockPosition(), targetPlayer.blockPosition());
 
-        if (distance > maxDistance * 10 || BeyonderUtil.getAntiDivination(targetPlayer) > BeyonderUtil.getDivination(player)) {
-            player.sendSystemMessage(Component.literal(targetPlayer.getName().getString() +
-                    " is too far away or has anti-divination too high for you"));
-            return true;
+        if (!position) {
+            if (distance > maxDistance * 10 || BeyonderUtil.getAntiDivination(targetPlayer) > BeyonderUtil.getDivination(player)) {
+                player.sendSystemMessage(Component.literal(targetPlayer.getName().getString() +
+                        " is too far away or has anti-divination too high for you"));
+                return true;
+            }
         }
         int amountToCorrupt = (BeyonderUtil.getSequence(player) - BeyonderUtil.getSequence(targetPlayer) * 25);
         if (message.contains("sequence")) {

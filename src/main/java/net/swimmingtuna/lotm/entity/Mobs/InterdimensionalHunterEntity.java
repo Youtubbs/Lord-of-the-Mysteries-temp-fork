@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.entity.BlackEntity;
 import net.swimmingtuna.lotm.entity.SpaceRiftEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.init.EntityInit;
@@ -923,59 +924,58 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
     private void executeAxeAttack() {
         FacingDirection direction = getFacingDirection();
         double slashLength = 120.0;
-        int particleCount = 300;
         double slashWidth = 20.0;
         float damage = 70.0f;
 
         switch (direction) {
-            case NORTH -> createAxeSlash(0.0, 1.0, -1.0, 0.3, slashLength, particleCount, slashWidth, damage);
-            case NORTHEAST -> createAxeSlash(0.5, 1.0, -0.5, 0.3, slashLength, particleCount, slashWidth, damage);
-            case EAST -> createAxeSlash(1.0, 1.0, 0.0, 0.3, slashLength, particleCount, slashWidth, damage);
-            case SOUTHEAST -> createAxeSlash(0.5, 1.0, 0.5, 0.3, slashLength, particleCount, slashWidth, damage);
-            case SOUTH -> createAxeSlash(0.0, 1.0, 1.0, 0.3, slashLength, particleCount, slashWidth, damage);
-            case SOUTHWEST -> createAxeSlash(-0.5, 1.0, 0.5, 0.3, slashLength, particleCount, slashWidth, damage);
-            case WEST -> createAxeSlash(-1.0, 1.0, 0.0, 0.3, slashLength, particleCount, slashWidth, damage);
-            case NORTHWEST -> createAxeSlash(-0.5, 1.0, -0.5, 0.3, slashLength, particleCount, slashWidth, damage);
+            case NORTH -> createAxeSlash(0.0, 1.0, -1.0, 0.3, slashLength, slashWidth, damage);
+            case NORTHEAST -> createAxeSlash(0.5, 1.0, -0.5, 0.3, slashLength, slashWidth, damage);
+            case EAST -> createAxeSlash(1.0, 1.0, 0.0, 0.3, slashLength, slashWidth, damage);
+            case SOUTHEAST -> createAxeSlash(0.5, 1.0, 0.5, 0.3, slashLength, slashWidth, damage);
+            case SOUTH -> createAxeSlash(0.0, 1.0, 1.0, 0.3, slashLength, slashWidth, damage);
+            case SOUTHWEST -> createAxeSlash(-0.5, 1.0, 0.5, 0.3, slashLength, slashWidth, damage);
+            case WEST -> createAxeSlash(-1.0, 1.0, 0.0, 0.3, slashLength, slashWidth, damage);
+            case NORTHWEST -> createAxeSlash(-0.5, 1.0, -0.5, 0.3, slashLength, slashWidth, damage);
         }
     }
 
-    private void createAxeSlash(double xDir, double yDir, double zDir, double diagonalOffset, double length, int particleCount, double width, float damage) {
+    private void createAxeSlash(double xDir, double yDir, double zDir, double diagonalOffset, double length, double width, float damage) {
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
+
         double magnitude = Math.sqrt(xDir * xDir + zDir * zDir);
         if (magnitude > 0) {
             xDir /= magnitude;
             zDir /= magnitude;
         }
+
+        // Calculate starting position
         double startX = this.getX() + xDir * 5.0;
         double startY = this.getY();
         double startZ = this.getZ() + zDir * 5.0;
-        List<LivingEntity> hitEntities = new ArrayList<>();
-        for (int i = 0; i < particleCount; i++) {
-            double progress = (double) i / particleCount;
-            double y = startY + (length * progress);
-            double x = startX + (xDir * diagonalOffset * length * progress);
-            double z = startZ + (zDir * diagonalOffset * length * progress);
-            for (int w = 0; w < 5; w++) {
-                double widthProgress = (w - 2) * (width / 5.0);
-                double perpX = -zDir * widthProgress;
-                double perpZ = xDir * widthProgress;
-                double finalX = x + perpX;
-                double finalZ = z + perpZ;
-                serverLevel.sendParticles(ParticleInit.BIG_BLACK_CURTAIN.get(), finalX, y, finalZ, 1, 0.0, 0.0, 0.0, 0.0);
-                serverLevel.sendParticles(ParticleInit.BIG_BLACK_CURTAIN.get(), finalX, y, finalZ, 2, 0.1, 0.1, 0.1, 0.0);
-            }
 
-            if (i % 10 == 0) {
-                Vec3 center = new Vec3(x, y, z);
-                List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(x - width, y - 1.0, z - width, x + width, y + 1.0, z + width), entity -> entity != this && entity.isAlive() && !hitEntities.contains(entity));
-                hitEntities.addAll(nearbyEntities);
-            }
-        }
+        double centerX = startX + (xDir * diagonalOffset * length * 0.5);
+        double centerY = startY - 10;
+        double centerZ = startZ + (zDir * diagonalOffset * length * 0.5);
+        BlackEntity blackEntity = new BlackEntity(this.level(), this, 0, 0, 0);
+        blackEntity.setPos(centerX, centerY, centerZ);
+        blackEntity.setWidth((float) width);
+        blackEntity.setHeight((float) length);
+        blackEntity.setLength((float) width);
+        blackEntity.setCube();
+        float yaw = (float) Math.toDegrees(Math.atan2(zDir, xDir)) - 90.0f;
+        double horizontalDistance = Math.sqrt(xDir * xDir + zDir * zDir) * diagonalOffset * length;
+        float pitch = (float) Math.toDegrees(Math.atan2(length, horizontalDistance));
+
+        blackEntity.setYRot(yaw);
+        blackEntity.setXRot(pitch);
+        this.level().addFreshEntity(blackEntity);
+        AABB slashBounds = new AABB(centerX - width, centerY - length / 2, centerZ - width, centerX + width, centerY + length / 2, centerZ + width);
+        List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, slashBounds, entity -> entity != this && entity.isAlive());
         this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 2.0f, 0.5f);
         this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 1.5f, 0.8f);
-        for (LivingEntity target : hitEntities) {
+        for (LivingEntity target : nearbyEntities) {
             target.hurt(BeyonderUtil.genericSource(this, target), damage);
             Sealing.sealAbilities(this, target);
             if (this.level() instanceof ServerLevel server) {

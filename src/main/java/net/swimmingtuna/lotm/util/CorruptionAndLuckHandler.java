@@ -289,7 +289,7 @@ public class CorruptionAndLuckHandler {
                                 witherSkeleton.getPersistentData().putBoolean("corruptedEntityLow", true);
                                 BeyonderUtil.setTargetToHighestHP(witherSkeleton, 30);
                                 player.level().addFreshEntity(witherSkeleton);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
                                 player.sendSystemMessage(Component.literal("Your corruption value was too high, and you got turned into a corrupted entity"));
 
                             } else if (sequence == 7 || sequence == 6 || sequence == 5) {
@@ -308,7 +308,7 @@ public class CorruptionAndLuckHandler {
                                 skeleton.startRiding(skeletonHorse, true);
                                 player.level().addFreshEntity(skeletonHorse);
                                 player.level().addFreshEntity(skeleton);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
                                 player.sendSystemMessage(Component.literal("Your corruption value was too high, and you got turned into a corrupted entity"));
 
                             } else if (sequence == 4 || sequence == 3) {
@@ -320,7 +320,7 @@ public class CorruptionAndLuckHandler {
                                 vex.getPersistentData().putBoolean("corruptedEntitySaint", true);
                                 BeyonderUtil.setTargetToHighestHP(vex, 70);
                                 player.level().addFreshEntity(vex);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
                                 player.sendSystemMessage(Component.literal("Your corruption value was too high, and you got turned into a corrupted entity"));
                             } else if (sequence == 2 || sequence == 1) {
                                 Phantom phantom = new Phantom(EntityType.PHANTOM, player.level());
@@ -331,7 +331,8 @@ public class CorruptionAndLuckHandler {
                                 phantom.getPersistentData().putBoolean("corruptedEntityAngel", true);
                                 BeyonderUtil.setTargetToHighestHP(phantom, 100);
                                 player.level().addFreshEntity(phantom);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
+
                                 player.sendSystemMessage(Component.literal("Your corruption value was too high, and you got turned into a corrupted entity"));
                             } else if (sequence == 0) {
                                 WitherBoss wither = new WitherBoss(EntityType.WITHER, player.level());
@@ -342,7 +343,7 @@ public class CorruptionAndLuckHandler {
                                 wither.getPersistentData().putBoolean("corruptedEntityDeity", true);
                                 BeyonderUtil.setTargetToHighestHP(wither, 150);
                                 player.level().addFreshEntity(wither);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
                                 player.sendSystemMessage(Component.literal("Your corruption value was too high, and you got turned into a corrupted entity"));
                             }
                         } else if (livingEntity instanceof PlayerMobEntity player) {
@@ -355,7 +356,8 @@ public class CorruptionAndLuckHandler {
                                 witherSkeleton.getPersistentData().putBoolean("corruptedEntityLow", true);
                                 BeyonderUtil.setTargetToHighestHP(witherSkeleton, 30);
                                 player.level().addFreshEntity(witherSkeleton);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
+
                             } else if (sequence == 7 || sequence == 6 || sequence == 5) {
                                 SkeletonHorse skeletonHorse = new SkeletonHorse(EntityType.SKELETON_HORSE, player.level());
                                 skeletonHorse.getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHp);
@@ -372,7 +374,7 @@ public class CorruptionAndLuckHandler {
                                 skeleton.startRiding(skeletonHorse, true);
                                 player.level().addFreshEntity(skeletonHorse);
                                 player.level().addFreshEntity(skeleton);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
                             } else if (sequence == 4 || sequence == 3) {
                                 Vex vex = new Vex(EntityType.VEX, player.level());
                                 vex.getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHp);
@@ -382,7 +384,7 @@ public class CorruptionAndLuckHandler {
                                 vex.getPersistentData().putBoolean("corruptedEntitySaint", true);
                                 BeyonderUtil.setTargetToHighestHP(vex, 70);
                                 player.level().addFreshEntity(vex);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
                             } else if (sequence == 2 || sequence == 1) {
                                 Phantom phantom = new Phantom(EntityType.PHANTOM, player.level());
                                 phantom.getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHp);
@@ -392,7 +394,7 @@ public class CorruptionAndLuckHandler {
                                 phantom.getPersistentData().putBoolean("corruptedEntityAngel", true);
                                 BeyonderUtil.setTargetToHighestHP(phantom, 100);
                                 player.level().addFreshEntity(phantom);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
                             } else if (sequence == 0) {
                                 WitherBoss wither = new WitherBoss(EntityType.WITHER, player.level());
                                 wither.getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHp);
@@ -402,7 +404,7 @@ public class CorruptionAndLuckHandler {
                                 wither.getPersistentData().putBoolean("corruptedEntityDeity", true);
                                 BeyonderUtil.setTargetToHighestHP(wither, 150);
                                 player.level().addFreshEntity(wither);
-                                player.kill();
+                                player.remove(Entity.RemovalReason.KILLED);
                             }
                         } else {
                             int monsterSequence = -1;

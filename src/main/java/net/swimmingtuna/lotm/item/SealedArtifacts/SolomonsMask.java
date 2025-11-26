@@ -188,7 +188,7 @@ public class SolomonsMask extends SolomonArmorItem {
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.literal("An assymetrical black and gold mask that holds a peculiar majesty.").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD));
-        tooltipComponents.add(Component.literal("It can distort rules, changing trajectory, size, and strength of nearby projectiles.").withStyle(ChatFormatting.BLACK).withStyle(ChatFormatting.BOLD));
+        tooltipComponents.add(Component.literal("It can distort rules, changing trajectory, size, and strength of nearby projectiles.").withStyle(ChatFormatting.DARK_GRAY).withStyle(ChatFormatting.BOLD));
         tooltipComponents.add(Component.literal("It will amplify the strength of all abilities your allies use near you").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.BOLD));
         tooltipComponents.add(Component.literal("It will increase your size, giving you more solid defenses.").withStyle(ChatFormatting.YELLOW).withStyle(ChatFormatting.BOLD));
         tooltipComponents.add(Component.literal("Any damage dealt from you to allies will be doubled, and you have to kill one entity every 20 seconds this item is on or it will distort you to become extremely weak.").withStyle(ChatFormatting.RED).withStyle(ChatFormatting.BOLD));

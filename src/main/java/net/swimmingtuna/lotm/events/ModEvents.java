@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -409,6 +411,9 @@ public class ModEvents {
                 if (BeyonderUtil.currentPathwayAndSequenceMatchesNoException(player, BeyonderClassInit.APPRENTICE.get(), 0)) {
                     if (event.getTarget() instanceof LivingEntity livingEntity && SealedUtils.isSealed(livingEntity)) {
                         SealedUtils.removeAllSeals(livingEntity);
+                        if (livingEntity.getPersistentData().getInt("inStormSeal") >= 1) {
+                            livingEntity.getPersistentData().putInt("inStormSeal", 3);
+                        }
                     }
                 }
             }
@@ -544,7 +549,7 @@ public class ModEvents {
     @SubscribeEvent
     public static void blockRightClickEvent(PlayerInteractEvent.RightClickBlock event) {
         ApprenticeClass.doorRightClick(event);
-        FactionData.factionBlockInteractProtection(event);
+        FactionData.factionChestProtection(event);
     }
 
     @SubscribeEvent
@@ -797,8 +802,10 @@ public class ModEvents {
                 }
                 CompoundTag sourceTag = entitySource.getPersistentData();
                 if (entity instanceof LivingEntity living) {
-                    if (BeyonderUtil.isUndead(living) && BeyonderUtil.currentPathwayMatchesNoException(living, BeyonderClassInit.CORPSECOLLECTOR.get())) {
-                        event.setAmount(event.getAmount() * 1.5f);
+                    if (entitySourceOwner instanceof LivingEntity livingEntity) {
+                        if (BeyonderUtil.isUndead(living) && BeyonderUtil.currentPathwayMatchesNoException(livingEntity, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                            event.setAmount(event.getAmount() * 1.5f);
+                        }
                     }
                     if (BeyonderUtil.getDreamIntoReality(living) >= 2) {
                         event.setAmount(event.getAmount() / BeyonderUtil.getDreamIntoReality(living));
@@ -1134,6 +1141,24 @@ public class ModEvents {
     public static void onLivingJoinWorld(EntityJoinLevelEvent event) {
         Entity entity = event.getEntity();
         if (!entity.level().isClientSide()) {
+            if (entity instanceof Mob mob) {
+                if (Configs.COMMON.factionsEnabled.get()) {
+                    if (entity.level() instanceof ServerLevel serverLevel) {
+                        FactionData factionData = FactionData.getInstance(serverLevel);
+                        ChunkPos chunkPos = new ChunkPos(entity.blockPosition());
+                        String chunkOwner = factionData.getChunkOwner(chunkPos, serverLevel.dimension());
+                        if (chunkOwner != null) {
+                            MobSpawnType spawnType = mob.getPersistentData().contains("forge:spawn_type") ? MobSpawnType.valueOf(mob.getPersistentData().getString("forge:spawn_type")) : null;
+                            boolean isNaturalSpawn = spawnType == null || (spawnType != MobSpawnType.SPAWN_EGG && spawnType != MobSpawnType.COMMAND && spawnType != MobSpawnType.SPAWNER && spawnType != MobSpawnType.MOB_SUMMONED && spawnType != MobSpawnType.DISPENSER);
+                            if (isNaturalSpawn) {
+                                event.setCanceled(true);
+                                mob.discard();
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
             if (entity instanceof GemDevouringWormEntity) {
                 Level level = entity.level();
                 BlockPos currentPos = entity.blockPosition();
@@ -1225,7 +1250,15 @@ public class ModEvents {
             }
         }
         if (BeyonderUtil.isUndead(mob)) {
-            if (mob.getLastAttacker() != newTarget || mob.getLastDamageSource().getEntity() != newTarget) {
+            boolean x = false;
+            if (mob.getLastDamageSource() != null) {
+                if (mob.getLastDamageSource().getEntity() != null) {
+                    if (mob.getLastDamageSource().getEntity() != newTarget) {
+                        x = true;
+                    }
+                }
+            }
+            if (mob.getLastAttacker() != newTarget || x) {
                 if (BeyonderUtil.currentPathwayMatchesNoException(newTarget, BeyonderClassInit.CORPSECOLLECTOR.get())) {
                     event.setCanceled(true);
                 }

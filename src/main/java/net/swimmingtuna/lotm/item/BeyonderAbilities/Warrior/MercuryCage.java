@@ -56,6 +56,9 @@ public class MercuryCage extends SimpleAbilityItem {
     public static void mercuryCage(LivingEntity livingEntity) {
         if (!livingEntity.level().isClientSide()) {
             MercuryCageEntity mercuryCage = new MercuryCageEntity(EntityInit.MERCURY_CAGE_ENTITY.get(), livingEntity.level());
+            if (BeyonderUtil.getSequence(livingEntity) <= 1) {
+                mercuryCage.getPersistentData().putBoolean("dontWaitForCage", true);
+            }
             mercuryCage.teleportTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
             mercuryCage.getPersistentData().putUUID("cageOwnerUUID", livingEntity.getUUID());
             mercuryCage.setLife((int) BeyonderUtil.getDamage(livingEntity, ItemInit.MERCURYCAGE.get()));

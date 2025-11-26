@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -14,18 +15,28 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.swimmingtuna.lotm.init.EntityInit;
 import net.swimmingtuna.lotm.init.ParticleInit;
 import org.jetbrains.annotations.NotNull;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class BlackEntity extends AbstractHurtingProjectile {
+public class BlackEntity extends AbstractHurtingProjectile implements GeoEntity {
 
-    private static final EntityDataAccessor<Float> MIN_X = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> MIN_Y = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> MIN_Z = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> MAX_X = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> MAX_Y = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> MAX_Z = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> WIDTH = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> HEIGHT = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> MAX_LIFE = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> SPACE = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> SHAPE = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.STRING);
 
 
     public BlackEntity(EntityType<? extends BlackEntity> entityType, Level level) {
@@ -38,39 +49,19 @@ public class BlackEntity extends AbstractHurtingProjectile {
         super(EntityInit.BLACK_ENTITY.get(), shooter, offsetX, offsetY, offsetZ, level);
         this.noCulling = true;
         this.blocksBuilding = true;
-        setCustomAABB(new AABB(-1, -1, -1, 1, 1, 1));
     }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(MIN_X, -1.0f);
-        this.entityData.define(MIN_Y, -1.0f);
-        this.entityData.define(MIN_Z, -1.0f);
-        this.entityData.define(MAX_X, 1.0f);
-        this.entityData.define(MAX_Y, 1.0f);
-        this.entityData.define(MAX_Z, 1.0f);
+        this.entityData.define(LENGTH, 1.0f);
+        this.entityData.define(WIDTH, 1.0f);
+        this.entityData.define(HEIGHT, 1.0f);
+        this.entityData.define(MAX_LIFE, 100);
+        this.entityData.define(SPACE, false);
+        this.entityData.define(SHAPE, "CUBE");
     }
 
-    public void setCustomAABB(AABB aabb) {
-        this.entityData.set(MIN_X, (float) aabb.minX);
-        this.entityData.set(MIN_Y, (float) aabb.minY);
-        this.entityData.set(MIN_Z, (float) aabb.minZ);
-        this.entityData.set(MAX_X, (float) aabb.maxX);
-        this.entityData.set(MAX_Y, (float) aabb.maxY);
-        this.entityData.set(MAX_Z, (float) aabb.maxZ);
-    }
-
-    public AABB getCustomAABB() {
-        return new AABB(
-                this.entityData.get(MIN_X),
-                this.entityData.get(MIN_Y),
-                this.entityData.get(MIN_Z),
-                this.entityData.get(MAX_X),
-                this.entityData.get(MAX_Y),
-                this.entityData.get(MAX_Z)
-        );
-    }
 
     @Override
     public @NotNull AABB getBoundingBoxForCulling() {
@@ -92,29 +83,102 @@ public class BlackEntity extends AbstractHurtingProjectile {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        AABB aabb = getCustomAABB();
-        tag.putFloat("AABBMinX", (float) aabb.minX);
-        tag.putFloat("AABBMinY", (float) aabb.minY);
-        tag.putFloat("AABBMinZ", (float) aabb.minZ);
-        tag.putFloat("AABBMaxX", (float) aabb.maxX);
-        tag.putFloat("AABBMaxY", (float) aabb.maxY);
-        tag.putFloat("AABBMaxZ", (float) aabb.maxZ);
+        tag.putFloat("Length", this.getLength());
+        tag.putFloat("Width", this.getWidth());
+        tag.putFloat("Height", this.getHeight());
+        tag.putString("Shape", this.getShape());
+        tag.putInt("MaxLife", this.getMaxLife());
+        tag.putBoolean("Space", this.getSpace());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("AABBMinX")) {
-            setCustomAABB(new AABB(
-                    tag.getFloat("AABBMinX"),
-                    tag.getFloat("AABBMinY"),
-                    tag.getFloat("AABBMinZ"),
-                    tag.getFloat("AABBMaxX"),
-                    tag.getFloat("AABBMaxY"),
-                    tag.getFloat("AABBMaxZ")
-            ));
+        if (tag.contains("Length")) {
+            this.setLength(tag.getFloat("Length"));
+        }
+        if (tag.contains("Width")) {
+            this.setWidth(tag.getFloat("Width"));
+        }
+        if (tag.contains("Height")) {
+            this.setHeight(tag.getFloat("Height"));
+        }
+        if (tag.contains("Shape")) {
+            this.setShape(tag.getString("Shape"));
+        }
+        if (tag.contains("MaxLife")) {
+            this.setMaxLife(tag.getInt("MaxLife"));
+        }
+        if (tag.contains("Space")) {
+            this.setSpace(tag.getBoolean("Space"));
         }
     }
+
+    // Getters and Setters for EntityDataAccessors
+    public float getLength() {
+        return this.entityData.get(LENGTH);
+    }
+
+    public void setLength(float length) {
+        this.entityData.set(LENGTH, length);
+    }
+
+    public float getWidth() {
+        return this.entityData.get(WIDTH);
+    }
+
+    public void setWidth(float width) {
+        this.entityData.set(WIDTH, width);
+    }
+
+    public float getHeight() {
+        return this.entityData.get(HEIGHT);
+    }
+
+    public void setHeight(float height) {
+        this.entityData.set(HEIGHT, height);
+    }
+
+    public String getShape() {
+        return this.entityData.get(SHAPE);
+    }
+
+    public void setShape(String shape) {
+        this.entityData.set(SHAPE, shape);
+    }
+
+    public boolean isCube() {
+        return "CUBE".equals(this.getShape());
+    }
+
+    public boolean isCone() {
+        return "CONE".equals(this.getShape());
+    }
+
+    public int getMaxLife() {
+        return this.entityData.get(MAX_LIFE);
+    }
+
+    public void setMaxLife(int maxLife) {
+        this.entityData.set(MAX_LIFE, maxLife);
+    }
+
+    public boolean getSpace() {
+        return this.entityData.get(SPACE);
+    }
+
+    public void setSpace(boolean space) {
+        this.entityData.set(SPACE, space);
+    }
+
+    public void setCube() {
+        this.setShape("CUBE");
+    }
+
+    public void setCone() {
+        this.setShape("CONE");
+    }
+
 
     @Override
     public boolean isOnFire() {
@@ -153,6 +217,36 @@ public class BlackEntity extends AbstractHurtingProjectile {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide()) {
+            if (this.tickCount >= this.getMaxLife()) {
+                this.discard();
+            }
+        }
+    }
 
+    @Override
+    public void setDeltaMovement(double pX, double pY, double pZ) {
+        return;
+    }
+
+    @Override
+    public void setDeltaMovement(Vec3 pDeltaMovement) {
+        return;
+    }
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+    }
+
+    private PlayState predicate(AnimationState<BlackEntity> animationState) {
+        return PlayState.STOP;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 }

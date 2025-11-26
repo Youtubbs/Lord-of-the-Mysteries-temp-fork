@@ -6,6 +6,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.swimmingtuna.lotm.beyonder.api.BeyonderClass;
+import net.swimmingtuna.lotm.events.NewEventLoop.PathwaysPassiveEvents.SecretsSupplicantPassiveEvents;
 import net.swimmingtuna.lotm.init.ItemInit;
 
 import java.util.List;
@@ -39,7 +40,7 @@ public class SecretsSupplicantClass implements BeyonderClass {
 
     @Override
     public List<Integer> spiritualityLevels() {
-        return List.of(30000, 12000, 7000, 3500, 2300, 900, 550, 400, 225, 150);
+        return List.of(45000, 18000, 11000, 5400, 3500, 1700, 950, 680, 370, 260);
     }
 
     @Override
@@ -71,11 +72,11 @@ public class SecretsSupplicantClass implements BeyonderClass {
 
     @Override
     public void removeAllEvents(LivingEntity entity) {
-
+        SecretsSupplicantPassiveEvents.removeAllEvents(entity);
     }
 
     @Override
     public void addAllEvents(LivingEntity entity, int sequence) {
-
+        SecretsSupplicantPassiveEvents.addAllEvents(entity, sequence);
     }
 }

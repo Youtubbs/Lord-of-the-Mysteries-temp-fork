@@ -51,7 +51,11 @@ public class MercuryCageEntity extends Entity implements GeoEntity {
             double minZ = cageZ - (scale * 0.58);
             double maxZ = cageZ + (scale * 0.58);
             AABB aabb = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-            if (tag.contains("cageOwnerUUID") && this.tickCount >= 20) {
+            int waitCount = 20;
+            if (tag.getBoolean("dontWaitForCage")) {
+                waitCount = 0;
+            }
+            if (tag.contains("cageOwnerUUID") && this.tickCount >= waitCount) {
                 LivingEntity owner = BeyonderUtil.getEntityFromUUID(this.level(), tag.getUUID("cageOwnerUUID"));
                 for (LivingEntity living : this.level().getEntitiesOfClass(LivingEntity.class, aabb)) {
                     if (living != owner) {

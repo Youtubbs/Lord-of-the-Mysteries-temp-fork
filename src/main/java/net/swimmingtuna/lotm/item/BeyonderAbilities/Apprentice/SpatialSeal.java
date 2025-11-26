@@ -43,14 +43,9 @@ public class SpatialSeal extends LeftClickHandlerSkillP {
         if (!checkAll(player)) {
             return InteractionResult.FAIL;
         }
-        if (player.getPersistentData().getInt("keyOfStarsInProtectiveSeal") >= 1) {
-            if (player instanceof Player pPlayer) {
-                pPlayer.displayClientMessage(Component.literal("Unable to create a protective seal in another protective seal.").withStyle(ChatFormatting.RED), true);
-            }
-            return InteractionResult.FAIL;
-        }
         useSpirituality(player);
         createSpatialSeal(player);
+        addCooldown(player);
         return InteractionResult.SUCCESS;
     }
 
@@ -77,7 +72,7 @@ public class SpatialSeal extends LeftClickHandlerSkillP {
     public void createSpatialSeal(LivingEntity living) {
         if (!living.level().isClientSide()) {
             int amount = 0;
-            for (KeyOfStarsProtectiveSealEntity sealEntity : living.level().getEntitiesOfClass(KeyOfStarsProtectiveSealEntity.class, living.getBoundingBox().inflate(50))) {
+            for (KeyOfStarsProtectiveSealEntity sealEntity : living.level().getEntitiesOfClass(KeyOfStarsProtectiveSealEntity.class, living.getBoundingBox().inflate(100))) {
                 amount++;
                 if (living.isShiftKeyDown()) {
                     if (sealEntity.getOwnerUUID().isPresent()) {
@@ -106,7 +101,7 @@ public class SpatialSeal extends LeftClickHandlerSkillP {
                 living.level().addFreshEntity(spatialSealEntity);
                 addCooldown(living);
             } else if (living instanceof Player player) {
-                player.displayClientMessage(Component.literal("You need to be 50 blocks away from a protective seal to create one."), true);
+                player.displayClientMessage(Component.literal("You need to be 100 blocks away from a protective seal to create one."), true);
             }
         }
     }

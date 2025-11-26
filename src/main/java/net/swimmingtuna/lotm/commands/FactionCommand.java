@@ -131,54 +131,6 @@ public class FactionCommand {
                                 })
                         )
                 )
-                .then(Commands.literal("kick")
-                        .then(Commands.argument("player", EntityArgument.player())
-                                .executes(context -> {
-                                    if (!Configs.COMMON.factionsEnabled.get()) {
-                                        context.getSource().sendFailure(
-                                                Component.literal("This command doesn't work as factions are disabled.")
-                                                        .withStyle(ChatFormatting.RED));
-                                        return 0;
-                                    }
-
-                                    ServerPlayer kicker = context.getSource().getPlayerOrException();
-                                    ServerPlayer target = EntityArgument.getPlayer(context, "player");
-                                    ServerLevel level = context.getSource().getLevel();
-                                    FactionData factionData = FactionData.getInstance(level);
-
-                                    String factionName = factionData.getPlayerFaction(kicker.getUUID());
-                                    if (factionName == null) {
-                                        context.getSource().sendFailure(
-                                                Component.literal("You are not in a faction.")
-                                                        .withStyle(ChatFormatting.RED));
-                                        return 0;
-                                    }
-
-                                    // Check if target is in the same faction
-                                    String targetFaction = factionData.getPlayerFaction(target.getUUID());
-                                    if (!factionName.equals(targetFaction)) {
-                                        context.getSource().sendFailure(
-                                                Component.literal("Target player is not in your faction.")
-                                                        .withStyle(ChatFormatting.RED));
-                                        return 0;
-                                    }
-
-                                    if (factionData.removePlayer(factionName, kicker.getUUID(), target.getUUID())) {
-                                        context.getSource().sendSuccess(() ->
-                                                Component.literal("Successfully removed " + target.getName().getString() + " from faction: " + factionName)
-                                                        .withStyle(ChatFormatting.GREEN), false);
-                                        target.sendSystemMessage(
-                                                Component.literal("You have been removed from faction: " + factionName)
-                                                        .withStyle(ChatFormatting.RED));
-                                    } else {
-                                        context.getSource().sendFailure(
-                                                Component.literal("Failed to remove player. You may not have permission.")
-                                                        .withStyle(ChatFormatting.RED));
-                                    }
-                                    return 1;
-                                })
-                        )
-                )
                 .then(Commands.literal("leave")
                         .executes(context -> {
                             if (!Configs.COMMON.factionsEnabled.get()) {

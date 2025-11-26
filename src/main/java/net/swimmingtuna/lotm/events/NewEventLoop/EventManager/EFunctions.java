@@ -44,7 +44,6 @@ public enum EFunctions {
     SPATIAL_MAZE_TICK(new SpatialMazeTickLayer()),
     DOOR_CONCEALMENT(new DoorConcealmentTickLayer()),
     TRICKMASTER_TELEKENESIS(new TrickmasterTelekenisisPassiveLayer()),
-    PROTECTIVE_SEAL_TICK(new ProtectiveSealTickLayer()),
 
     //SAILOR
     LIGHTNINGREDIRECTION(new LightningRedirectionLayer()), //

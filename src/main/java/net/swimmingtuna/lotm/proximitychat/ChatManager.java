@@ -3,6 +3,9 @@ package net.swimmingtuna.lotm.proximitychat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.swimmingtuna.lotm.beyonder.CorpseCollectorClass;
+import net.swimmingtuna.lotm.init.BeyonderClassInit;
+import net.swimmingtuna.lotm.util.BeyonderUtil;
 
 public class ChatManager {
 
@@ -40,12 +43,16 @@ public class ChatManager {
     }
 
     public static void sendProximityMessage(ServerPlayer sender, String message) {
-        double maxDistance = 30;
+        double maxDistance = 100;
         ChatFormatting color = ChatFormatting.WHITE;
         if (sender.getServer() != null) {
             for (ServerPlayer player : sender.getServer().getPlayerList().getPlayers()) {
                 double distance = sender.distanceTo(player);
-                if (distance <= maxDistance) {
+                double maxListenDistance = 30;
+                if (BeyonderUtil.currentPathwayMatchesNoException(player, BeyonderClassInit.CORPSECOLLECTOR.get())) {
+                    maxListenDistance = CorpseCollectorClass.getMaxListenDistance(BeyonderUtil.getSequence(player));
+                }
+                if (distance <= maxListenDistance) {
                     Component finalMessage = Component.empty()
                             .append(Component.literal(String.format("(%dm away) ", (int) distance))
                                     .withStyle(ChatFormatting.GRAY))

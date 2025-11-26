@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
 import net.swimmingtuna.lotm.LOTM;
+import net.swimmingtuna.lotm.entity.BlackEntity;
 import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
 import net.swimmingtuna.lotm.entity.Mobs.InterdimensionalHunterEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
@@ -65,7 +66,7 @@ public class TestItem extends SimpleAbilityItem {
                 if (player.isShiftKeyDown()) {
                     interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.SLASH);
                 } else {
-                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.SLASH);
+                    interdimensionalHunterEntity.forcePlayAnimation(InterdimensionalHunterEntity.HunterAnimation.AXE);
                 }
             }
         }
@@ -84,6 +85,13 @@ public class TestItem extends SimpleAbilityItem {
                     }
                 }
             }
+            BlackEntity blackEntity = new BlackEntity(livingEntity.level(), livingEntity, 0, 0, 0);
+            blackEntity.setPos(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
+            blackEntity.setWidth((float) 40);
+            blackEntity.setHeight((float) 40);
+            blackEntity.setLength((float) 40);
+            blackEntity.setCube();
+            livingEntity.level().addFreshEntity(blackEntity);
             /*
             MinecraftServer server = livingEntity.getServer();
             if (server != null && livingEntity instanceof Player pPlayer) {

@@ -1,14 +1,18 @@
 package net.swimmingtuna.lotm.events.NewEventLoop.LayerClasses.BeyonderTicks.SecretsSupplicant;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.swimmingtuna.lotm.events.NewEventLoop.EventManager.IFunction;
 import net.swimmingtuna.lotm.util.BeyonderUtil;
+import net.swimmingtuna.lotm.util.SpamClass;
 
 public class SecretsSupplicantTickLayer implements IFunction {
     public static int speed = 0;
@@ -28,6 +32,24 @@ public class SecretsSupplicantTickLayer implements IFunction {
         Level level = player.level();
         CompoundTag tag = player.getPersistentData();
         if (!level.isClientSide()) {
+            if (player.tickCount % 500 == 0 && player instanceof Player pPlayer) {
+                SpamClass.sendMonsterMessage(pPlayer);
+            }
+            if (player.tickCount % 200 == 0 && player.getPersistentData().getBoolean("ignoreListening")) {
+                boolean messageSent = false;
+                for (LivingEntity livingEntity : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(80))) {
+                    int pSequence = BeyonderUtil.getSequence(livingEntity);
+                    boolean shouldCorrupt = sequence > 4 || !BeyonderUtil.isCloseSequence(player, livingEntity);
+                    if (pSequence <= 4 && shouldCorrupt) {
+                        double addAmount = Math.max(0, 80 - (pSequence * 15) - Math.min(20, player.distanceTo(livingEntity)));
+                        tag.putDouble("corruption", tag.getDouble("corruption") + addAmount);
+                        if (!messageSent) {
+                            player.sendSystemMessage(Component.literal("You are being corrupted for being near a high level entity").withStyle(ChatFormatting.RED));
+                            messageSent = true;
+                        }
+                    }
+                }
+            }
             int kill = tag.getInt("secretsSupplicantKill");
             int sacrifice = tag.getInt("secretsSupplicantSacrifice");
             if (kill >= 1) {

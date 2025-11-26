@@ -60,6 +60,16 @@ public class BlackHoleEntity extends AbstractHurtingProjectile implements GeoEnt
     }
 
     @Override
+    public void setDeltaMovement(double pX, double pY, double pZ) {
+        return;
+    }
+
+    @Override
+    public void setDeltaMovement(Vec3 pDeltaMovement) {
+        return;
+    }
+
+    @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(RING_ROTATION_X, 0.0f);
@@ -229,6 +239,9 @@ public class BlackHoleEntity extends AbstractHurtingProjectile implements GeoEnt
 
                     if (distance <= 30) {
                         if (this.getOwner() != null) {
+                            living.invulnerableTime = 0;
+                            living.hurtTime = 0;
+                            living.hurtDuration = 0;
                             living.hurt(BeyonderUtil.genericSource(this.getOwner(), living), (float) (120 - (distance * 3)));
                         }
                         BeyonderUtil.setGray(living, 60);

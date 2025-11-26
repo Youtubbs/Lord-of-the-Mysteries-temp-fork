@@ -7,6 +7,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
@@ -24,6 +26,7 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
+import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.gui.PotionCauldronMenu;
 import net.swimmingtuna.lotm.blocks.stations.potion_cauldron.recipe.PotionCauldronRecipe;
 import net.swimmingtuna.lotm.capabilities.potion_recipes_data.PotionRecipesUtil;
@@ -47,7 +50,6 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
     private static final int OUTPUT_SLOT = 6;
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
     protected final ContainerData data;
-    private Player currentPlayer;
     private UUID currentPlayerUUID = null;
     private String currentPlayerName = "";
 
@@ -151,31 +153,23 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
     }
 
     public void tick(Level level1, BlockPos pos, BlockState state1) {
-        try {
-            if (hasRecipe()) {
-                craftItem();
-            }
-            //if (level1.getGameTime() % 50 == 0) {
-            //debugPrintRecipes();
-            //}
+        if (hasRecipe()) {
+            craftItem();
+        }
 
-            boolean hasItems = false;
-            for (int i = INPUT_SLOT_0; i <= OUTPUT_SLOT; i++) {
-                if (!itemHandler.getStackInSlot(i).isEmpty()) {
-                    hasItems = true;
-                    break;
-                }
+        boolean hasItems = false;
+        for (int i = INPUT_SLOT_0; i <= OUTPUT_SLOT; i++) {
+            if (!itemHandler.getStackInSlot(i).isEmpty()) {
+                hasItems = true;
+                break;
             }
-            if (this.getBlockState().getBlock() instanceof PotionCauldron potionCauldron) {
-                potionCauldron.updateLitState(level1, pos, hasItems);
-                setChanged();
-            }
-            if (hasItems) {
-                spawnAshParticles(level, pos);
-            }
-        } catch (Exception e) {
-            BeyonderUtil.setBlockBE(level1, pos,Blocks.AIR);
-            drops();
+        }
+        if (this.getBlockState().getBlock() instanceof PotionCauldron potionCauldron) {
+            potionCauldron.updateLitState(level1, pos, hasItems);
+            setChanged();
+        }
+        if (hasItems) {
+            spawnAshParticles(level, pos);
         }
     }
 
@@ -191,8 +185,6 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
         for (PotionCauldronRecipe recipe : allRecipes) {
             System.out.println("\n--- Recipe ---");
             System.out.println("ID: " + recipe.getId());
-            //System.out.println("Pathway: " + recipe.getPathway());
-            //System.out.println("Sequence: " + recipe.getSequence());
             System.out.println("Flask: " + recipe.getFlask());
             System.out.println("Main ingredients: " + recipe.getMainIngredients().size());
             System.out.println("Supplementary ingredients: " + recipe.getSupplementaryIngredients().size());
@@ -218,14 +210,32 @@ public class PotionCauldronBlockEntity extends BlockEntity implements MenuProvid
         }
     }
 
+    /**
+     * Gets the current player by UUID from the server
+     */
+    @Nullable
+    private Player getCurrentPlayer() {
+        if (currentPlayerUUID == null || level == null || !(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        return serverLevel.getServer().getPlayerList().getPlayer(currentPlayerUUID);
+    }
+
     private void craftItem() {
         Optional<PotionCauldronRecipe> recipe = getCurrentRecipe();
+        if (!recipe.isPresent()) {
+            return;
+        }
+
         ItemStack result = recipe.get().getResultItem(null);
+        Player currentPlayer = getCurrentPlayer();
+
         boolean hasRecipe = true;
-        if (Configs.COMMON.needToKnowRecipes.get() && !PotionRecipesUtil.haveRecipe(currentPlayer, result)) {
+        if (Configs.COMMON.needToKnowRecipes.get() && (currentPlayer == null || !PotionRecipesUtil.haveRecipe(currentPlayer, result))) {
             hasRecipe = false;
         }
-        if (currentPlayer == null || !hasRecipe) {
+
+        if (!hasRecipe) {
             if (currentPlayer != null) {
                 currentPlayer.displayClientMessage(Component.literal("You dont know this recipe").withStyle(ChatFormatting.RED), true);
                 currentPlayer.closeContainer();

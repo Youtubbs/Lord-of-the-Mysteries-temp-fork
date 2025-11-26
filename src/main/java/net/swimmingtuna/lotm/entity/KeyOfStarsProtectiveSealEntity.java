@@ -163,9 +163,6 @@ public class KeyOfStarsProtectiveSealEntity extends Entity {
                             isAlly = true;
                         }
                     }
-                    if (entity instanceof LivingEntity living) {
-                        entity.getPersistentData().putInt("keyOfStarsInProtectiveSeal", 5);
-                    }
                     if (!isAlly && entity != this && entity != owner && !(entity instanceof ItemEntity)) {
                         int sequence = 9;
                         if (entity instanceof Projectile projectile && projectile.getOwner() != null && projectile.getOwner() instanceof LivingEntity living) {
@@ -204,17 +201,6 @@ public class KeyOfStarsProtectiveSealEntity extends Entity {
                 this.discard();
             } else if (this.getDamage() > 0) {
                 this.setDamage(Math.max(0, this.getDamage() - this.getRegeneration() * 5));
-            }
-        }
-    }
-
-    public static void keyTickEvent(LivingEvent.LivingTickEvent event) {
-        if (!event.getEntity().level().isClientSide()) {
-            LivingEntity living = event.getEntity();
-            if (living.getPersistentData().getInt("keyOfStarsInProtectiveSeal") >= 1) {
-                living.getPersistentData().putInt("keyOfStarsInProtectiveSeal", living.getPersistentData().getInt("keyOfStarsInProtectiveSeal") - 1);
-            } else {
-                EventManager.removeFromRegularLoop(living, EFunctions.PROTECTIVE_SEAL_TICK.get());
             }
         }
     }

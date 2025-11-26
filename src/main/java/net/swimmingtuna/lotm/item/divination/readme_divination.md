@@ -230,6 +230,36 @@ As the mod updates, more passive divination items may appear, but the idea stays
 
 ---
 
+### Commands: `/divinate` and Focus
+
+The mod exposes a single entrypoint command: `/divinate`. It mirrors the old chat-based flows but is explicit so the system can scale penalties and apply "focus" tiers based on held items and context.
+
+Common subcommands and what they do:
+- `stop` — Cancel your current active divination task if one exists. Returns a failure message if nothing is running.
+- `set_divination_scanning_box <n>` — Force the block‑prism scan to use an `n x n` square. The server suggests sensible values based on your current divination skill and clamps to a safe maximum. Use this to bias the search shape when locating blocks.
+- `clear_divination_scanning_box` — Remove a previously set scan box override and return to default behavior (max possible n value).
+- `anti_div_bubble_size <value>` — Set an explicit anti‑divination bubble radius for yourself. The value is clamped between `ANTI_DIV_BUBBLE_MIN_RADIUS` and the computed max for your current state.
+- `clear_anti_div_bubble_size` — Clear your bubble radius override and return to automatic sizing (max possible radius).
+- `anti_div_bubble_status on|off` — Enable or disable your anti‑divination bubble. Additional flags:
+  - `anti_div_bubble_status hidden <true|false>` — Make the bubble hide from low‑skill diviners.
+  - `anti_div_bubble_status hide_bubble_to_self <true|false>` — Hide the bubble from your own client.
+- `passive_item_spirituality_use <percent|ratio>` — Configure how much of your spirituality regeneration passive items may reserve (accepts `0.2` or `20` to mean 20%). This updates the passive capability and reports the rounded percent.
+- `<query>` (greedy string) — A general quick query (e.g., a registry id, player query, or structure name). The command hands the raw query to the `Astrolabe` handler and attempts to interpret it; use this for ad‑hoc locate calls. You can also just use the GUI to divinate (default key is G).
+
+Running `/divinate` with no arguments prints brief usage and suggested utilities.
+
+How "Focus" affects divination
+--------------------------------
+"Focus" is the in‑game concept used to represent a proper divination setup for a cast. Focus is typically provided by holding or using a dedicated divination item (for example, the `Astrolabe` or other channeling items) and can be affected by passive items. The engine applies focus tiers during a cast which influence several runtime decisions:
+- Precision: a focused cast reduces ribbon sway and randomness, making results more stable and reliable.
+- Budget: focus increases the effective per‑tick work budget (layers per second / search points) and can permit a larger scanning box for block prism searches.
+- Decoys: having a valid focus reduces the chance and volume of decoy ribbons; higher focus tiers can fully suppress decoys below the `DECOY_PURGE_LEVEL` threshold.
+- Costs & penalties: some focus tiers allow more aggressive searches but may also change spiritual cost scaling or sequence penalties; the command system intentionally scales penalties by held items so that using a poor focus is more costly.
+
+In practice: hold a proper divination focus item (or enable a designated focus state) when you need accurate coordinates or fast searches; use passive items for always‑on small bonuses. For implementation details (how focus tiers are evaluated and where they apply), see `DivinateCommand` and `Astrolabe.handleDivinationCommand` in the code, and consult this README's developer section.
+
+---
+
 ### 6. Unlock flow – Divination progression
 
 Below is a flow of what actually unlocks at important divination levels using the **default** config values.

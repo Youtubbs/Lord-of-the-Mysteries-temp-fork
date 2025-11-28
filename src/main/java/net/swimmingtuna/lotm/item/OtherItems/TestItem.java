@@ -90,7 +90,6 @@ public class TestItem extends SimpleAbilityItem {
             blackEntity.setCone();
             float yaw = livingEntity.getYRot();
             blackEntity.setCustomYaw(yaw);
-            blackEntity.setCustomPitch(livingEntity.getXRot());
             blackEntity.setSpace(true);
             livingEntity.level().addFreshEntity(blackEntity);
             /*

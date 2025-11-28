@@ -25,6 +25,9 @@ public class BlackEntityModel extends GeoModel<BlackEntity> {
     @SuppressWarnings("removal")
     @Override
     public ResourceLocation getTextureResource(BlackEntity entity) {
+        if (entity.getSpace()) {
+            return new ResourceLocation(LOTM.MOD_ID, "textures/space/space_texture.png");
+        }
         if (entity.isCube()) {
             return new ResourceLocation(LOTM.MOD_ID, "textures/entity/black_cube.png");
         } else if (entity.isCone()) {

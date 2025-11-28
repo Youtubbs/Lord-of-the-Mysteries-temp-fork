@@ -532,6 +532,21 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         return getFacingDirection() == direction;
     }
 
+    public void setFacingDirection(FacingDirection direction) {
+        float yaw = switch (direction) {
+            case SOUTH -> 0.0f;
+            case SOUTHWEST -> 45.0f;
+            case WEST -> 90.0f;
+            case NORTHWEST -> 135.0f;
+            case NORTH -> 180.0f;
+            case NORTHEAST -> 225.0f;
+            case EAST -> 270.0f;
+            case SOUTHEAST -> 315.0f;
+        };
+        this.setYRot(yaw);
+    }
+
+
     @Override
     public double getMeleeAttackRangeSqr(LivingEntity pEntity) {
         return 9.0D;
@@ -853,67 +868,33 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
                 if (this.getTarget() != null) {
                     this.teleportTo(this.getTarget().getX(), this.getTarget().getY(), this.getTarget().getZ());
                 }
-            }
-            if (ticksLeft == 12) {
-                FacingDirection direction = getFacingDirection();
-                double xDir = 0, zDir = 0;
-                switch (direction) {
-                    case NORTH -> {
-                        xDir = 0.0;
-                        zDir = -1.0;
-                    }
-                    case NORTHEAST -> {
-                        xDir = 0.707;
-                        zDir = -0.707;
-                    }
-                    case EAST -> {
-                        xDir = 1.0;
-                        zDir = 0.0;
-                    }
-                    case SOUTHEAST -> {
-                        xDir = 0.707;
-                        zDir = 0.707;
-                    }
-                    case SOUTH -> {
-                        xDir = 0.0;
-                        zDir = 1.0;
-                    }
-                    case SOUTHWEST -> {
-                        xDir = -0.707;
-                        zDir = 0.707;
-                    }
-                    case WEST -> {
-                        xDir = -1.0;
-                        zDir = 0.0;
-                    }
-                    case NORTHWEST -> {
-                        xDir = -0.707;
-                        zDir = -0.707;
+                if (this.getTarget() == null) {
+                    for (LivingEntity living : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(20))) {
+                        this.forceLookAtEntity(living);
                     }
                 }
-                double perpX = -zDir;
-                double perpZ = xDir;
+            }
+            if (ticksLeft == 12) {
                 if (this.level() instanceof ServerLevel serverLevel) {
-                    int startOffset = 5;
-                    for (int length = startOffset; length < 300 + startOffset; length++) {
-                        for (int width = -50; width < 50; width++) {
-                            double x = this.getX() + (xDir * length) + (perpX * width);
-                            double z = this.getZ() + (zDir * length) + (perpZ * width);
-                            for (int height = 0; height <= 1; height++) {
-                                double y = this.getY() + height;
-                                serverLevel.sendParticles(ParticleInit.BIG_BLACK_CURTAIN.get(), x, y, z, 4, 0.0, 0.0, 0.0, 0.0);
-                            }
-                            if (length % 5 == 0 && width % 5 == 0) {
-                                AABB aabb = new AABB(this.getX() + 80, this.getY() + 8, this.getZ() + 80, this.getX() - 80, this.getY() - 8, this.getZ() - 80);
+                    BlackEntity cone = new BlackEntity(serverLevel, this, 0, 0, 0); //fuck this bro just make it a fucking cube
+                    Vec3 lookVec = this.getLookAngle().scale(-61);
+                    cone.setPos(this.getX(), this.getY(), this.getZ());
+                    cone.setWidth(100.0f);
+                    cone.setHeight(2.0f);
+                    cone.setLength(70.0f);
+                    cone.setCone();
+                    float yaw = this.getYRot();
+                    cone.setCustomYaw(yaw);
+                    cone.setMaxLife(100);
+                    cone.setSpace(true);
+                    serverLevel.addFreshEntity(cone);
 
-                                List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, aabb);
-                                for (LivingEntity entity : nearbyEntities) {
-                                    if (!(entity instanceof InterdimensionalHunterEntity) && BeyonderUtil.isLookingAt(this, entity, 120)) {
-                                        entity.hurt(BeyonderUtil.genericSource(this, entity), 100.0f);
-                                        serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 5, 0.3, 0.3, 0.3, 0.0);
-                                    }
-                                }
-                            }
+                    AABB aabb = new AABB(this.getX() + 80, this.getY() + 8, this.getZ() + 80, this.getX() - 80, this.getY() - 8, this.getZ() - 80);
+                    List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, aabb);
+                    for (LivingEntity entity : nearbyEntities) {
+                        if (!(entity instanceof InterdimensionalHunterEntity) && BeyonderUtil.isLookingAt(this, entity, 120)) {
+                            entity.hurt(BeyonderUtil.genericSource(this, entity), 100.0f);
+                            serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 5, 0.3, 0.3, 0.3, 0.0);
                         }
                     }
                 }
@@ -963,6 +944,7 @@ public class InterdimensionalHunterEntity extends LOTMob implements GeoEntity {
         blackEntity.setWidth((float) width);
         blackEntity.setHeight((float) length);
         blackEntity.setLength((float) width);
+        blackEntity.setSpace(true);
         blackEntity.setCube();
         float yaw = (float) Math.toDegrees(Math.atan2(zDir, xDir)) - 90.0f;
         double horizontalDistance = Math.sqrt(xDir * xDir + zDir * zDir) * diagonalOffset * length;

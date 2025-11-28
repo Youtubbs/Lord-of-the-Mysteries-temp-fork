@@ -37,6 +37,8 @@ public class BlackEntity extends AbstractHurtingProjectile implements GeoEntity 
     private static final EntityDataAccessor<Integer> MAX_LIFE = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SPACE = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> SHAPE = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Float> CUSTOM_YAW = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> CUSTOM_PITCH = SynchedEntityData.defineId(BlackEntity.class, EntityDataSerializers.FLOAT);
 
 
     public BlackEntity(EntityType<? extends BlackEntity> entityType, Level level) {
@@ -60,6 +62,8 @@ public class BlackEntity extends AbstractHurtingProjectile implements GeoEntity 
         this.entityData.define(MAX_LIFE, 100);
         this.entityData.define(SPACE, false);
         this.entityData.define(SHAPE, "CUBE");
+        this.entityData.define(CUSTOM_YAW, 0.0f);
+        this.entityData.define(CUSTOM_PITCH, 0.0f);
     }
 
 
@@ -89,6 +93,8 @@ public class BlackEntity extends AbstractHurtingProjectile implements GeoEntity 
         tag.putString("Shape", this.getShape());
         tag.putInt("MaxLife", this.getMaxLife());
         tag.putBoolean("Space", this.getSpace());
+        tag.putFloat("CustomYaw", this.getCustomYaw());
+        tag.putFloat("CustomPitch", this.getCustomPitch());
     }
 
     @Override
@@ -111,6 +117,12 @@ public class BlackEntity extends AbstractHurtingProjectile implements GeoEntity 
         }
         if (tag.contains("Space")) {
             this.setSpace(tag.getBoolean("Space"));
+        }
+        if (tag.contains("CustomYaw")) {
+            this.setCustomYaw(tag.getFloat("CustomYaw"));
+        }
+        if (tag.contains("CustomPitch")) {
+            this.setCustomPitch(tag.getFloat("CustomPitch"));
         }
     }
 
@@ -177,6 +189,22 @@ public class BlackEntity extends AbstractHurtingProjectile implements GeoEntity 
 
     public void setCone() {
         this.setShape("CONE");
+    }
+
+    public float getCustomYaw() {
+        return this.entityData.get(CUSTOM_YAW);
+    }
+
+    public void setCustomYaw(float yaw) {
+        this.entityData.set(CUSTOM_YAW, yaw);
+    }
+
+    public float getCustomPitch() {
+        return this.entityData.get(CUSTOM_PITCH);
+    }
+
+    public void setCustomPitch(float pitch) {
+        this.entityData.set(CUSTOM_PITCH, pitch);
     }
 
 

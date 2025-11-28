@@ -2,7 +2,6 @@ package net.swimmingtuna.lotm.item.OtherItems;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -15,9 +14,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.util.Lazy;
-import net.swimmingtuna.lotm.LOTM;
 import net.swimmingtuna.lotm.entity.BlackEntity;
-import net.swimmingtuna.lotm.entity.Mobs.DragonEntity;
 import net.swimmingtuna.lotm.entity.Mobs.InterdimensionalHunterEntity;
 import net.swimmingtuna.lotm.init.BeyonderClassInit;
 import net.swimmingtuna.lotm.item.BeyonderAbilities.SimpleAbilityItem;
@@ -87,10 +84,14 @@ public class TestItem extends SimpleAbilityItem {
             }
             BlackEntity blackEntity = new BlackEntity(livingEntity.level(), livingEntity, 0, 0, 0);
             blackEntity.setPos(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
-            blackEntity.setWidth((float) 40);
-            blackEntity.setHeight((float) 40);
-            blackEntity.setLength((float) 40);
-            blackEntity.setCube();
+            blackEntity.setWidth((float) 70);
+            blackEntity.setHeight((float) 1);
+            blackEntity.setLength((float) 100);
+            blackEntity.setCone();
+            float yaw = livingEntity.getYRot();
+            blackEntity.setCustomYaw(yaw);
+            blackEntity.setCustomPitch(livingEntity.getXRot());
+            blackEntity.setSpace(true);
             livingEntity.level().addFreshEntity(blackEntity);
             /*
             MinecraftServer server = livingEntity.getServer();
